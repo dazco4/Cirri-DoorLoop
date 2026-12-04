@@ -1236,7 +1236,7 @@ window.addEventListener('appinstalled', ()=>{ window.__installed=true; window.__
 if('serviceWorker' in navigator && location.protocol==='https:' && !/localhost|127\.0\.0\.1/.test(location.hostname)){ window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 /* Local storage keys are namespaced by Firebase project, so two editions on one domain (live and demo) never share a cache. */
 const LS_NS=(typeof FIREBASE_CONFIG==='object'&&FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId)? FIREBASE_CONFIG.projectId : 'local';
-const BUILD='2026-12-04-1516';
+const BUILD='2026-12-04-1550';
 const WS_DEFAULTS={
   name:'', owners:[], allowedDomain:'', idleHours:8,
   checkins:{enabled:true, stalled:true},       /* weekly check-ins on active projects; a missing one counts as stalled */
@@ -4456,11 +4456,11 @@ function OkrCard({okr}){
       React.createElement('div',{className:'okr-hd-r'},
         okr.archived&&canDel&&React.createElement('button',{className:'btn sm',title:'Bring this objective back - it rejoins at the end of the list',onClick:()=>A.saveOkr({...okr,archived:false,archivedAt:'',num:Math.max(0,...okrs.filter(x=>!x.archived).map(x=>Number(x.num)||0))+1})},iLabel('rotate-ccw','Restore',12)),
         !okr.archived&&!GCP.hidden&&React.createElement('button',{className:'btn sm',title:GCP.tip? 'Add a project linked to this objective. '+GCP.tip : 'Add a project linked to this objective',onClick:()=>setAddProj(true)},'+ Project'),
+        mayEd&&React.createElement('button',{className:'btn sm icon',title:'Edit objective',onClick:()=>setEdit(true)},React.createElement(Icon,{name:'pencil',size:13})),
         React.createElement('button',{className:'btn sm icon',title:'Open objective',onClick:()=>nav.openOkr(okr.id)},React.createElement(Icon,{name:'arrow-up-right',size:13})),
         React.createElement('button',{className:'btn sm icon',title:anyOpen?'Collapse this card':'Expand this card',onClick:()=>{const v=!anyOpen;setSc(v);setPr(v);}},React.createElement(Icon,{name:anyOpen?'chevron-up':'chevron-down',size:14})),
         mayEd&&!okr.archived&&(okr.status||'active')==='active'&&React.createElement('button',{className:'btn sm',title:'Mark this objective complete, with a note on the outcome',onClick:()=>setComplete(true)},React.createElement(Icon,{name:'check',size:13}),' Complete'),
         mayEd&&(okr.status||'active')!=='active'&&React.createElement('button',{className:'btn sm',title:'Reopen this objective',onClick:()=>A.saveOkr({...okr,status:'active',doneAt:null})},'Reopen'),
-        mayEd&&React.createElement('button',{className:'btn sm icon',title:'Edit objective',onClick:()=>setEdit(true)},React.createElement(Icon,{name:'pencil',size:13})),
         canDel&&React.createElement('button',{className:'btn sm icon danger',title:'Delete objective',onClick:()=>setDel(true)},React.createElement(Icon,{name:'trash',size:14})))),
     (okr.status||'active')!=='active'&&React.createElement('div',{className:'proj-done',style:{marginTop:10}}, React.createElement('span',{className:'done-check'+(okr.status==='done'?'':' abd')},React.createElement(Icon,{name:okr.status==='done'?'check':'x',size:13,strokeWidth:3})), React.createElement('div',null, React.createElement('b',null,(okr.status==='done'?'Completed ':'Abandoned ')+fmtDate(okr.doneAt)), okr.completionNote? React.createElement('div',{className:'done-note'},okr.completionNote) : null)),
     complete&&React.createElement(OkrCompleteModal,{okr,onClose:()=>setComplete(false),onSave:(patch)=>{ A.saveOkr({...okr,...patch}); setComplete(false); }}),
