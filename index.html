@@ -1161,7 +1161,9 @@ input.inp.perm-until{width:150px;flex:0 0 auto;padding:4px 8px;font-size:12.5px}
 .scx-table{margin:0}
 .scx-table thead th{position:sticky;top:0;background:var(--panel-2);z-index:1}
 .scx-note{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
-.sce-segs{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.sce-segs{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.ssel-menu.has-head{padding-top:0;width:min(460px,92vw);max-height:360px}
+.ssel-head{position:sticky;top:0;z-index:1;background:var(--panel);margin:0 -4px 4px;padding:9px 10px 8px;border-bottom:1px solid var(--line)}
 .sce-segs-l{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-right:2px;white-space:nowrap}
 .sce-seg{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;border:1px solid var(--line-strong);background:var(--panel);font:inherit;font-size:12px;font-weight:650;color:var(--ink);cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s}
 .sce-seg:hover{border-color:var(--deep)}
@@ -1234,7 +1236,7 @@ window.addEventListener('appinstalled', ()=>{ window.__installed=true; window.__
 if('serviceWorker' in navigator && location.protocol==='https:' && !/localhost|127\.0\.0\.1/.test(location.hostname)){ window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 /* Local storage keys are namespaced by Firebase project, so two editions on one domain (live and demo) never share a cache. */
 const LS_NS=(typeof FIREBASE_CONFIG==='object'&&FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId)? FIREBASE_CONFIG.projectId : 'local';
-const BUILD='2026-12-04-1507';
+const BUILD='2026-12-04-1516';
 const WS_DEFAULTS={
   name:'', owners:[], allowedDomain:'', idleHours:8,
   checkins:{enabled:true, stalled:true},       /* weekly check-ins on active projects; a missing one counts as stalled */
@@ -3048,9 +3050,12 @@ function OkrCheck({selected,onChange,okrs}){
 /* searchable dropdown - scales past a chip wall as the team and project list grow */
 /* Which way a menu should open, measured from its anchor: up when there is more room
    above than below and below is short. Every floating menu uses this. */
-function edgeFor(el, need){ if(!el) return {up:false,right:false}; const r=el.getBoundingClientRect(); const below=window.innerHeight-r.bottom, above=r.top; need=need||280;
-  return {up: below<need && above>below, right: r.left+460>window.innerWidth-16}; }
-function SearchSelect({options, value, onChange, multi, placeholder, up:forceUp}){
+/* room is measured inside whatever would cut the menu off: the window, or a scrolling ancestor such as a modal's body */
+function edgeFor(el, need){ if(!el) return {up:false,right:false}; const r=el.getBoundingClientRect(); let top=0, bot=window.innerHeight;
+  for(let p=el.parentElement; p && p!==document.body; p=p.parentElement){ const oy=getComputedStyle(p).overflowY; if(oy==='auto'||oy==='scroll'||oy==='hidden'){ const b=p.getBoundingClientRect(); top=Math.max(top,b.top); bot=Math.min(bot,b.bottom); } }
+  const below=bot-r.bottom, above=r.top-top; need=need||280;
+  const up= below<need && above>below; return {up, right: r.left+460>window.innerWidth-16, room: up? above : below}; }
+function SearchSelect({options, value, onChange, multi, placeholder, up:forceUp, header}){
   const [q,setQ]=useState(''); const [open,setOpen]=useState(false); const [hi,setHi]=useState(0);
   const wrapRef=useRef(null); const inpRef=useRef(null);
   useEffect(()=>{ const h=(e)=>{ if(wrapRef.current && !wrapRef.current.contains(e.target)){ setOpen(false); setQ(''); } }; document.addEventListener('mousedown',h); return ()=>document.removeEventListener('mousedown',h); },[]);
@@ -3063,8 +3068,8 @@ function SearchSelect({options, value, onChange, multi, placeholder, up:forceUp}
   const filtered= !ql? options : options.map((o,i)=>({o,i,r:rank(o)})).filter(x=>x.r<9).sort((a,b)=>a.r-b.r || String(a.o.label).localeCompare(String(b.o.label)) || a.i-b.i).map(x=>x.o);
   useEffect(()=>{ setHi(0); },[q,open]);
   /* a menu wider than its field hangs off whichever side has room */
-  const [alignR,setAlignR]=useState(false); const [up,setUp]=useState(!!forceUp);
-  useEffect(()=>{ if(!open||!wrapRef.current) return; const e=edgeFor(wrapRef.current,Math.min(300,40+filtered.length*38)); setAlignR(e.right); setUp(!!forceUp||e.up); },[open,filtered.length]);
+  const [alignR,setAlignR]=useState(false); const [up,setUp]=useState(!!forceUp); const [room,setRoom]=useState(0);
+  useEffect(()=>{ if(!open||!wrapRef.current) return; const e=edgeFor(wrapRef.current,Math.min(300,40+filtered.length*38)+(header?86:0)); setAlignR(e.right); setUp(!!forceUp||e.up); setRoom(forceUp&&!e.up? 0 : e.room||0); },[open,filtered.length,!!header]);
   const pick=(o)=>{
     if(multi){ onChange(sel.includes(o.id)? sel.filter(x=>x!==o.id) : [...sel,o.id]); setQ(''); if(inpRef.current) inpRef.current.focus(); }
     else { onChange(o.id); setOpen(false); setQ(''); if(inpRef.current) inpRef.current.blur(); }
@@ -3089,7 +3094,9 @@ function SearchSelect({options, value, onChange, multi, placeholder, up:forceUp}
       React.createElement('input',{ref:inpRef,className:'ssel-in',value:q,placeholder:sel.length?'':(placeholder||'Search\u2026'),
         onChange:e=>{setQ(e.target.value);setOpen(true);},onFocus:()=>setOpen(true),onKeyDown:onKey}),
       React.createElement('span',{className:'ssel-car'},React.createElement(Icon,{name:'chevron-down',size:14}))),
-    open && React.createElement('div',{className:'ssel-menu'+(up?' up':'')+(alignR?' r':'')},
+    open && React.createElement('div',{className:'ssel-menu'+(up?' up':'')+(alignR?' r':'')+(header?' has-head':''),style:(header&&room)? {maxHeight:Math.max(170,Math.min(360,room-12))} : null},   /* never taller than the room it has, so its header is not cut off */
+      /* mousedown is swallowed so using the header neither blurs the search box nor closes the menu */
+      header? React.createElement('div',{className:'ssel-head',onMouseDown:e=>e.preventDefault()},header) : null,
       filtered.length? filtered.map((o,i)=>{
         const on=sel.includes(o.id);
         return React.createElement('div',{key:o.id,className:'ssel-opt'+(i===hi?' hi':'')+(on?' on':''),
@@ -3473,9 +3480,8 @@ function ScEditor({items,onChange}){
             React.createElement('button',{type:'button',className:'btn icon',title:'Remove criterion',onClick:()=>drop(i)},'\u00d7'))
           : React.createElement(React.Fragment,null,
             old? React.createElement('div',{className:'sce-old',title:old},React.createElement('span',{className:'klabel'},'Written before metrics'),' ',old) : null,
-            segBar,
             React.createElement('div',{className:'sce-top'},
-              React.createElement('div',{className:'sce-pick'},React.createElement(SearchSelect,{key:segOn,options:opts.filter(o=>used.indexOf(o.id)<0),value:'',onChange:v=>{ if(v){ const mm=W.metricMap[v]||{}; set(i, mm.goalDefault!=null? {metricId:v,goal:Number(mm.goalDefault),goalText:String(mm.goalDefault)} : {metricId:v}); } },placeholder: !all.length? 'No metrics yet - make the first one' : (segOn? 'Search '+opts.length+' '+(segOn==='__other'?'other':segOn)+' metric'+(opts.length===1?'':'s')+'\u2026' : 'Search all '+all.length+' Business Review metrics\u2026')})),
+              React.createElement('div',{className:'sce-pick'},React.createElement(SearchSelect,{header:segBar,options:opts.filter(o=>used.indexOf(o.id)<0),value:'',onChange:v=>{ if(v){ const mm=W.metricMap[v]||{}; set(i, mm.goalDefault!=null? {metricId:v,goal:Number(mm.goalDefault),goalText:String(mm.goalDefault)} : {metricId:v}); } },placeholder: all.length? 'Pick a Business Review metric\u2026' : 'No metrics yet - make the first one'})),
               canNew? React.createElement('button',{type:'button',className:'btn sm',style:{flexShrink:0,whiteSpace:'nowrap'},onClick:()=>setNewAt(i)},'+ New metric') : null,
               React.createElement('button',{type:'button',className:'btn icon',title:'Remove criterion',onClick:()=>drop(i)},'\u00d7'))));
     }),
