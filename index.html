@@ -223,10 +223,6 @@ button .icx,a .icx,.linkish .icx{vertical-align:-2px;margin-right:1px}
 .proj-active{border:2px solid transparent;border-radius:14px;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(120deg,#ffd23f,#f5c518,#fff0b3,#f5c518,#ffd23f) border-box;box-shadow:0 6px 22px rgba(245,197,24,.16);animation:activeGlow 3.2s ease-in-out infinite}
 @keyframes activeGlow{0%,100%{box-shadow:0 0 0 1px rgba(245,197,24,.30),0 4px 16px rgba(245,197,24,.14)}50%{box-shadow:0 0 0 2px rgba(245,197,24,.48),0 10px 30px rgba(245,197,24,.26)}}
 .bolt{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:11px;color:#8a6d00;background:linear-gradient(120deg,#ffe680,#ffd23f);border:1px solid #eabf1a;border-radius:999px;padding:2px 9px;letter-spacing:.3px;text-transform:uppercase;box-shadow:0 1px 4px rgba(245,197,24,.35)}
-.bolt.stretch{color:#0b514f;background:linear-gradient(120deg,#c8eeed,#8dd2d1);border-color:#6fc5c3;box-shadow:0 1px 4px rgba(141,210,209,.4)}
-.proj-stretch{border:2px solid var(--accent);border-radius:14px}
-tr.proj-stretch-tr td{background:rgba(141,210,209,.09)}
-tr.proj-stretch-tr:hover td{background:rgba(141,210,209,.16)}
 tr.proj-active-tr td{background:rgba(245,197,24,.055)}
 tr.proj-active-tr:hover td{background:rgba(245,197,24,.10)}
 .card.proj-active{animation:activeGlow 3.2s ease-in-out infinite}
@@ -1161,6 +1157,163 @@ input.inp.perm-until{width:150px;flex:0 0 auto;padding:4px 8px;font-size:12.5px}
 .scx-table{margin:0}
 .scx-table thead th{position:sticky;top:0;background:var(--panel-2);z-index:1}
 .scx-note{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
+/* ---- project form: expected time, and expected impact under a criterion the project drives ---- */
+.dur{display:flex;gap:6px;align-items:center;min-width:0}
+.dur input.inp{width:76px;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.dur select.inp{width:auto;flex:0 1 auto;min-width:0}
+.sc-item{border:1px solid var(--line);border-radius:8px;margin-bottom:5px;background:#fff;transition:border-color .12s,background .12s}
+.sc-item:hover{border-color:var(--accent)}
+.sc-item.on{background:var(--accent-bg);border-color:var(--accent)}
+.sc-item .sc-row,.sc-item .sc-row.on,.sc-item .sc-row:hover{border-color:transparent;margin:0;background:transparent}
+.sc-imp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:1px 10px 9px 30px;font-size:12px;cursor:default}
+.sc-imp-l{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
+.sc-imp input.inp{width:88px;padding:5px 8px;font-variant-numeric:tabular-nums;background:#fff}
+.sc-imp input.inp.bad{border-color:var(--red)}
+.sc-imp .seg button{min-width:34px}
+.sc-imp-p{color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sc-imp-p b{color:var(--deep)}
+/* ---- project drawer: what it drives, and by how much ---- */
+.drv{display:flex;flex-direction:column;gap:5px;min-width:0}
+.drv-row{display:flex;align-items:center;gap:7px;min-width:0;font-size:12.5px}
+.drv-row>svg{flex:0 0 auto;color:var(--accent-700)}
+.drv-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--ink)}
+.drv-imp{flex:0 0 auto;font-weight:800;font-variant-numeric:tabular-nums;color:var(--deep);background:var(--accent-bg);border:1px solid var(--accent);border-radius:6px;padding:0 7px;font-size:12px;line-height:19px;white-space:nowrap}
+.drv-none{flex:0 0 auto;font-size:11.5px;color:var(--muted-2);white-space:nowrap}
+.exp-d{color:var(--muted);font-style:normal;white-space:nowrap}
+/* ============================ ROADMAP ============================ */
+.rm{--rm-l:310px;--rm-r:236px}
+.rm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;margin-bottom:14px}
+.rm-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.rm-tools select.inp{width:auto;max-width:260px}
+.rm-chk{font-size:12.5px;font-weight:600;color:var(--ink-2);margin-left:4px;white-space:nowrap}
+.rm-tools-r{margin-left:auto;display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rm-pan{display:inline-flex;gap:4px;align-items:center}
+.rm-board{border:1px solid var(--line-strong);border-radius:var(--r);background:var(--panel);box-shadow:var(--shadow);overflow:clip}
+.rm-inner{min-width:940px;position:relative}
+.rm-axis,.rm-row{display:grid;grid-template-columns:var(--rm-l) minmax(0,1fr) var(--rm-r)}
+.rm-axis{position:sticky;top:var(--rm-top,0px);z-index:7;background:var(--panel);border-bottom:1px solid var(--line-strong);box-shadow:0 2px 6px rgba(0,22,40,.04)}
+.rm-c{min-width:0;padding:6px 12px;display:flex;flex-direction:column;justify-content:center;position:relative}
+.rm-c.l{padding-left:16px;border-right:1px solid var(--line);background:var(--panel)}
+.rm-c.r{border-left:1px solid var(--line);background:var(--panel)}
+.rm-c.t{padding:0}
+.rm-axl{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
+.rm-months{height:46px}
+.rm-mo{position:absolute;top:0;bottom:0;display:flex;align-items:baseline;padding:8px 0 0 9px;font-size:12.5px;font-weight:700;color:var(--ink-2);white-space:nowrap;overflow:hidden;border-left:1px solid var(--line)}
+.rm-mo:first-child{border-left:0}
+.rm-mo small{font-size:11px;font-weight:700;color:var(--muted-2);margin-left:4px}
+.rm-mo.cur{color:var(--deep);background:linear-gradient(180deg,transparent,var(--accent-bg))}
+.rm-today{position:absolute;bottom:0;transform:translateX(-50%);background:var(--deep);color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1;padding:3px 6px 2px;border-radius:5px 5px 0 0;z-index:2;white-space:nowrap}
+.rm-body{position:relative}
+.rm-grid{position:absolute;top:0;bottom:0;left:var(--rm-l);right:var(--rm-r);pointer-events:none;z-index:0}
+.rm-gl{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.rm-gl.wk{background:#f1f7f7}
+.rm-now{position:absolute;top:0;bottom:0;width:0;border-left:1.5px solid var(--deep);margin-left:-.75px;z-index:5;opacity:.85}
+.rm-row{border-top:1px solid var(--line);position:relative}
+.rm-group:first-child .rm-obj{border-top:0}
+.rm-obj{display:flex;align-items:center;gap:9px;height:40px;padding:0 16px;background:#eef2f6;border-top:1px solid var(--line-strong);position:relative;z-index:6;min-width:0}
+.rm-obj-t{font-weight:750;font-size:14px;letter-spacing:-.2px;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rm-obj-t.click{cursor:pointer}
+.rm-obj-t.click:hover{text-decoration:underline;text-decoration-color:var(--accent-700);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.rm-obj-m{margin-left:auto;display:flex;gap:14px;align-items:center;flex:0 0 auto;font-size:11.5px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.rm-obj-o,.rm-obj-d{display:inline-flex;align-items:center;gap:6px}
+.rm-obj-d>svg{color:var(--gold-deep)}
+.rm-group{position:relative}
+.rm-due{position:absolute;top:40px;bottom:0;width:0;border-left:1.5px dashed var(--gold-deep);margin-left:-.75px;z-index:1;pointer-events:none;opacity:.85}
+.rm-due::before{content:'';position:absolute;top:1px;left:0;border-style:solid;border-width:4px 0 4px 7px;border-color:transparent transparent transparent var(--gold-deep)}
+.rm-none{padding:13px 16px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);background:var(--panel);position:relative;z-index:6}
+/* a criterion's lane */
+.rm-row.lane{cursor:pointer}
+.rm-row.lane .rm-c.l,.rm-row.lane .rm-c.r{background:var(--panel-2)}
+.rm-row.lane .rm-c.t{height:58px;background:rgba(247,251,251,.55)}
+.rm-row.lane:hover .rm-c.l,.rm-row.lane:hover .rm-c.r,.rm-row.lane.hot .rm-c.l,.rm-row.lane.hot .rm-c.r{background:var(--accent-bg)}
+.rm-lane-n{display:flex;align-items:center;gap:6px;min-width:0;font-size:12.5px;font-weight:700;color:var(--ink)}
+.rm-lane-n>svg{flex:0 0 auto;color:var(--accent-700)}
+.rm-lane-n .n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rm-lane-s{margin-top:2px;font-size:11.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.rm-lane-s b{color:var(--deep);font-weight:800}
+.rm-lane-svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.rm-lane-svg path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.rm-lane-svg .act{stroke:var(--deep);stroke-width:1.8}
+.rm-lane-svg .exp{stroke:var(--accent-700);stroke-width:2.4}
+.rm-lane-svg .expfill{fill:rgba(141,210,209,.13);stroke:none}
+.rm-lane-svg .tgt{stroke:var(--muted-2);stroke-width:1.2;stroke-dasharray:4 4}
+.rm-dot{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--deep);box-shadow:0 0 0 2px #fff;z-index:2;pointer-events:none}
+.rm-dia{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;transform:rotate(45deg);border-radius:1.5px;background:var(--accent-700);box-shadow:0 0 0 2px #fff;z-index:2;pointer-events:none}
+.rm-step{position:absolute;transform:translate(-50%,-100%);margin-top:-8px;font-size:10.5px;font-weight:800;line-height:1;color:var(--deep);font-variant-numeric:tabular-nums;white-space:nowrap;z-index:2;pointer-events:none;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.rm-step.e{transform:translate(-100%,-100%);margin-left:6px}
+.rm-step.s{transform:translate(0,-100%);margin-left:-6px}
+.rm-exp{display:flex;align-items:baseline;gap:6px;min-width:0;white-space:nowrap}
+.rm-exp b{font-size:15px;font-weight:800;letter-spacing:-.2px;color:var(--deep);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.rm-exp span{font-size:11.5px;color:var(--ink-2);min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rm-exp.none{font-size:11.5px;color:var(--muted-2);font-weight:600}
+.rm-exp-s{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:11.5px;color:var(--ink-2);min-width:0}
+.rm-exp-s .tx{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* a project's row */
+.rm-row.proj{cursor:pointer;transition:opacity .15s}
+.rm-row.proj .rm-c.t{min-height:48px}
+.rm-row.proj:hover .rm-c.l,.rm-row.proj:hover .rm-c.r{background:var(--sky-50)}
+.rm-row.proj:hover .rm-c.t{background:rgba(141,210,209,.09)}
+.rm-row.dim{opacity:.3}
+.rm-pn{display:flex;align-items:center;gap:7px;min-width:0;font-size:13.5px;font-weight:650;color:var(--ink)}
+.rm-pn>svg{flex:0 0 auto;color:var(--ink-2)}
+.rm-pn .n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rm-row.isdone .rm-pn .n{color:var(--ink-2);font-weight:600}
+.rm-st{display:inline-flex;flex:0 0 auto;width:12px;justify-content:center}
+.rm-pn .stg{margin:0 1px}
+.rm-ps{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11.5px;color:var(--ink-2);min-width:0;white-space:nowrap}
+.rm-ps .o{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.rm-ps .d{flex:0 0 auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.rm-ps .late{flex:0 0 auto;color:var(--red);font-weight:700}
+.rm-ps .slip{flex:0 0 auto;color:var(--amber);font-weight:700}
+.rm-b{position:absolute;top:50%;height:18px;margin-top:-9px;border-radius:9px;z-index:1;box-sizing:border-box}
+.rm-b.active{background:var(--accent);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,22,40,.10)}
+.rm-b.active .el{position:absolute;left:0;top:0;bottom:0;background:var(--deep);border-radius:0 9px 9px 0}
+.rm-b.active .el.full{border-radius:0}
+.rm-b.queued{background:repeating-linear-gradient(135deg,rgba(141,210,209,.30) 0 6px,rgba(141,210,209,.10) 6px 12px);border:1.5px dashed var(--accent-700)}
+.rm-b.done{background:#d3dee7;height:10px;margin-top:-5px;border-radius:5px}
+.rm-b.done.dot{width:10px}
+.rm-b.cut-l{border-top-left-radius:0;border-bottom-left-radius:0;border-left-width:0}
+.rm-b.cut-r{border-top-right-radius:0;border-bottom-right-radius:0;border-right-width:0}
+.rm-b.open{-webkit-mask-image:linear-gradient(90deg,#000 45%,transparent);mask-image:linear-gradient(90deg,#000 45%,transparent);border-right-width:0}
+.rm-over{position:absolute;top:50%;height:18px;margin-top:-9px;z-index:1;border-radius:0 9px 9px 0;background:repeating-linear-gradient(135deg,rgba(233,7,43,.34) 0 5px,rgba(233,7,43,.12) 5px 10px)}
+.rm-land{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;transform:rotate(45deg);border-radius:2px;background:var(--deep);box-shadow:0 0 0 2px #fff;z-index:2}
+.rm-land.q{background:#fff;box-shadow:inset 0 0 0 2.5px var(--accent-700),0 0 0 2px #fff}
+.rm-edge{position:absolute;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:3px;z-index:1}
+.rm-edge.l{left:8px}
+.rm-edge.r{right:8px}
+.rm-imps{display:flex;flex-direction:column;gap:3px;min-width:0}
+.rm-imps.was{opacity:.55}
+.rm-imp{display:flex;align-items:center;gap:6px;min-width:0;font-size:11.5px;line-height:1.3}
+.rm-imp i{flex:0 0 auto;width:7px;height:7px;transform:rotate(45deg);border-radius:1.5px;background:var(--accent-700)}
+.rm-imp b{flex:0 0 auto;font-size:12.5px;font-weight:800;color:var(--deep);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rm-imp span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
+/* queued work with no date yet */
+.rm-un{display:flex;align-items:center;gap:8px;padding:9px 16px;border-top:1px solid var(--line);font-size:12px;font-weight:650;color:var(--ink-2);cursor:pointer;background:var(--panel);position:relative;z-index:6;white-space:nowrap}
+.rm-un:hover{background:var(--sky-50)}
+.rm-un-h{margin-left:auto;font-weight:600;color:var(--muted);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rm-set{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:6;background:var(--panel);border-radius:8px;font-size:12px}
+.rm-set-b{display:inline-flex;align-items:center;gap:6px;font-weight:650;color:var(--ink-2);white-space:nowrap}
+.rm-legend{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-top:1px solid var(--line-strong);font-size:11.5px;color:var(--ink-2);background:var(--panel-2)}
+.rm-legend>span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.rm-legend .fhint{margin-left:0}
+.rm-k{display:inline-block;flex:0 0 auto;box-sizing:border-box}
+.rm-k.act{width:26px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--deep) 50%,var(--accent) 50%)}
+.rm-k.que{width:26px;height:10px;border-radius:5px;border:1.5px dashed var(--accent-700);background:rgba(141,210,209,.2)}
+.rm-k.dn{width:26px;height:6px;border-radius:3px;background:#d3dee7}
+.rm-k.late{width:18px;height:10px;border-radius:0 5px 5px 0;background:repeating-linear-gradient(135deg,rgba(233,7,43,.34) 0 4px,rgba(233,7,43,.12) 4px 8px)}
+.rm-k.land{width:9px;height:9px;transform:rotate(45deg);border-radius:1.5px;background:var(--deep);margin:0 2px}
+.rm-k.ln{width:22px;height:0;border-top:2px solid var(--deep)}
+.rm-k.ex{width:22px;height:0;border-top:2.4px solid var(--accent-700)}
+.rm-k.tg{width:22px;height:0;border-top:1.5px dashed var(--muted-2)}
+.rm-k.due{width:0;height:13px;border-left:1.5px dashed var(--gold-deep)}
+@media (max-width:1240px){ .rm{--rm-l:260px;--rm-r:200px} }
+@media (max-width:1060px){
+  .rm-scroll{overflow-x:auto}
+  .rm-axis{position:static}
+  .rm-c.l{position:sticky;left:0;z-index:6}
+  .rm-tools-r{margin-left:0}
+}
+@media (max-width:700px){ .rm{--rm-l:178px;--rm-r:180px} .rm-inner{min-width:860px} .rm-c.l{padding-left:12px} .rm-obj{padding:0 12px} }
 .sce-segs{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .ssel-menu.has-head{padding-top:0;width:min(460px,92vw);max-height:360px}
 .ssel-head{position:sticky;top:0;z-index:1;background:var(--panel);margin:0 -4px 4px;padding:9px 10px 8px;border-bottom:1px solid var(--line)}
@@ -1236,7 +1389,7 @@ window.addEventListener('appinstalled', ()=>{ window.__installed=true; window.__
 if('serviceWorker' in navigator && location.protocol==='https:' && !/localhost|127\.0\.0\.1/.test(location.hostname)){ window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 /* Local storage keys are namespaced by Firebase project, so two editions on one domain (live and demo) never share a cache. */
 const LS_NS=(typeof FIREBASE_CONFIG==='object'&&FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId)? FIREBASE_CONFIG.projectId : 'local';
-const BUILD='2026-12-04-1550';
+const BUILD='2026-12-04-1806';
 const WS_DEFAULTS={
   name:'', owners:[], allowedDomain:'', idleHours:8,
   checkins:{enabled:true, stalled:true},       /* weekly check-ins on active projects; a missing one counts as stalled */
@@ -1367,16 +1520,17 @@ function scRefresh(metrics, sections){ [SCM,SCM_SEC,SCM_FMT,SCM_DIR,SCM_BAND,SCM
 function scParts(c){ const id=c&&typeof c==='object'&&c.metricId; if(id&&SCM[id]) return {name:SCM_NAME[id]||SCM[id], sec:SCM_SECALL[id]||SCM_SEC[id]||'', goal:scGoalText(c)}; return {name:scText(c), sec:'', goal:''}; }
 const scRaw=(c)=> typeof c==='string'?c:((c&&c.text)||'');
 const scText=(c)=>{ if(c&&typeof c==='object'&&c.metricId){ if(SCM[c.metricId]){ const g=scGoalText(c); return SCM[c.metricId]+(g? ': '+g : ''); } return scRaw(c)||'Metric no longer in the Business Review'; } return scRaw(c); };
-const isStretchProj=(p)=>!!(p&&p.queue==='stretch'&&!isClosedStatus(p.status));
-/* A PROJECT HAS ONE STAGE: Active, Stretch, Queued, Done or Abandoned. It replaces the old project status
+/* A PROJECT HAS ONE STAGE: Active, Queued, Done or Abandoned. It replaces the old project status
    (not started / in progress / blocked), which said the same thing as the queue a second time.
    Underneath, a project still carries queue and status so every older reader keeps working: the stage is
    READ from them (projStage) and the two are always written together (projWithStage). An open project's
    status is never chosen - it follows the queue (projNormStatus), on load and on every save. Projects are
-   not "blocked" any more; a blocker belongs on the task that is stuck. Tasks keep their own statuses. */
-const PROJ_STAGE={active:'Active',stretch:'Stretch',queued:'Queued',done:'Done',abandoned:'Abandoned'};
-const PROJ_STAGE_ORDER=['active','stretch','queued','done','abandoned'];
-function projStage(p){ if(!p) return 'queued'; if(p.status==='done') return 'done'; if(p.status==='abandoned') return 'abandoned'; return p.queue==='active'?'active' : p.queue==='stretch'?'stretch' : 'queued'; }
+   not "blocked" any more; a blocker belongs on the task that is stuck. Tasks keep their own statuses.
+   There was a Stretch stage until 2026-12-04. A project still carrying it reads as Queued (projNormStatus);
+   queued work now says when it is expected to start instead. */
+const PROJ_STAGE={active:'Active',queued:'Queued',done:'Done',abandoned:'Abandoned'};
+const PROJ_STAGE_ORDER=['active','queued','done','abandoned'];
+function projStage(p){ if(!p) return 'queued'; if(p.status==='done') return 'done'; if(p.status==='abandoned') return 'abandoned'; return p.queue==='active'?'active' : 'queued'; }
 /* A PROJECT'S START DATE (p.startedAt, YYYY-MM-DD) is the day it first became Active. saveProject stamps it
    once and never moves it: sending a project back to the queue and activating it again keeps the first date.
    The stamp was introduced on 2026-11-22. A project that was already Active that day and carries no stamp
@@ -1398,8 +1552,55 @@ function projStartFromLog(p, acts){
 function projPrepAll(projects, activity){ const byId={}; (activity||[]).forEach(a=>{ if(a&&a.entityType==='project'&&a.entityId){ (byId[a.entityId]=byId[a.entityId]||[]).push(a); } }); return (projects||[]).map(p=>projStartFromLog(projNormStatus(p), byId[p&&p.id])); }
 function projDaysRunning(p, today){ if(!p||!p.startedAt) return null; const a=new Date(p.startedAt+'T00:00:00'); const endS=(isClosedStatus(p.status)&&p.doneAt)? String(p.doneAt).slice(0,10) : (today||todayStr()); const b=new Date(endS+'T00:00:00'); if(isNaN(a)||isNaN(b)) return null; return Math.max(0,Math.round((b-a)/86400000)); }
 function projRunText(p){ const n=projDaysRunning(p); if(n==null) return ''; const d=n+' day'+(n===1?'':'s'); return isClosedStatus(p.status)? 'took '+d : (p.queue==='active'? d+' active' : d+' since it started'); }
-function projNormStatus(p){ if(!p||isClosedStatus(p.status)) return p; const st=(p.queue==='active'||p.queue==='stretch')?'in_progress':'not_started'; return p.status===st? p : Object.assign({},p,{status:st}); }
+function projNormStatus(p){ if(!p) return p; if(p.queue==='stretch') p=Object.assign({},p,{queue:'queued'}); if(isClosedStatus(p.status)) return p; const st=p.queue==='active'?'in_progress':'not_started'; return p.status===st? p : Object.assign({},p,{status:st}); }
 function projWithStage(p, stage){ if(stage==='done'||stage==='abandoned') return Object.assign({},p,{status:stage}); return projNormStatus(Object.assign({},p,{queue:stage,status:''})); }
+/* ============================================================
+   THE ROADMAP FIELDS ON A PROJECT
+   ------------------------------------------------------------
+   expStart  'YYYY-MM-DD'   the day a queued project is expected to start
+   expDur    '3m' | '6w'    how long it is expected to take, start to finish
+   scImpact  [{sc,v,u,t}]   how far it is expected to move each success criterion it drives. v is signed,
+                            u is 'abs' (the metric's own unit - points for a percent) or 'pct' (a relative
+                            change), t is what was typed.
+   Nothing else is stored. Where a project sits in time is READ (projPlan): an active project runs from the
+   day it started to its committed due date (or start + expected time while it has no date), a queued one
+   from its expected start for its expected time, a finished one from its start to the day it was done.
+   An expected impact counts from the day the project is expected to finish (projLands).
+   ============================================================ */
+const dISO=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dParse=(s)=>{ const t=String(s||'').slice(0,10); if(!/^\d{4}-\d{2}-\d{2}$/.test(t)) return null; const d=new Date(t+'T00:00:00'); return isNaN(d)? null : d; };
+function projDur(p){ const m=String((p&&p.expDur)||'').match(/^(\d+(?:\.\d+)?)([wm])$/); if(!m) return null; const n=parseFloat(m[1]); return n>0? {n, u:m[2]} : null; }
+function projDurText(p){ const d=projDur(p); if(!d) return ''; return wbrTrim(d.n,1)+' '+(d.u==='w'?'week':'month')+(d.n===1?'':'s'); }
+function projEndFrom(start, p){ const d=projDur(p), s=dParse(start); if(!d||!s) return '';
+  if(d.u==='w'){ s.setDate(s.getDate()+Math.round(d.n*7)); return dISO(s); }
+  const whole=Math.floor(d.n), frac=d.n-whole, day=s.getDate();
+  s.setDate(1); s.setMonth(s.getMonth()+whole); s.setDate(Math.min(day, new Date(s.getFullYear(),s.getMonth()+1,0).getDate()));
+  if(frac) s.setDate(s.getDate()+Math.round(frac*30));
+  return dISO(s); }
+function projPlan(p, today){ today=today||todayStr(); const stage=projStage(p);
+  if(stage==='done'||stage==='abandoned') return {stage, start:p.startedAt||'', end:String(p.doneAt||p.lastActivity||'').slice(0,10), endKind:'done'};
+  if(stage==='active'){ const start=p.startedAt||today, est=projEndFrom(start,p), end=p.dueDate||est||''; return {stage, start, end, endKind:p.dueDate?'due':(est?'est':''), late:!!(end&&end<today)}; }
+  const start=p.expStart||'', end=start? projEndFrom(start,p) : ''; return {stage, start, end, endKind:end?'est':'', slipped:!!(start&&start<today)}; }
+function projLands(p, today){ today=today||todayStr(); if(!p||isClosedStatus(p.status)) return ''; const pl=projPlan(p,today); if(!pl.end) return ''; return pl.end<today? today : pl.end; }
+/* the impacts that count: on a criterion the project still drives, with a real number */
+function projImpacts(p){ const ok=(p&&p.scIds)||[]; return (Array.isArray(p&&p.scImpact)? p.scImpact : []).filter(x=>x&&x.sc&&ok.indexOf(x.sc)>=0&&x.v!=null&&x.v!==''&&isFinite(Number(x.v))&&Number(x.v)!==0); }
+const IMP_UNIT={pct:'pts',days:'days',hrs:'hrs',sec:'sec',mo:'mo',score:'pts',ratio:'pts',num:'#'};
+function impUnitLabel(fmt){ return fmt==='cur'? moneySym() : (IMP_UNIT[fmt]||'#'); }
+function impText(x, fmt){ const v=Number(x.v), a=Math.abs(v), s=v<0?'\u2212':'+'; if(x.u==='pct') return s+wbrTrim(a,2)+'%'; if(fmt==='pct') return s+wbrTrim(a,2)+(a===1?' pt':' pts'); return s+wbrFmtV(a,fmt||'num'); }
+/* What was typed, read as {v,u}. A bare number takes the metric's good direction as its sign, so "2" on a
+   cost metric is a reduction. "%" on anything but a percent metric means a relative change; on a percent
+   metric the unit is whichever the toggle says, because "2%" there could be either. */
+function impParse(raw, m, uPrev){ let t=String(raw==null?'':raw).trim(); const fmt=(m&&m.fmt)||'num'; let u=uPrev==='pct'?'pct':'abs';
+  if(!t) return {v:null,u};
+  const neg=/^[-\u2212]/.test(t), pos=/^\+/.test(t);
+  if(/%\s*$/.test(t) && fmt!=='pct') u='pct'; else if(/pts?\.?\s*$/i.test(t) || /^[+\-\u2212]?\s*[$\u20ac\u00a3]/.test(t)) u='abs';
+  t=t.replace(/^[+\-\u2212]\s*/,'').replace(/\s*(pts?\.?|points?)\s*$/i,'');
+  let mult=1; if(u==='abs' && (fmt==='cur'||fmt==='num')){ const km=t.match(/([kKmM])\s*$/); if(km){ mult=/k/i.test(km[1])?1e3:1e6; t=t.replace(/[kKmM]\s*$/,''); } }
+  const n=wbrParseVal(t); if(n==null||!isFinite(n)) return {v:null,u,bad:true};
+  const sign= neg? -1 : pos? 1 : (((m&&m.dir)==='down')? -1 : 1);
+  return {v:sign*Math.abs(n)*mult, u}; }
+/* a criterion's value once an impact has landed on it */
+function impApply(cur, x){ const v=Number(x.v); return x.u==='pct'? cur*(1+v/100) : cur+v; }
 function normSc(o){ return (o.successCriteria||[]).map((c,i)=>{ if(c&&typeof c==='object') return Object.assign({},c,{id:c.id||o.id+'_sc'+i,text:scRaw(c)}); return {id:o.id+'_sc'+i,text:scRaw(c)}; }); }
 /* parse a timeframe string into a window - tolerant of how people actually write dates:
    "2026", "2026 H1", "Q3 2026", "Aug 2026", "Dec 31", "December 31st - 2026", "2026-2028", "12/31/2026" */
@@ -1632,7 +1833,9 @@ const ICON_PATHS = {
   'trending-up':[['path',{d:'M16 7h6v6'}],['path',{d:'m22 7-8.5 8.5-5-5L2 17'}]],
   'plus-circle':[['circle',{cx:12,cy:12,r:10}],['path',{d:'M8 12h8'}],['path',{d:'M12 8v8'}]],
   history:[['path',{d:'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'}],['path',{d:'M3 3v5h5'}],['path',{d:'M12 7v5l4 2'}]],
-  'arrow-up-right':[['path',{d:'M7 7h10v10'}],['path',{d:'M7 17 17 7'}]]
+  'arrow-up-right':[['path',{d:'M7 7h10v10'}],['path',{d:'M7 17 17 7'}]],
+  'chart-gantt':[['path',{d:'M10 6h8'}],['path',{d:'M12 16h6'}],['path',{d:'M3 3v16a2 2 0 0 0 2 2h16'}],['path',{d:'M8 11h7'}]],
+  flag:[['path',{d:'M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z'}],['path',{d:'M4 22v-7'}]]
 };
 function Icon({name,size,style,className,strokeWidth,fill,title}){
   const parts=ICON_PATHS[name]; if(!parts) return null;
@@ -1645,7 +1848,6 @@ function iLabel(name,label,size){ return [React.createElement(Icon,{key:'i',name
 /* the lightning bolt is ALWAYS gold - yellow is reserved for the active state */
 function Bolt({size}){ return React.createElement(Icon,{name:'zap',size:size||12,fill:'var(--gold)'}); }
 function boltLabel(label,size){ return [React.createElement(Bolt,{key:'b',size}), ' '+label]; }
-function StretchBadge({style}){ return React.createElement('span',{className:'bolt stretch',style}, React.createElement('span',{className:'z'},React.createElement(Icon,{name:'sparkles',size:9,fill:'currentColor'})), 'Stretch'); }
 
 /* ---- WBR seed: the August 2026 review, carried over from the sheet ---- */
 const WBR_SEED={
@@ -2700,6 +2902,9 @@ function useGtm(){
     if(k==='projectIds') return v.map(x=>(maps.project[x]||{}).name||'?').join(', ');
     if(k==='dependsOn') return v.map(x=>depName(maps.task[x]||maps.project[x])||'?').join(', ');
     if(k==='scIds') return v.length+' selected';
+    if(k==='expStart') return fmtDate(v)||String(v);
+    if(k==='expDur') return projDurText({expDur:v})||String(v);
+    if(k==='scImpact') return v.map(x=>{ let c=null; Object.keys(maps.okr).forEach(id=>((maps.okr[id]||{}).successCriteria||[]).forEach(y=>{ if(y&&y.id===x.sc) c=y; })); return impText(x, c&&c.metricId? SCM_FMT[c.metricId] : 'num')+(c? ' '+scParts(c).name : ''); }).join(' | ');
     if(k==='status') return (STATUS[v]||{}).label||String(v);
     if(k==='health') return (HEALTH[v]||{}).label||String(v);
     if(k==='conviction') return (CONVICTION[v]||{}).label||String(v);
@@ -2718,7 +2923,7 @@ function useGtm(){
     return ch;
   };
   const clip=(t)=>{ const x=String(t||''); return x.length>140? x.slice(0,137)+'\u2026' : x; };
-  const PROJ_AFIELDS=[['name','name'],['ownerId','owner'],['status','status'],['health','health'],['queue','queue'],['dueDate','due date'],['effort','LOE'],['impact','impact'],['okrIds','objectives'],['scIds','success criteria'],['startedAt','start date'],['details','description'],['successIf','successful if'],['dependsOn','contingent on'],['docUrl','doc link'],['blocker','blocker'],['completionNote','completion note']];
+  const PROJ_AFIELDS=[['name','name'],['ownerId','owner'],['status','status'],['health','health'],['queue','queue'],['dueDate','due date'],['effort','LOE'],['impact','impact'],['okrIds','objectives'],['scIds','success criteria'],['startedAt','start date'],['expStart','expected start'],['expDur','expected time to complete'],['scImpact','expected impact'],['details','description'],['successIf','successful if'],['dependsOn','contingent on'],['docUrl','doc link'],['blocker','blocker'],['completionNote','completion note']];
   const TASK_AFIELDS=[['title','title'],['ownerIds','owners'],['status','status'],['dueDate','due date'],['projectIds','projects'],['dependsOn','contingent on'],['blocker','blocker'],['completionNote','completion note']];
   const OKR_STATUS_LABEL={active:'Active',done:'Completed',abandoned:'Abandoned'};
 const OKR_AFIELDS=[['theme','name'],['objective','vision narrative'],['ownerId','owner'],['timeframe','completion date'],['archived','archived']];
@@ -2784,6 +2989,10 @@ const OKR_AFIELDS=[['theme','name'],['objective','vision narrative'],['ownerId',
       // The start date: stamped the first time the project is Active, then left alone.
       out.startedAt = out.startedAt || (prev&&prev.startedAt) || '';
       if(out.queue==='active' && !isClosedStatus(out.status) && !out.startedAt) out.startedAt=todayStr();
+      // The roadmap fields, kept clean: a real date, a real length of time, and an impact only on a criterion the project still drives.
+      out.expStart=dParse(out.expStart)? String(out.expStart).slice(0,10) : '';
+      out.expDur=projDur(out)? out.expDur : '';
+      out.scImpact=projImpacts(out).map(x=>({sc:x.sc, v:Number(x.v), u:x.u==='pct'?'pct':'abs', t:String(x.t==null?'':x.t).slice(0,24)}));
       // A project only carries a due date while it is active. Queue it and the commitment is erased.
       if(out.queue!=='active'){ out.dueDate=''; out.dueDateOriginal=''; }
       if(out.dueDate && !out.dueDateOriginal) out.dueDateOriginal = (prev&&prev.dueDateOriginal) || out.dueDate;
@@ -2982,7 +3191,6 @@ function HealthDot({value, status}){
 /* how a project's stage is shown everywhere: gold bolt, seafoam sparkle, quiet ring, navy stamp, hollow stamp */
 function StageBadge({stage}){
   if(stage==='active') return React.createElement('span',{className:'bolt'},React.createElement('span',{className:'z'},React.createElement(Icon,{name:'zap',size:9,fill:'currentColor'})),'Active');
-  if(stage==='stretch') return React.createElement(StretchBadge);
   if(stage==='done'||stage==='abandoned') return React.createElement(DoneStamp,{status:stage});
   return React.createElement('span',{className:'pill-s s-grey has-dot'},React.createElement('span',{className:'stg st-not_started'}),'Queued');
 }
@@ -3170,8 +3378,58 @@ function DependsPick({kind, selfId, value, onChange, nearProjectIds, up}){
   return React.createElement(SearchSelect,{options,value:sel,onChange,multi:true,up:!!up,placeholder: kind==='task'?'Search tasks\u2026':'Search projects\u2026'});
 }
 
+/* How long a project is expected to take: a number and weeks or months, held as "3m" / "6w". */
+function DurInput({value, onChange, autoFocus, onEnter}){
+  const d0=projDur({expDur:value});
+  const [n,setN]=useState(d0? String(d0.n) : ''); const [u,setU]=useState(d0? d0.u : 'm');
+  const sent=useRef(value||'');
+  useEffect(()=>{ if((value||'')!==sent.current){ const d=projDur({expDur:value}); setN(d? String(d.n) : ''); if(d) setU(d.u); sent.current=value||''; } },[value]);
+  const emit=(nn,uu)=>{ const f=parseFloat(nn); const out=(isFinite(f)&&f>0)? String(Math.round(f*10)/10)+uu : ''; sent.current=out; onChange(out); };
+  return React.createElement('span',{className:'dur'},
+    React.createElement('input',{className:'inp',inputMode:'decimal',value:n,placeholder:'e.g. 3',autoFocus:!!autoFocus,'aria-label':'How many',
+      onChange:e=>{ const v=e.target.value.replace(/[^\d.]/g,''); setN(v); emit(v,u); },
+      onKeyDown:e=>{ if(e.key==='Enter'&&onEnter){ e.preventDefault(); e.stopPropagation(); onEnter(); } }}),
+    React.createElement('select',{className:'inp','aria-label':'Weeks or months',value:u,onChange:e=>{ setU(e.target.value); emit(n,e.target.value); }},
+      React.createElement('option',{value:'w'},'weeks'), React.createElement('option',{value:'m'},'months')));
+}
+/* the same, edited in place on the project drawer */
+function InlineDur({value, onSave, render}){
+  const [on,setOn]=useState(false); const [v,setV]=useState(value||'');
+  useEffect(()=>{ if(!on) setV(value||''); },[value,on]);
+  if(!on) return React.createElement(InlineWrap,{onClick:()=>setOn(true),empty:!value,title:'Click to set how long this is expected to take'}, render(value));
+  const commit=(nv)=>{ setOn(false); if((nv||'')!==(value||'')) onSave(nv||''); };
+  return React.createElement('span',{style:{display:'inline-flex',gap:6,alignItems:'center',flexWrap:'wrap'},onKeyDown:e=>{ if(e.key==='Escape'){ e.stopPropagation(); setOn(false); } }},
+    React.createElement(DurInput,{value:v,onChange:setV,autoFocus:true,onEnter:()=>commit(v)}),
+    React.createElement('button',{className:'btn sm primary',onClick:()=>commit(v)},'Save'),
+    value? React.createElement('button',{className:'btn sm',onClick:()=>commit('')},'Clear') : null,
+    React.createElement('button',{className:'btn sm ghost',onClick:()=>setOn(false)},'Cancel'));
+}
+/* THE EXPECTED IMPACT ON ONE CRITERION, on the project form. Sits under a criterion the project drives:
+   a number, its unit, and what that does to the metric from where it stands today. */
+function ScImpactEdit({c, value, onChange}){
+  const W=useWbr(); const m=scMetricOf(c,W);
+  const last=useMemo(()=>m? scTrend(W,m,6).last : null,[m,W.timeline,W.resolver,W.periods]);
+  if(!m) return null;
+  const x=value||{}; const u=x.u==='pct'?'pct':'abs';
+  const text=x.t!=null? x.t : (x.v!=null&&x.v!==''? (Number(x.v)>0?'+':'')+String(x.v) : '');
+  const bad=String(text).trim()!=='' && (x.v==null||x.v==='');
+  const set=(raw,uu)=>{ const r=impParse(raw,m,uu); onChange({sc:c.id, v:r.v, u:r.u, t:raw}); };
+  const has=x.v!=null&&x.v!==''&&isFinite(Number(x.v))&&Number(x.v)!==0;
+  const cur=last? last.pace : null;
+  return React.createElement('div',{className:'sc-imp',onClick:e=>e.stopPropagation()},
+    React.createElement('span',{className:'sc-imp-l'},'Expected impact'),
+    React.createElement('input',{className:'inp'+(bad?' bad':''),value:text,placeholder:(m.dir==='down'?'\u2212':'+')+(m.fmt==='pct'?'2':m.fmt==='cur'?'50k':'10'),'aria-label':'Expected impact on '+m.name,
+      onChange:e=>set(e.target.value,u)}),
+    React.createElement('span',{className:'seg sm',role:'group','aria-label':'Unit'},
+      React.createElement('button',{type:'button',className:u==='abs'?'on':'',title:m.fmt==='pct'?'Percentage points: 40% to 42% is +2 pts':'In the metric\u2019s own unit',onClick:()=>set(text,'abs')},impUnitLabel(m.fmt)),
+      React.createElement('button',{type:'button',className:u==='pct'?'on':'',title:'A relative change: +5% of where the metric stands',onClick:()=>set(text,'pct')},'%')),
+    has? React.createElement('span',{className:'sc-imp-p'}, cur!=null
+        ? React.createElement(React.Fragment,null, wbrFmtV(cur,m.fmt),' now ',React.createElement('span',{className:'muted'},'\u2192'),' ',React.createElement('b',null,wbrFmtV(impApply(cur,x),m.fmt)))
+        : React.createElement('b',null,impText(x,m.fmt)))
+      : (bad? React.createElement('span',{className:'sc-imp-p',style:{color:'var(--red)'}},'Type a number, like '+(m.fmt==='pct'?'2':'10')) : React.createElement('span',{className:'sc-imp-p muted'},'How far this project should move it')));
+}
 function ProjectForm({initial, onSave, onClose, people, okrs, lockOkr}){
-  const [f,setF]=useState(()=>Object.assign({name:'',okrIds:lockOkr?[lockOkr]:[],scIds:[],ownerId:'',outcome:'',details:'',docUrl:'',conviction:'high',health:'on_track',status:'in_progress',priority:'med',queue:'queued',effort:'',impact:'',dueDate:'',blocker:'',completionNote:''}, initial||{}));
+  const [f,setF]=useState(()=>Object.assign({name:'',okrIds:lockOkr?[lockOkr]:[],scIds:[],ownerId:'',outcome:'',details:'',docUrl:'',conviction:'high',health:'on_track',status:'in_progress',priority:'med',queue:'queued',effort:'',impact:'',dueDate:'',expStart:'',expDur:'',scImpact:[],blocker:'',completionNote:''}, initial||{}));
   const up=(k,v)=>setF(s=>({...s,[k]:v}));
   const valid=f.name.trim().length>0;
   const scale=(k,label,hint)=>React.createElement(Field,{label,hint},
@@ -3192,19 +3450,27 @@ function ProjectForm({initial, onSave, onClose, people, okrs, lockOkr}){
       React.createElement(Field,{label:'Health'}, React.createElement(EnumSelect,{value:f.health,onChange:v=>up('health',v),options:HEALTH}))),
     React.createElement('div',{style:{background:'var(--panel-2)',border:'1px solid var(--line)',borderRadius:10,padding:'12px 14px',margin:'4px 0 14px'}},
       React.createElement('div',{className:'section-title',style:{margin:'0 0 10px'}},'Prioritization'),
-      React.createElement(Field,{label:'Stage',hint:'Active = committed and being worked now. Stretch = above-and-beyond ambition, no committed date. Queued = waiting its turn. Done = finished. Abandoned = stopped without finishing.'},
+      React.createElement(Field,{label:'Stage',hint:'Active = committed and being worked now. Queued = planned or waiting its turn; give it an expected start and it is drawn on the Roadmap. Done = finished. Abandoned = stopped without finishing.'},
           React.createElement('div',{className:'seg stage-seg'},
             React.createElement('button',{type:'button',className:projStage(f)==='active'?'on':'',onClick:()=>setF(x=>projWithStage(x,'active'))},boltLabel('Active',12)),
-            React.createElement('button',{type:'button',className:projStage(f)==='stretch'?'on':'',onClick:()=>setF(x=>projWithStage(x,'stretch'))},[React.createElement(Icon,{key:'i',name:'sparkles',size:12}),' Stretch']),
             React.createElement('button',{type:'button',className:projStage(f)==='queued'?'on':'',onClick:()=>setF(x=>projWithStage(x,'queued'))},'Queued'),
             React.createElement('button',{type:'button',className:projStage(f)==='done'?'on':'',onClick:()=>setF(x=>projWithStage(x,'done'))},[React.createElement(Icon,{key:'i',name:'check',size:12}),' Done']),
             React.createElement('button',{type:'button',className:projStage(f)==='abandoned'?'on':'',onClick:()=>setF(x=>projWithStage(x,'abandoned'))},'Abandoned'))),
       React.createElement('div',{className:'f-row'},
         scale('effort','Level of effort (1-10)','10 = long & hard'),
         scale('impact','Impact (1-10)','10 = massive')),
-      f.queue==='active'
-        ? React.createElement('div',{style:{marginTop:12}}, React.createElement(Field,{label:'Committed due date',hint:'active means you commit to a date'}, React.createElement('input',{type:'date',className:'inp',style:{maxWidth:200},value:f.dueDate||'',onChange:e=>up('dueDate',e.target.value)})))
-        : React.createElement('div',{className:'tiny muted',style:{marginTop:10}}, f.queue==='stretch'?'Stretch goals carry no committed date - promote to Active to commit to one.':'No due date while queued - mark this project Active to commit to a date.')),
+      projStage(f)==='active'
+        ? React.createElement('div',{className:'f-row',style:{marginTop:12}},
+            React.createElement(Field,{label:'Committed due date',hint:'active means you commit to a date'}, React.createElement('input',{type:'date',className:'inp',value:f.dueDate||'',onChange:e=>up('dueDate',e.target.value)}),
+              (function(){ const est=projEndFrom(f.startedAt||todayStr(),f); return (!f.dueDate&&est)? React.createElement('div',{className:'tiny muted',style:{marginTop:6}},'From the expected time: '+fmtDate(est)+' \u00b7 ',React.createElement('span',{className:'linkish',onClick:()=>up('dueDate',est)},'Use this date')) : null; })()),
+            React.createElement(Field,{label:'Expected time to complete',hint:'start to finish. Until a due date is committed, the Roadmap draws the project this long.'}, React.createElement(DurInput,{value:f.expDur||'',onChange:v=>up('expDur',v)})))
+        : projStage(f)==='queued'
+        ? React.createElement(React.Fragment,null,
+            React.createElement('div',{className:'f-row',style:{marginTop:12}},
+              React.createElement(Field,{label:'Expected start',hint:'when this is planned to begin. It places the project on the Roadmap.'}, React.createElement('input',{type:'date',className:'inp',value:f.expStart||'',onChange:e=>up('expStart',e.target.value)})),
+              React.createElement(Field,{label:'Expected time to complete',hint:'start to finish'}, React.createElement(DurInput,{value:f.expDur||'',onChange:v=>up('expDur',v)}))),
+            React.createElement('div',{className:'tiny muted',style:{marginTop:-4}}, (f.expStart&&projEndFrom(f.expStart,f))? 'Expected to finish '+fmtDate(projEndFrom(f.expStart,f))+'. The due date is committed when the project is made Active.' : 'Add both and the project is drawn on the Roadmap. The due date is committed when it is made Active.'))
+        : null),
     isClosedStatus(f.status) && React.createElement(Field,{label: f.status==='abandoned'?'Why we stopped':'Completion notes', hint: f.status==='abandoned'?'what led to stopping this, and what we learned (optional)':'what was the outcome, and what did we learn? (optional)'}, React.createElement('textarea',{className:'inp',value:f.completionNote||'',placeholder: f.status==='abandoned'?'We stopped because\u2026':'The result was\u2026 What we learned\u2026',onChange:e=>up('completionNote',e.target.value)})),
     React.createElement('div',{style:{background:'var(--panel-2)',border:'1px solid var(--line)',borderRadius:10,padding:'12px 14px',margin:'4px 0 14px'}},
       React.createElement('div',{className:'section-title',style:{margin:'0 0 10px',display:'flex',alignItems:'center',gap:6}},
@@ -3217,15 +3483,17 @@ function ProjectForm({initial, onSave, onClose, people, okrs, lockOkr}){
         if(!sel.length) return null;
         const cur=f.scIds||[];
         return React.createElement('div',{style:{marginTop:12}},
-          React.createElement('div',{className:'align-sub'},'Success criteria it drives'),
+          React.createElement('div',{className:'align-sub'},'Success criteria it drives',React.createElement('span',{className:'fhint','data-tip':'Tick each criterion this project is meant to move, then say by how much. The Roadmap adds these up to show where each metric is expected to land, and when.'},React.createElement(Icon,{name:'info',size:13}))),
           sel.map(o=>React.createElement('div',{key:o.id,style:{marginBottom:6}},
             sel.length>1&&React.createElement('div',{className:'tiny muted',style:{fontWeight:700,margin:'6px 0 4px'}},'O'+o.num+' \u00b7 '+o.theme),
             (o.successCriteria||[]).map(c=>{
-              const on=cur.includes(c.id);
-              return React.createElement('label',{key:c.id,className:'sc-row'+(on?' on':''),title:scText(c)},
-                React.createElement('input',{type:'checkbox',checked:on,onChange:()=>up('scIds', on?cur.filter(x=>x!==c.id):[...cur,c.id])}),
-                React.createElement(Icon,{name:'check',size:12,className:'sc-tick'}),
-                React.createElement('span',{style:{minWidth:0}},scText(c)));
+              const on=cur.includes(c.id); const P=scParts(c);
+              return React.createElement('div',{key:c.id,className:'sc-item'+(on?' on':'')},
+                React.createElement('label',{className:'sc-row'+(on?' on':''),title:scText(c)},
+                  React.createElement('input',{type:'checkbox',checked:on,onChange:()=>up('scIds', on?cur.filter(x=>x!==c.id):[...cur,c.id])}),
+                  React.createElement(Icon,{name:'check',size:12,className:'sc-tick'}),
+                  React.createElement('span',{style:{minWidth:0}},P.name, P.sec? React.createElement('span',{className:'sc-sec'},P.sec) : null, P.goal? React.createElement('span',{className:'sc-goal'},P.goal) : null)),
+                (on&&c.metricId)? React.createElement(ScImpactEdit,{c, value:(f.scImpact||[]).find(x=>x&&x.sc===c.id), onChange:(x)=>up('scImpact',[...(f.scImpact||[]).filter(y=>y&&y.sc!==c.id), x])}) : null);
             }))));
       })()),
     React.createElement('div',{className:'sens-box'+(f.sensitive?' on':'')},
@@ -3963,10 +4231,16 @@ function ProjectDrawer({project}){
       React.createElement('div',{className:'kv',style:{marginBottom:16}},
         React.createElement(MetaRow,{k:'Owner'}, React.createElement(InlinePeople,{ids:project.ownerId?[project.ownerId]:[],people,
           onSave:(v)=>A.saveProject({...project,ownerId:v[0]||''})})),
-        React.createElement(MetaRow,{k:'Started'}, React.createElement(InlineDay,{value:project.startedAt||'',
+        (projStage(project)==='queued')? React.createElement(MetaRow,{k:'Expected start'}, React.createElement(InlineDay,{value:project.expStart||'',
+          onSave:(v)=>A.saveProject({...project,expStart:v||''}),
+          render:(d)=>d? React.createElement('span',{title:'When this project is planned to begin. Click to change it.'}, React.createElement('b',null,fmtDate(d)), projPlan(project).slipped? React.createElement('span',{style:{marginLeft:8,fontSize:12.5,color:'var(--amber)',fontWeight:650}},'this date has passed') : null) : React.createElement('span',{className:'muted',title:'Set a date and this project is drawn on the Roadmap.'},'Not scheduled')})) : null,
+        !isClosedStatus(project.status)? React.createElement(MetaRow,{k:'Time to complete'}, React.createElement(InlineDur,{value:project.expDur||'',
+          onSave:(v)=>A.saveProject({...project,expDur:v||''}),
+          render:(v)=>{ const pl=projPlan(project); return v? React.createElement('span',null, React.createElement('b',null,projDurText(project)), (pl.end&&pl.endKind==='est')? React.createElement('span',{className:'muted',style:{marginLeft:8,fontSize:12.5}},'expected to finish '+fmtDate(pl.end)) : null) : React.createElement('span',{className:'muted'},'Not estimated'); }})) : null,
+        (projStage(project)==='queued'&&!project.startedAt)? null : React.createElement(MetaRow,{k:'Started'}, React.createElement(InlineDay,{value:project.startedAt||'',
           onSave:(v)=>A.saveProject({...project,startedAt:v||''}),
           render:(d)=>d? React.createElement('span',{title:'The day this project first became Active. Click to correct it.'}, React.createElement('b',null,fmtDate(d)), projRunText(project)? React.createElement('span',{className:'muted',style:{marginLeft:8,fontSize:12.5}},projRunText(project)) : null) : React.createElement('span',{className:'muted',title:'Stamped the day the project is made Active.'},'Not started')})),
-        React.createElement(MetaRow,{k:'Due date'}, React.createElement(InlineDay,{value:project.dueDate,
+        (projStage(project)==='queued')? null : React.createElement(MetaRow,{k:'Due date'}, React.createElement(InlineDay,{value:project.dueDate,
           onSave:(v)=>A.saveProject({...project,dueDate:v}),
           render:(d)=>d? React.createElement(DueTag,{date:d,status:project.status}) : React.createElement('span',{className:'muted'},'No date')})),
         React.createElement(MetaRow,{k:'Impact / effort'}, React.createElement('span',{style:{display:'inline-flex',gap:8,alignItems:'center'}},
@@ -3989,7 +4263,11 @@ function ProjectDrawer({project}){
               React.createElement('span',{className:'jump',title:'Open this objective',
                 onClick:(e)=>{e.stopPropagation(); nav.openOkr(o.id);}},
                 React.createElement(Icon,{name:'arrow-up-right',size:11}))); }})),
-        (project.scIds||[]).length>0 && React.createElement(MetaRow,{k:'Drives'}, linkedOkrs.flatMap(o=>(o.successCriteria||[]).filter(c=>(project.scIds||[]).includes(c.id))).map(c=>React.createElement('span',{key:c.id,className:'chip-sc',style:{marginRight:6,marginBottom:3},title:scText(c)}, React.createElement(Icon,{name:'check',size:11}), scText(c).length>46?scText(c).slice(0,46)+'\u2026':scText(c)))),
+        (project.scIds||[]).length>0 && React.createElement(MetaRow,{k:'Drives'}, React.createElement('div',{className:'drv'}, linkedOkrs.flatMap(o=>(o.successCriteria||[]).filter(c=>(project.scIds||[]).includes(c.id))).map(c=>{ const x=projImpacts(project).find(i=>i.sc===c.id); const P=scParts(c);
+          return React.createElement('div',{key:c.id,className:'drv-row',title:scText(c)},
+            React.createElement(Icon,{name:'check',size:11}),
+            React.createElement('span',{className:'drv-n'},P.name+(P.goal? ': '+P.goal : '')),
+            x? React.createElement('span',{className:'drv-imp',title:'What this project is expected to add'},impText(x,SCM_FMT[c.metricId])) : ((c.metricId&&!isClosedStatus(project.status))? React.createElement('span',{className:'drv-none'},'no expected impact yet') : null)); }))),
         React.createElement(DepRows,{item:project,kind:'project'})),
       String(project.successIf||'').trim()? React.createElement('div',{className:'succ-if'},
         React.createElement('span',{className:'klabel'},'This project is successful if'),
@@ -4228,7 +4506,7 @@ function ActiveProjectCard({p}){
 /* Set by whoever is sending the user to Projects with a filter already applied.
    Read once on mount and cleared, so a later visit is not silently pre-filtered. */
 const PROJ_JUMP={};
-function projQueueOf(p){ return isActiveProj(p)?'active' : isStretchProj(p)?'stretch' : 'queued'; }
+function projQueueOf(p){ return isActiveProj(p)?'active' : 'queued'; }
 function ProjectsView(){
   const { projects, okrs, people, maps, A, tasksForProject, tasks } = useGtm();
   const nav=useNav();
@@ -4249,8 +4527,7 @@ function ProjectsView(){
   const openP=projects.filter(p=>!isClosedStatus(p.status));
   const doneP=projects.filter(p=>p.status==='done');
   const activeP=projects.filter(isActiveProj);
-  const stretchP=openP.filter(isStretchProj);
-  const queuedP=openP.filter(p=>!isActiveProj(p)&&!isStretchProj(p));
+  const queuedP=openP.filter(p=>!isActiveProj(p));
   const openTasksTotal=tasks.filter(t=>!isClosedStatus(t.status)).length;
   const overdueP=openP.filter(p=>isOverdue(p.dueDate,p.status)).length;
   const avgOf=(arr,k)=>{ const v=arr.map(x=>parseInt(x[k])||0).filter(n=>n>0); return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):'\u2014'; };
@@ -4272,7 +4549,7 @@ function ProjectsView(){
   });
   rows=sortByDue(rows);
   if(sortBy==='default'){
-    rows=[...rows.filter(isActiveProj), ...rows.filter(isStretchProj), ...rows.filter(p=>!isActiveProj(p)&&!isStretchProj(p))];
+    rows=[...rows.filter(isActiveProj), ...rows.filter(p=>!isActiveProj(p))];
   } else if(sortBy==='updated'){
     rows=[...rows].sort((a,b)=>String(b.lastActivity||'').localeCompare(String(a.lastActivity||'')));
   } else if(sortBy==='name'){
@@ -4282,11 +4559,10 @@ function ProjectsView(){
   const projCard=(p)=>{
     const owner=maps.person[p.ownerId]; const opens=tasksForProject(p.id).filter(t=>!isClosedStatus(t.status)).length;
     const closed=isClosedStatus(p.status); const act=isActiveProj(p);
-    return React.createElement('div',{key:p.id,className:'card'+(closed?' proj-done':'')+(act?' proj-active':'')+(isStretchProj(p)?' proj-stretch':''),style:{padding:'12px 15px',marginBottom:8,cursor:'pointer'},onClick:()=>nav.openProject(p.id)},
+    return React.createElement('div',{key:p.id,className:'card'+(closed?' proj-done':'')+(act?' proj-active':''),style:{padding:'12px 15px',marginBottom:8,cursor:'pointer'},onClick:()=>nav.openProject(p.id)},
       React.createElement('div',{className:'spread'},
         React.createElement('div',{style:{display:'flex',alignItems:'center',gap:8,minWidth:0}},
           act&&React.createElement('span',{className:'bolt',style:{flexShrink:0}},React.createElement('span',{className:'z'},React.createElement(Icon,{name:'zap',size:9,fill:'currentColor'})),'Active'),
-          isStretchProj(p)&&React.createElement(StretchBadge,{style:{flexShrink:0}}),
           React.createElement('div',{style:{fontWeight:650,fontSize:14}}, p.name)),
         closed
           ? React.createElement(DoneStamp,{status:p.status})
@@ -4305,7 +4581,6 @@ function ProjectsView(){
       React.createElement(PStat,{label:'Open projects',val:openP.length}),
       React.createElement(PStat,{label:[React.createElement(Bolt,{key:'b',size:13}),' Active'],val:activeP.length,color:'var(--gold-deep)'}),
       React.createElement(PStat,{label:'In queue',val:queuedP.length}),
-      stretchP.length>0&&React.createElement(PStat,{label:[React.createElement(Icon,{key:'i',name:'sparkles',size:11,style:{color:'var(--accent-700)',marginRight:4,verticalAlign:'-1px'}}),'Stretch'],val:stretchP.length}),
       React.createElement(PStat,{label:'Completed',val:doneP.length}),
       React.createElement(PStat,{label:'Open tasks',val:openTasksTotal}),
       React.createElement(PStat,{label:[overdueP?React.createElement('span',{key:'d',style:{display:'inline-block',width:7,height:7,borderRadius:'50%',background:'var(--red)',marginRight:5,verticalAlign:'1px'}}):null,'Overdue projects'],val:overdueP})),
@@ -4357,7 +4632,7 @@ function ProjectsView(){
           ['Health','Stage','Started','Due'].map(h=>React.createElement('th',{key:h},h)))),
         React.createElement('tbody',null, rows.map(p=>{
           const okrChips=(p.okrIds||[]).map(id=>maps.okr[id]).filter(Boolean);
-          return React.createElement('tr',{key:p.id,className:(isClosedStatus(p.status)?'proj-done':'')+(isActiveProj(p)?' proj-active-tr':'')+(isStretchProj(p)?' proj-stretch-tr':'')+(sel[p.id]?' wbr-selected':''),onClick:()=>nav.openProject(p.id)},
+          return React.createElement('tr',{key:p.id,className:(isClosedStatus(p.status)?'proj-done':'')+(isActiveProj(p)?' proj-active-tr':'')+(sel[p.id]?' wbr-selected':''),onClick:()=>nav.openProject(p.id)},
             canBulk&&React.createElement('td',{onClick:e=>e.stopPropagation()},
               React.createElement('input',{type:'checkbox','aria-label':'Select '+p.name,
                 checked:!!sel[p.id],onChange:()=>setSel(s=>Object.assign({},s,{[p.id]:!s[p.id]}))})),
@@ -4366,7 +4641,6 @@ function ProjectsView(){
                 React.createElement('div',{style:{display:'flex',alignItems:'center',gap:7}},
                   p.sensitive&&React.createElement('span',{'data-tip':'Sensitive project',style:{color:'var(--deep)',display:'inline-flex',flexShrink:0}},React.createElement(Icon,{name:'lock',size:12})),
                   isActiveProj(p)&&React.createElement('span',{className:'bolt',style:{fontSize:9.5,padding:'1px 7px',flexShrink:0}},React.createElement('span',{className:'z'},React.createElement(Icon,{name:'zap',size:9,fill:'currentColor'})),'Active'),
-                  isStretchProj(p)&&React.createElement(StretchBadge,{style:{fontSize:9.5,padding:'1px 7px',flexShrink:0}}),
                   React.createElement('span',{className:'tlink',style:{fontWeight:600}},p.name)),
                 (p.impact||p.effort||!isClosedStatus(p.status))&&React.createElement('div',{style:{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}},
                   !isClosedStatus(p.status)&&canActivate(p)&&React.createElement('button',{className:'btn sm'+(isActiveProj(p)?'':' ghost'),style:{padding:'1px 8px',fontSize:10.5},title:isActiveProj(p)?'Deactivate - back to the queue':'Activate',onClick:(e)=>{e.stopPropagation();toggleQueue(p);}}, isActiveProj(p)?'Deactivate':boltLabel('Activate',11))),
@@ -4379,8 +4653,8 @@ function ProjectsView(){
               ? React.createElement(DoneStamp,{status:p.status})
               : React.createElement('span',{style:{display:'inline-flex',alignItems:'center',cursor:'pointer'},onClick:(e)=>{e.stopPropagation();setRiskProj(p);},title:'See driving tasks'}, React.createElement(Pill,{kind:'health',value:p.health}), React.createElement('span',{style:{marginLeft:3,opacity:.5,fontSize:10}},'\u203a'))),
             React.createElement('td',null, React.createElement(React.Fragment,null,React.createElement(ProjMarks,{p}),React.createElement(StageBadge,{stage:projStage(p)}))),
-            React.createElement('td',{style:{whiteSpace:'nowrap'},title:p.startedAt? projRunText(p) : 'Not started yet'}, p.startedAt? React.createElement('span',null, fmtDateShort(p.startedAt), React.createElement('span',{className:'muted',style:{marginLeft:6,fontSize:11.5}}, projDaysRunning(p)+'d')) : React.createElement('span',{className:'muted'},'\u2014')),
-            React.createElement('td',null, React.createElement(DueTag,{date:p.dueDate,status:p.status})));
+            React.createElement('td',{style:{whiteSpace:'nowrap'},title:p.startedAt? projRunText(p) : (p.expStart&&projStage(p)==='queued'? 'Expected to start '+fmtDate(p.expStart) : 'Not started yet')}, p.startedAt? React.createElement('span',null, fmtDateShort(p.startedAt), React.createElement('span',{className:'muted',style:{marginLeft:6,fontSize:11.5}}, projDaysRunning(p)+'d')) : (p.expStart&&projStage(p)==='queued')? React.createElement('span',{className:'exp-d'},'exp. '+fmtDateShort(p.expStart)) : React.createElement('span',{className:'muted'},'\u2014')),
+            React.createElement('td',{style:{whiteSpace:'nowrap'}}, (projStage(p)==='queued')? (projPlan(p).end? React.createElement('span',{className:'exp-d',title:'Expected to finish '+fmtDate(projPlan(p).end)+' ('+projDurText(p)+')'},'exp. '+fmtDateShort(projPlan(p).end)) : React.createElement('span',{className:'muted'},'\u2014')) : React.createElement(DueTag,{date:p.dueDate,status:p.status})));
         }))),
       rows.length===0 && React.createElement('div',{className:'empty'},'No projects match these filters.'))
     : (function(){
@@ -4406,6 +4680,248 @@ function ProjectsView(){
       React.createElement('p',{style:{margin:0,fontSize:14}},'Making ',React.createElement('b',null,actHeld.name),' active has been sent to ',React.createElement('b',null,actHeld.to),' to approve. Nothing changes until they say yes; you can follow it under Approvals.')));
 }
 
+/* ============================================================
+   ROADMAP
+   ------------------------------------------------------------
+   One board, read left to right: each objective, the success criteria it is judged by, and the projects
+   moving them - laid out in time. A project's bar is READ from the project (projPlan). A criterion's lane
+   is its Business Review metric: the solid line is what has been measured, the seafoam line is where the
+   metric is expected to be once each open project's expected impact has landed (on the day the project is
+   expected to finish). It is the sum of what people said their projects would do, not a forecast.
+   Nothing here is typed on the roadmap itself except a queued project's expected start.
+   ============================================================ */
+function rmLs(k,d){ try{ const v=localStorage.getItem(k); return v==null? d : v; }catch(e){ return d; } }
+function rmLsSet(k,v){ try{ localStorage.setItem(k,String(v)); }catch(e){} }
+const RM_SPANS=[[3,'3 months'],[6,'6 months'],[12,'1 year']];
+function rmDates(pl){
+  if(pl.stage==='done') return pl.end? 'Done '+fmtDateShort(pl.end) : 'Done';
+  if(pl.stage==='active') return pl.end? fmtDateShort(pl.start)+' \u2013 '+fmtDateShort(pl.end) : 'Since '+fmtDateShort(pl.start);
+  if(!pl.start) return 'Not scheduled';
+  return pl.end? fmtDateShort(pl.start)+' \u2013 '+fmtDateShort(pl.end) : 'From '+fmtDateShort(pl.start);
+}
+function RoadmapView(){
+  const { projects, okrs, maps, A } = useGtm(); const nav=useNav(); const W=useWbr(); const PM=usePerms();
+  const today=todayStr();
+  const [span,setSpanRaw]=useState(()=>{ const n=Number(rmLs('cirri_rm_span',6)); return [3,6,12].indexOf(n)>=0? n : 6; });
+  const setSpan=(n)=>{ setSpanRaw(n); rmLsSet('cirri_rm_span',n); };
+  const [off,setOff]=useState(0);
+  const [fOkr,setFOkr]=useState(''); const [fOwner,setFOwner]=useState('');
+  const [showDone,setShowDone]=useState(true);
+  const [focus,setFocus]=useState('');
+  const [unOpen,setUnOpen]=useState({});
+  const [bigC,setBigC]=useState(null);
+  const boardRef=useRef(null);
+  /* the month strip sticks under the page header, whatever height that header is */
+  useEffect(()=>{ const top=document.querySelector('.top'), el=boardRef.current; if(!top||!el) return;
+    const set=()=>{ el.style.setProperty('--rm-top',((parseFloat(getComputedStyle(top).top)||0)+top.offsetHeight)+'px'); };
+    set(); let ro=null; try{ ro=new ResizeObserver(set); ro.observe(top); }catch(e){} window.addEventListener('resize',set);
+    return ()=>{ if(ro) ro.disconnect(); window.removeEventListener('resize',set); }; },[]);
+
+  /* ---- the window of time on screen ---- */
+  const lead= span===12? 2 : 1;
+  const t0d=(function(){ const d=dParse(today); d.setDate(1); d.setMonth(d.getMonth()-lead+off); return d; })();
+  const t1d=new Date(t0d.getFullYear(), t0d.getMonth()+span, 1);
+  const T0=+t0d, T1=+t1d, t0s=dISO(t0d), t1s=dISO(t1d);
+  const xOf=(ds)=>{ const d=dParse(ds); return d? (+d-T0)/(T1-T0)*100 : null; };
+  const months=[]; for(let i=0;i<span;i++){ const a=new Date(t0d.getFullYear(),t0d.getMonth()+i,1), b=new Date(t0d.getFullYear(),t0d.getMonth()+i+1,1);
+    months.push({x:(+a-T0)/(T1-T0)*100, w:(+b-+a)/(T1-T0)*100, label:a.toLocaleDateString(undefined,{month:'short'}), year:a.getFullYear(), showYear:i===0||a.getMonth()===0, cur:dISO(a).slice(0,7)===today.slice(0,7)}); }
+  const weeks=[]; if(span<=6){ const d=new Date(t0d); d.setDate(d.getDate()+((8-d.getDay())%7)); while(+d<T1){ if(d.getDate()!==1) weeks.push((+d-T0)/(T1-T0)*100); d.setDate(d.getDate()+7); } }
+  const xNow=xOf(today); const nowIn= xNow!=null && xNow>=0 && xNow<=100;
+  const dayPct=86400000/(T1-T0)*100;
+
+  /* ---- the projects ---- */
+  const scOwner=useMemo(()=>{ const m={}; okrs.forEach(o=>(o.successCriteria||[]).forEach(c=>{ if(c&&c.id) m[c.id]={o,c}; })); return m; },[okrs]);
+  const rowOf=(p)=>{ const pl=projPlan(p,today); const imps=projImpacts(p).map(x=>({x,own:scOwner[x.sc]})).filter(i=>i.own&&i.own.c.metricId);
+    return {p, pl, imps, land:projLands(p,today), scheduled: pl.stage==='done'? !!pl.end : !!pl.start}; };
+  const inView=(r)=>{ if(r.pl.stage!=='done') return true; return !!r.pl.end && r.pl.end>=t0s && (r.pl.start||r.pl.end)<t1s; };
+  const pool=projects.filter(p=>{ const st=projStage(p); if(st==='abandoned') return false; if(st==='done'&&!showDone) return false; if(fOwner&&p.ownerId!==fOwner) return false; return true; }).map(rowOf).filter(inView);
+  const byStart=(a,b)=>String(a.pl.start||a.pl.end||'9').localeCompare(String(b.pl.start||b.pl.end||'9')) || String(a.pl.end||'9').localeCompare(String(b.pl.end||'9')) || String(a.p.name||'').localeCompare(String(b.p.name||''));
+  const liveOkrs=okrs.filter(o=>!o.archived).slice().sort((a,b)=>(Number(a.num)||99)-(Number(b.num)||99));
+  const groups=liveOkrs.filter(o=>!fOkr||o.id===fOkr).map(o=>{ const rows=pool.filter(r=>(r.p.okrIds||[]).indexOf(o.id)>=0);
+    return {o, sched:rows.filter(r=>r.scheduled).sort(byStart), un:rows.filter(r=>!r.scheduled).sort(byStart)}; })
+    .filter(g=> g.sched.length||g.un.length || ((g.o.status||'active')==='active' && !fOwner));
+  const loose=fOkr? [] : pool.filter(r=>!(r.p.okrIds||[]).some(id=>maps.okr[id]&&!maps.okr[id].archived));
+  if(loose.length) groups.push({o:null, sched:loose.filter(r=>r.scheduled).sort(byStart), un:loose.filter(r=>!r.scheduled).sort(byStart)});
+  const shown=groups.reduce((n,g)=>n+g.sched.length+g.un.length,0);
+
+  /* ---- a criterion's lane: measured so far, and expected once each impact lands ---- */
+  const laneOf=(c)=>{ const m=scMetricOf(c,W); if(!m) return null; const tr=scTrend(W,m,0); const cur=tr.last? tr.last.pace : null;
+    const hits=[]; let unsched=0;
+    projects.forEach(p=>{ if(isClosedStatus(p.status)) return; projImpacts(p).forEach(x=>{ if(x.sc!==c.id) return; const d=projLands(p,today); if(d) hits.push({p,x,date:d}); else unsched++; }); });
+    hits.sort((a,b)=>a.date.localeCompare(b.date));
+    let v=cur; const steps=hits.map(h=>{ const from=v; if(v!=null) v=impApply(v,h.x); return {p:h.p,x:h.x,date:h.date,from,to:v}; });
+    return {c, m, tr, cur, steps, exp:v, unsched}; };
+  const lanes=useMemo(()=>{ const out={}; okrs.forEach(o=>(o.successCriteria||[]).forEach(c=>{ if(c&&c.id&&c.metricId){ const L=laneOf(c); if(L) out[c.id]=L; } })); return out; },[okrs,projects,W.metricMap,W.timeline,W.resolver,W.periods,today]);
+
+  /* ---- the numbers across the top ---- */
+  const openInScope=projects.filter(p=>!isClosedStatus(p.status) && (!fOwner||p.ownerId===fOwner) && (!fOkr||(p.okrIds||[]).indexOf(fOkr)>=0));
+  const nActive=openInScope.filter(isActiveProj).length;
+  const nSched=openInScope.filter(p=>!isActiveProj(p)&&p.expStart).length;
+  const nUn=openInScope.filter(p=>!isActiveProj(p)&&!p.expStart).length;
+  const laneList=liveOkrs.filter(o=>(o.status||'active')==='active'&&(!fOkr||o.id===fOkr)).flatMap(o=>(o.successCriteria||[]).map(c=>lanes[c.id]).filter(Boolean));
+  const nCovered=laneList.filter(L=>L.steps.length||L.unsched).length;
+  const owners=useMemo(()=>{ const ids={}; projects.forEach(p=>{ if(p.ownerId&&projStage(p)!=='abandoned') ids[p.ownerId]=1; }); return Object.keys(ids).map(id=>maps.person[id]).filter(Boolean).sort((a,b)=>String(a.name).localeCompare(String(b.name))); },[projects,maps.person]);
+
+  const tip=(r)=>{ const p=r.p, pl=r.pl; const L=[p.name];
+    if(pl.stage==='active') L.push('Active \u00b7 started '+fmtDate(pl.start)+(pl.end? (pl.endKind==='due'?' \u00b7 due ':' \u00b7 expected to finish ')+fmtDate(pl.end) : ' \u00b7 no end date yet')+(pl.late?' \u00b7 past that date':''));
+    else if(pl.stage==='queued') L.push(pl.start? ('Queued \u00b7 expected to start '+fmtDate(pl.start)+(pl.end? ' \u00b7 expected to finish '+fmtDate(pl.end)+' ('+projDurText(p)+')' : ' \u00b7 no time to complete yet')+(pl.slipped?' \u00b7 that start date has passed':'')) : 'Queued \u00b7 not scheduled yet');
+    else L.push('Done '+fmtDate(pl.end)+(pl.start? ' \u00b7 started '+fmtDate(pl.start) : ''));
+    r.imps.forEach(i=>L.push('Expected: '+impText(i.x,i.own.c.metricId? SCM_FMT[i.own.c.metricId] : 'num')+' '+scParts(i.own.c).name));
+    return L.join('\n'); };
+
+  const stageMark=(pl)=> pl.stage==='active'? React.createElement('span',{className:'rm-st',title:'Active'},React.createElement(Bolt,{size:12}))
+    : pl.stage==='done'? React.createElement('span',{className:'stg st-done',title:'Done'}) : React.createElement('span',{className:'stg st-not_started',title:'Queued'});
+
+  const bar=(r)=>{ const pl=r.pl; const out=[];
+    if(pl.stage==='done' && !pl.start){ const x=xOf(pl.end); if(x!=null&&x>=0&&x<=100) out.push(React.createElement('span',{key:'d',className:'rm-b done dot',style:{left:'calc('+x+'% - 5px)'}})); return out; }
+    const xs=xOf(pl.start); let xe= pl.end? xOf(pl.end) : null; const open= xe==null; if(open) xe=((pl.stage==='active'&&xNow!=null)? Math.max(xs,xNow) : xs)+30*dayPct;   /* no end yet: still running today, and it fades out */
+    if(xe<xs) xe=xs;
+    if(xe<0){ out.push(React.createElement('span',{key:'e',className:'rm-edge l'},React.createElement(Icon,{name:'chevron-left',size:11}),open? 'No end date yet' : (pl.stage==='done'?'Done ':pl.endKind==='due'?'Due ':'Ends ')+fmtDateShort(pl.end))); return out; }
+    if(xs>100){ out.push(React.createElement('span',{key:'e',className:'rm-edge r'},(pl.stage==='active'?'Started ':'Starts ')+fmtDateShort(pl.start),React.createElement(Icon,{name:'chevron-right',size:11}))); return out; }
+    const L=Math.max(0,xs), R=Math.min(100,xe);
+    const cls='rm-b '+pl.stage+(xs<0?' cut-l':'')+(xe>100?' cut-r':'')+(open?' open':'');
+    let el=null; if(pl.stage==='active' && xNow!=null && R>L){ const f=Math.max(0,Math.min(1,(xNow-L)/(R-L))); el=React.createElement('span',{className:'el'+(f>=1?' full':''),style:{width:(f*100)+'%'}}); }
+    out.push(React.createElement('span',{key:'b',className:cls,style:{left:L+'%',width:'max(8px,'+(R-L)+'%)'}},el));
+    if(pl.stage==='active' && pl.late && xNow!=null && xNow>xe && xe<=100){ const a=Math.max(0,xe), b=Math.min(100,xNow); if(b>a) out.push(React.createElement('span',{key:'o',className:'rm-over',style:{left:a+'%',width:(b-a)+'%'}})); }
+    if(r.imps.length && r.land){ const xl=xOf(r.land); if(xl!=null&&xl>=0&&xl<=100) out.push(React.createElement('span',{key:'l',className:'rm-land'+(pl.stage==='queued'?' q':''),style:{left:xl+'%'}})); }
+    return out; };
+
+  const impCell=(r)=> r.imps.length? React.createElement('div',{className:'rm-imps'+(r.pl.stage==='done'?' was':'')}, r.imps.map((i,k)=>{ const P=scParts(i.own.c); const L=lanes[i.own.c.id]; const st=L? L.steps.find(s=>s.p.id===r.p.id) : null;
+      const t=impText(i.x,SCM_FMT[i.own.c.metricId])+' '+P.name+(P.sec?' \u00b7 '+P.sec:'')+(st&&st.from!=null? '\n'+wbrFmtV(st.from,L.m.fmt)+' \u2192 '+wbrFmtV(st.to,L.m.fmt)+' once it lands, '+fmtDate(st.date) : '');
+      return React.createElement('div',{key:k,className:'rm-imp',title:t,onMouseEnter:()=>setFocus(i.own.c.id),onMouseLeave:()=>setFocus('')},
+        React.createElement('i',null), React.createElement('b',null,impText(i.x,SCM_FMT[i.own.c.metricId])), React.createElement('span',null,P.name)); })) : null;
+
+  const projRow=(r,gid)=>{ const p=r.p, pl=r.pl; const owner=maps.person[p.ownerId];
+    const dim= focus && !r.imps.some(i=>i.own.c.id===focus);
+    const mayEd=PM.mayEdit('project',p).ok;
+    return React.createElement('div',{key:(gid||'x')+p.id,className:'rm-row proj'+(dim?' dim':'')+(pl.stage==='done'?' isdone':''),onClick:()=>nav.openProject(p.id)},
+      React.createElement('div',{className:'rm-c l',title:tip(r)},
+        React.createElement('div',{className:'rm-pn'}, stageMark(pl), p.sensitive? React.createElement(Icon,{name:'lock',size:11,title:'Sensitive project'}) : null, React.createElement('span',{className:'n'},p.name)),
+        React.createElement('div',{className:'rm-ps'},
+          owner? React.createElement(Avatar,{person:owner,size:'sm',noProfile:true}) : null,
+          React.createElement('span',{className:'o'}, owner? owner.name : 'No owner'),
+          React.createElement('span',{className:'d'}, '\u00b7 '+rmDates(pl)),
+          pl.late? React.createElement('span',{className:'late'}, Math.abs(daysFromNow(pl.end))+'d late') : null,
+          pl.slipped? React.createElement('span',{className:'slip'},'start passed') : null)),
+      React.createElement('div',{className:'rm-c t',title:r.scheduled? tip(r) : undefined},
+        r.scheduled? bar(r)
+          : React.createElement('span',{className:'rm-set',onClick:e=>e.stopPropagation()},
+              mayEd? React.createElement(InlineDay,{value:'',onSave:(v)=>{ if(v) A.saveProject({...p,expStart:v}); },render:()=>React.createElement('span',{className:'rm-set-b'},React.createElement(Icon,{name:'plus-circle',size:12}),'Set expected start')})
+                : React.createElement('span',{className:'muted tiny'},'No expected start yet'))),
+      React.createElement('div',{className:'rm-c r'}, impCell(r)));
+  };
+
+  /* one criterion's lane */
+  const LH=54, LPT=17, LPB=11;
+  const laneRow=(o,c)=>{ const L=lanes[c.id]; if(!L) return null; const m=L.m; const P=scParts(c); const hasGoal=scHasGoal(c), goal=hasGoal? Number(c.goal) : null;
+    /* measured points inside the window, entering from the left edge when the line began before it */
+    const raw=(L.tr.pts||[]).filter(p=>p.pace!=null).map(p=>({x:xOf(p.date),v:p.pace})).filter(p=>p.x!=null).map(p=>(xNow!=null&&p.x>xNow)? {x:xNow,v:p.v} : p);   /* this week's checkpoint is dated at the end of the week: it is drawn no later than today */
+    const pts=[]; raw.forEach((p,i)=>{ if(p.x<0){ const nx=raw[i+1]; if(nx&&nx.x>=0) pts.push({x:0,v:p.v+(nx.v-p.v)*(0-p.x)/((nx.x-p.x)||1)}); else if(!nx && (xNow==null||xNow>=0)) pts.push({x:0,v:p.v}); } else if(p.x<=100) pts.push(p); });
+    if(L.cur!=null && nowIn) pts.push({x:xNow,v:L.cur});
+    /* expected: flat from today, stepping up on each landing day */
+    const ex=[]; const marks=[]; let later=0;
+    if(L.cur!=null && L.steps.length && (xNow==null || xNow<=100)){ let v=L.cur, x0=Math.max(0,xNow==null?0:xNow);
+      L.steps.forEach(s=>{ const x=xOf(s.date); if(x==null) return; if(x<0){ v=s.to; return; } if(x>100){ later++; return; } if(!ex.length) ex.push({x:x0,v}); ex.push({x,v}); ex.push({x,v:s.to}); marks.push({x,v:s.to,s}); v=s.to; });
+      if(!ex.length) ex.push({x:x0,v});
+      ex.push({x:100,v}); }
+    const vals=pts.map(p=>p.v).concat(ex.map(p=>p.v)); if(goal!=null) vals.push(goal); if(!vals.length && L.cur!=null) vals.push(L.cur);
+    let lo=vals.length? Math.min.apply(null,vals) : 0, hi=vals.length? Math.max.apply(null,vals) : 1; if(hi===lo){ const s=(Math.abs(lo)||1)*0.1; hi=lo+s; lo=lo-s; }
+    const Y=(v)=>LPT+(1-(v-lo)/(hi-lo))*(LH-LPT-LPB);
+    const path=(a)=>a.map((p,i)=>(i?'L':'M')+p.x.toFixed(2)+' '+Y(p.v).toFixed(1)).join(' ');
+    const met= (L.exp!=null && hasGoal)? scMet(c,L.exp) : null; const nowMet=(L.cur!=null&&hasGoal)? scMet(c,L.cur) : null;
+    const gap= (L.exp!=null && hasGoal && met===false)? Math.abs(goal-L.exp) : null;
+    const lastStep=L.steps.length? L.steps[L.steps.length-1] : null;
+    const oDue=o? okrDueISO(o.timeframe) : ''; const hit=(hasGoal&&!nowMet)? L.steps.find(k=>k.to!=null&&scMet(c,k.to)) : null; const metAt=hit? hit.date : '';
+    const nProj=L.steps.length+L.unsched;
+    const labelled=[]; marks.forEach(k=>{ if(!labelled.length || k.x-labelled[labelled.length-1].x>9) labelled.push(k); });
+    const title=P.name+(P.sec?' \u00b7 '+P.sec:'')+'\n'+(L.cur!=null? 'Now '+wbrFmtV(L.cur,m.fmt)+' (as of '+fmtDate(L.tr.last.date)+')' : 'No readings yet')+(hasGoal? '\nTarget '+scGoalText(c) : '')
+      +L.steps.map(s=>'\n'+fmtDateShort(s.date)+'  '+impText(s.x,m.fmt)+'  '+s.p.name+(s.to!=null?'  \u2192 '+wbrFmtV(s.to,m.fmt):'')).join('')+(L.unsched? '\n'+L.unsched+' more with an expected impact but no date yet' : '')+(later? '\n'+later+' land'+(later===1?'s':'')+' after the months shown' : '')+'\nClick for the full chart';
+    return React.createElement('div',{key:c.id,className:'rm-row lane'+(focus===c.id?' hot':''),title,onMouseEnter:()=>setFocus(c.id),onMouseLeave:()=>setFocus(''),onClick:()=>setBigC({c,o})},
+      React.createElement('div',{className:'rm-c l'},
+        React.createElement('div',{className:'rm-lane-n'}, React.createElement(Icon,{name:'trending-up',size:12}), React.createElement('span',{className:'n'},P.name)),
+        React.createElement('div',{className:'rm-lane-s'}, L.cur!=null? React.createElement(React.Fragment,null,'Now ',React.createElement('b',null,wbrFmtV(L.cur,m.fmt))) : 'No readings yet', hasGoal? ' \u00b7 target '+scGoalText(c) : '', P.sec? ' \u00b7 '+P.sec : '')),
+      React.createElement('div',{className:'rm-c t'},
+        React.createElement('svg',{className:'rm-lane-svg',viewBox:'0 0 100 '+LH,preserveAspectRatio:'none','aria-hidden':true},
+          goal!=null? React.createElement('path',{className:'tgt',d:'M0 '+Y(goal).toFixed(1)+' L100 '+Y(goal).toFixed(1)}) : null,
+          ex.length>1? React.createElement('path',{className:'expfill',d:path(ex)+' L100 '+LH+' L'+ex[0].x.toFixed(2)+' '+LH+' Z'}) : null,
+          pts.length>1? React.createElement('path',{className:'act',d:path(pts)}) : null,
+          ex.length>1? React.createElement('path',{className:'exp',d:path(ex)}) : null),
+        (L.cur!=null && nowIn)? React.createElement('span',{className:'rm-dot',style:{left:xNow+'%',top:Y(L.cur)}}) : null,
+        marks.map((k,i)=>React.createElement('span',{key:'m'+i,className:'rm-dia',style:{left:k.x+'%',top:Y(k.v)}})),
+        labelled.map((k,i)=>React.createElement('span',{key:'t'+i,className:'rm-step'+(k.x>90?' e':k.x<8?' s':''),style:{left:k.x+'%',top:Y(k.v)}},impText(k.s.x,m.fmt)))),
+      React.createElement('div',{className:'rm-c r'},
+        L.cur==null? React.createElement('div',{className:'rm-exp none'},'No readings yet')
+        : !nProj? React.createElement('div',{className:'rm-exp none'},'No expected impact yet')
+        : React.createElement(React.Fragment,null,
+            React.createElement('div',{className:'rm-exp'}, React.createElement('b',null, L.steps.length? wbrFmtV(L.exp,m.fmt) : '\u2014'), React.createElement('span',null, L.steps.length? 'expected' : 'not scheduled yet')),
+            React.createElement('div',{className:'rm-exp-s'},
+              (hasGoal&&L.steps.length)? React.createElement('span',{className:'stg '+(met? ((metAt&&oDue&&metAt>oDue)?'st-in_progress':'st-done') : 'st-not_started')}) : null,
+              React.createElement('span',{className:'tx'}, (hasGoal&&L.steps.length)? (met? (nowMet? 'Target already reached' : 'Reaches target'+(metAt? ((oDue&&metAt>oDue)? ' '+fmtDateShort(metAt)+', after due date' : ' by '+fmtDateShort(metAt)) : '')) : impText({v:gap,u:'abs'},m.fmt).replace(/^\+/,'')+' short of target')
+                : (L.steps.length? 'by '+fmtDateShort(lastStep.date)+' \u00b7 ' : '')+nProj+' project'+(nProj===1?'':'s'))))));
+  };
+
+  const emptyAll=!projects.filter(p=>projStage(p)!=='abandoned').length;
+  return React.createElement('div',{className:'rm',ref:boardRef},
+    bigC? React.createElement(ScChartModal,{c:bigC.c,okr:bigC.o,onClose:()=>setBigC(null)}) : null,
+    React.createElement('div',{className:'rm-stats'},
+      React.createElement(PStat,{label:[React.createElement(Bolt,{key:'b',size:13}),' Under way'],val:nActive,color:'var(--gold-deep)'}),
+      React.createElement(PStat,{label:'Queued with a start date',val:nSched}),
+      React.createElement(PStat,{label:'Queued, not yet scheduled',val:nUn}),
+      React.createElement(PStat,{label:'Criteria with expected impact',val:laneList.length? nCovered+' of '+laneList.length : '\u2014'})),
+    React.createElement('div',{className:'rm-tools'},
+      React.createElement('select',{className:'inp',value:fOkr,'aria-label':'Objective',onChange:e=>setFOkr(e.target.value)}, React.createElement('option',{value:''},'All objectives'), liveOkrs.map(o=>React.createElement('option',{key:o.id,value:o.id},'O'+o.num+' '+o.theme))),
+      React.createElement('select',{className:'inp',value:fOwner,'aria-label':'Owner',onChange:e=>setFOwner(e.target.value)}, React.createElement('option',{value:''},'All owners'), owners.map(p=>React.createElement('option',{key:p.id,value:p.id},p.name))),
+      React.createElement('label',{className:'wbr-chk rm-chk'}, React.createElement('input',{type:'checkbox',checked:showDone,onChange:e=>setShowDone(e.target.checked)}),'Show finished'),
+      React.createElement('span',{className:'rm-tools-r'},
+        React.createElement('div',{className:'seg'}, RM_SPANS.map(o=>React.createElement('button',{key:o[0],className:span===o[0]?'on':'',onClick:()=>{ setSpan(o[0]); setOff(0); }},o[1]))),
+        React.createElement('span',{className:'rm-pan'},
+          React.createElement('button',{className:'btn sm icon','aria-label':'Earlier','data-tip':'Earlier',onClick:()=>setOff(v=>v-(span===12?3:span===6?2:1))},React.createElement(Icon,{name:'chevron-left',size:14})),
+          React.createElement('button',{className:'btn sm',disabled:off===0,onClick:()=>setOff(0)},'Today'),
+          React.createElement('button',{className:'btn sm icon','aria-label':'Later','data-tip':'Later',onClick:()=>setOff(v=>v+(span===12?3:span===6?2:1))},React.createElement(Icon,{name:'chevron-right',size:14}))))),
+    (!emptyAll && !nSched && !nCovered && !fOkr && !fOwner)? React.createElement('div',{className:'banner info',style:{marginBottom:12}}, React.createElement(Icon,{name:'info',size:13}), React.createElement('span',null,'Two things fill this board in. Give a queued project an expected start and a time to complete, and it is drawn here. On any project, tick the success criteria it drives and say by how much, and the lanes show where each metric is expected to land.')) : null,
+    emptyAll? React.createElement('div',{className:'empty card',style:{padding:40}}, React.createElement('div',{className:'big',style:{color:'var(--muted)'}},React.createElement(Icon,{name:'chart-gantt',size:30,strokeWidth:1.5})), 'No projects yet. Add one under Projects and it is drawn here once it has a start date.')
+    : React.createElement('div',{className:'rm-board'},
+      React.createElement('div',{className:'rm-scroll'}, React.createElement('div',{className:'rm-inner'},
+        React.createElement('div',{className:'rm-axis'},
+          React.createElement('div',{className:'rm-c l rm-axl'},'Objectives and their projects'),
+          React.createElement('div',{className:'rm-c t rm-months'},
+            months.map((mo,i)=>React.createElement('div',{key:i,className:'rm-mo'+(mo.cur?' cur':''),style:{left:mo.x+'%',width:mo.w+'%'}}, mo.label, mo.showYear? React.createElement('small',null,' '+mo.year) : null)),
+            nowIn? React.createElement('span',{className:'rm-today',style:{left:xNow+'%'}},'Today') : null),
+          React.createElement('div',{className:'rm-c r rm-axl'},'Expected impact')),
+        React.createElement('div',{className:'rm-body'},
+          React.createElement('div',{className:'rm-grid','aria-hidden':true},
+            weeks.map((x,i)=>React.createElement('span',{key:'w'+i,className:'rm-gl wk',style:{left:x+'%'}})),
+            months.map((mo,i)=> i? React.createElement('span',{key:'m'+i,className:'rm-gl',style:{left:mo.x+'%'}}) : null),
+            nowIn? React.createElement('span',{className:'rm-now',style:{left:xNow+'%'}}) : null),
+          groups.map(g=>{ const o=g.o; const gid=o? o.id : 'none'; const due=o? okrDueISO(o.timeframe) : ''; const xDue=due? xOf(due) : null; const crit=o? (o.successCriteria||[]).filter(c=>c&&lanes[c.id]) : []; const own=o? maps.person[o.ownerId] : null; const n=g.sched.length+g.un.length; const open=!!unOpen[gid];
+            return React.createElement('div',{key:gid,className:'rm-group'},
+              React.createElement('div',{className:'rm-obj'},
+                o? React.createElement('span',{className:'pill-s s-navy',style:{flexShrink:0}},'O'+o.num) : null,
+                React.createElement('span',{className:'rm-obj-t'+(o?' click':''),title:o? o.theme : '',onClick:o? ()=>nav.openOkr(o.id) : undefined}, o? o.theme : 'Not linked to an objective'),
+                o&&(o.status||'active')!=='active'? React.createElement('span',{className:'pill-s s-grey',style:{flexShrink:0}},o.status==='done'?'Completed':'Abandoned') : null,
+                React.createElement('span',{className:'rm-obj-m'}, due? React.createElement('span',{className:'rm-obj-d',title:'The day this objective should be complete. The gold line marks it below.'},React.createElement(Icon,{name:'flag',size:12}),'Due '+fmtDate(due)) : null, own? React.createElement('span',{className:'rm-obj-o'},React.createElement(Avatar,{person:own,size:'sm',noProfile:true}),own.name) : null, React.createElement('span',null,n+' project'+(n===1?'':'s')))),
+              (xDue!=null&&xDue>=0&&xDue<=100)? React.createElement('span',{className:'rm-due','aria-hidden':true,style:{left:'calc(var(--rm-l) + (100% - var(--rm-l) - var(--rm-r)) * '+(xDue/100).toFixed(4)+')'}}) : null,
+              crit.map(c=>laneRow(o,c)),
+              g.sched.map(r=>projRow(r,gid)),
+              (!n)? React.createElement('div',{className:'rm-none'}, fOwner? 'Nothing here for this owner.' : 'No projects are planned against this objective yet.') : null,
+              g.un.length? React.createElement('div',{className:'rm-un',onClick:()=>setUnOpen(s=>Object.assign({},s,{[gid]:!s[gid]}))},
+                React.createElement(Icon,{name:open?'chevron-down':'chevron-right',size:13}), g.un.length+' queued project'+(g.un.length===1?'':'s')+' not scheduled yet',
+                React.createElement('span',{className:'rm-un-h'}, open? 'Give one an expected start and it joins the timeline' : 'Show')) : null,
+              (g.un.length&&open)? g.un.map(r=>projRow(r,gid)) : null); }),
+          (!groups.length)? React.createElement('div',{className:'rm-none',style:{padding:'34px 16px'}},'Nothing matches these filters.') : null))),
+      React.createElement('div',{className:'rm-legend'},
+        React.createElement('span',null,React.createElement('i',{className:'rm-k act'}),'Active: time gone, time left'),
+        React.createElement('span',null,React.createElement('i',{className:'rm-k que'}),'Queued: planned dates'),
+        React.createElement('span',null,React.createElement('i',{className:'rm-k dn'}),'Finished'),
+        React.createElement('span',null,React.createElement('i',{className:'rm-k late'}),'Past its due date'),
+        React.createElement('span',null,React.createElement('i',{className:'rm-k land'}),'Expected impact lands'),
+        React.createElement('span',null,React.createElement('i',{className:'rm-k ln'}),'Measured'),
+        React.createElement('span',null,React.createElement('i',{className:'rm-k ex'}),'Expected'),
+        React.createElement('span',null,React.createElement('i',{className:'rm-k tg'}),'Target'),
+        React.createElement('span',null,React.createElement('i',{className:'rm-k due'}),'Objective due'),
+        React.createElement('span',{className:'fhint tip-up','data-tip':'Expected is the latest reading plus what each open project says it will add, counted from the day that project is expected to finish. It is the sum of the plans, not a forecast.'},React.createElement(Icon,{name:'info',size:13})))));
+}
+
 function OkrProjectList({ps}){
   const { maps } = useGtm(); const nav=useNav();
   if(!ps.length) return React.createElement('div',{className:'muted tiny',style:{padding:'2px 0'}},'No projects linked yet.');
@@ -4413,7 +4929,6 @@ function OkrProjectList({ps}){
     React.createElement(HealthDot,{value:p.health,status:p.status}),
     React.createElement('span',{className:'tlink',style:{flex:1,fontSize:13.5,fontWeight:550,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}, p.name),
     isActiveProj(p)&&React.createElement('span',{className:'bolt',style:{fontSize:9.5,padding:'1px 7px',flexShrink:0}},React.createElement('span',{className:'z'},React.createElement(Icon,{name:'zap',size:9,fill:'currentColor'})),'Active'),
-    isStretchProj(p)&&React.createElement(StretchBadge,{style:{fontSize:9.5,padding:'1px 7px',flexShrink:0}}),
     isOverdue(p.dueDate,p.status)&&React.createElement('span',{className:'pill-s s-red'},'overdue'),
     React.createElement('span',{className:'wcell-date tiny muted'}, p.dueDate?fmtDateShort(p.dueDate):''),
     maps.person[p.ownerId]?React.createElement('span',{style:{display:'inline-flex',gap:6,alignItems:'center'}},React.createElement(Avatar,{person:maps.person[p.ownerId],size:'sm'}),React.createElement('span',{className:'tiny muted'},maps.person[p.ownerId].name.split(' ')[0])):React.createElement(Avatar,{person:null,size:'sm'})));
@@ -4698,12 +5213,12 @@ function AuditView(){
   const WS=useWorkScope({mine:'My audit',allTitle:'Everyone\u2019s audit',teamTitle:'My department\u2019s audit'});
   /* Exceptions on queued work are not exceptions - nobody committed to it. Active is the default lens. */
   const [scope,setScope]=useState('active');
-  const inScope=(p)=>!isClosedStatus(p.status) && WS.ownsProject(p) && (scope==='all' || (scope==='active'? isActiveProj(p) : (isActiveProj(p)||isStretchProj(p))));
+  const inScope=(p)=>!isClosedStatus(p.status) && WS.ownsProject(p) && (scope==='all' || isActiveProj(p));
   const activeP=projects.filter(inScope);
   const scopeIds=new Set(activeP.map(p=>p.id));
   const taskInScope=(t)=> (WS.ownsTask(t) || (t.projectIds||[]).some(id=>scopeIds.has(id))) && (scope==='all' || (t.projectIds||[]).some(id=>scopeIds.has(id)));
   const scopeCtl=React.createElement('div',{style:{display:'flex',alignItems:'center',gap:10,marginBottom:14,flexWrap:'wrap'}},
-    React.createElement('div',{className:'seg'},[['active','Active projects'],['stretch','Active + stretch'],['all','All open']].map(o=>React.createElement('button',{key:o[0],className:scope===o[0]?'on':'',onClick:()=>setScope(o[0])},o[1]))),
+    React.createElement('div',{className:'seg'},[['active','Active projects'],['all','All open']].map(o=>React.createElement('button',{key:o[0],className:scope===o[0]?'on':'',onClick:()=>setScope(o[0])},o[1]))),
     React.createElement('span',{className:'fhint','data-tip':'Which projects the lenses look at, within whose work is selected above. Tasks follow their project or their owner. Uncovered criteria are those on objectives the selected person owns.'},React.createElement(Icon,{name:'info',size:13})));
   const uncovered=okrs.filter(o=>!o.archived && WS.ownsProject(o)).flatMap(o=>(o.successCriteria||[]).filter(c=>!projects.some(p=>!isClosedStatus(p.status)&&(p.scIds||[]).includes(c.id))).map(c=>({o,c})));
   const overdueProjects=activeP.filter(p=>isOverdue(p.dueDate,p.status));
@@ -5683,7 +6198,7 @@ function cirriSnapshot(g, H, PM, W, opts){
     const pn=notes.filter(n=>n.entityType==='project'&&n.entityId===p.id).sort((a,b)=>String(b.updatedAt||b.createdAt).localeCompare(String(a.updatedAt||a.createdAt)));
     const hist=events.filter(e=>e.entityId===p.id).sort((a,b)=>String(b.ts||b.at||'').localeCompare(String(a.ts||a.at||''))).slice(0,6).map(e=>({at:String(e.ts||e.at||'').slice(0,10),type:e.type,from:(e.meta||{}).from,to:(e.meta||{}).to}));
     return {id:p.id, name:p.name, ownerId:p.ownerId||'', objectiveIds:p.okrIds||p.objectiveIds||[], queue:isActiveProj(p)?'active':(isClosedStatus(p.status)?'closed':'queued'), status:p.status, health:p.health||'', dueDate:p.dueDate||'',
-      description:String(p.details||p.description||'').slice(0,240), successIf:String(p.successIf||'').slice(0,240), contingentOn:depOf(p), startedAt:p.startedAt||'', daysRunning:projDaysRunning(p), doneAt:String(p.doneAt||'').slice(0,10), notesCount:pn.length, latestNote: pn[0]? {at:pn[0].updatedAt||pn[0].createdAt, by:pn[0].authorId, text:String(pn[0].text||'').slice(0,300)} : null, history:hist,
+      description:String(p.details||p.description||'').slice(0,240), successIf:String(p.successIf||'').slice(0,240), contingentOn:depOf(p), startedAt:p.startedAt||'', daysRunning:projDaysRunning(p), doneAt:String(p.doneAt||'').slice(0,10), expectedStart:(projStage(p)==='queued'&&p.expStart)||'', expectedTime:projDurText(p), expectedFinish:isClosedStatus(p.status)?'':(projPlan(p,today).end||''), expectedImpact:projImpacts(p).map(x=>{ let c=null; okrs.forEach(o=>(o.successCriteria||[]).forEach(y=>{ if(y&&y.id===x.sc) c=y; })); return impText(x, c&&c.metricId? SCM_FMT[c.metricId] : 'num')+(c? ' on '+scParts(c).name : ''); }), notesCount:pn.length, latestNote: pn[0]? {at:pn[0].updatedAt||pn[0].createdAt, by:pn[0].authorId, text:String(pn[0].text||'').slice(0,300)} : null, history:hist,
       overdueDays: (p.dueDate && isActiveProj(p) && !isClosedStatus(p.status) && p.dueDate<today)? daysBetween(p.dueDate,today) : 0,
       datePushes:pushes[p.id]||0, daysSinceActivity: p.lastActivity? daysBetween(p.lastActivity.slice(0,10),today) : null, stale: isStale(p.lastActivity,p.status),
       tasksOpen:open.length, tasksDone:T.filter(t=>t.status==='done').length, tasksOverdue:open.filter(t=>t.dueDate&&t.dueDate<today).length,
@@ -5769,8 +6284,8 @@ function snapshotText(s){
     L.push('\nPEOPLE REPORTING - worked out from start and exit dates on the roster, as of '+s.today+'. "12 mo" = the 365 days up to today. Attrition rate = departures / average headcount over the period. A rate on fewer than five departures is not a trend. (org | HEADCOUNT today | hires 12 mo | departures 12 mo | of which voluntary | of which involuntary | attrition rate 12 mo | 12-month retention | average tenure in MONTHS | median tenure in MONTHS | share of 12 mo leavers who left inside their first year | direct reports per manager | open requisitions)');
     s.peopleReport.forEach(r=>L.push([r.org,r.headcount,r.hires,r.departures,r.vol,r.invol,P(r.attrition),P(r.retention),N(r.tenureAvg),N(r.tenureMedian),P(r.firstYear),N(r.span),r.openReqs].join(' | '))); }
   if((s.rosterDepartures||[]).length){ L.push('\nDEPARTURES IN THE LAST 12 MONTHS, newest first (last day | name | title | org | type | regretted loss | reason)'); s.rosterDepartures.forEach(a=>L.push([a.when,a.name,a.title,a.org,a.type||'-',a.regretted,a.reason||'-'].join(' | '))); }
-  L.push('\nPROJECTS (id | name | owner | QUEUE | status | health | impact | effort | due | overdue days | pushes | days since activity | stale | open/done/overdue tasks | check-in this week | last check-in | latest note | recent history | description | successful if (the result that makes this project worth having done) | contingent on (ids of projects that must succeed for this one to succeed) | STARTED = the day it first became Active | days running = start to today, or start to done for a finished project (its cycle time) | done on)');
-  s.projects.forEach(p=>L.push([p.id,p.name,name(p.ownerId),p.queue.toUpperCase(),p.status,p.health,p.impact||'-',p.effort||'-',p.dueDate||'-',p.overdueDays,p.datePushes,p.daysSinceActivity==null?'-':p.daysSinceActivity,p.stale?'stale':'',p.tasksOpen+'/'+p.tasksDone+'/'+p.tasksOverdue,p.checkinThisWeek?'yes':'no',p.lastCheckin? (p.lastCheckin.week+' '+p.lastCheckin.health+': '+String(p.lastCheckin.moved).slice(0,120)+(p.lastCheckin.blockers?' | blocked by: '+String(p.lastCheckin.blockers).slice(0,120):'')) : '-', p.latestNote? (String(p.latestNote.at).slice(0,10)+' '+name(p.latestNote.by)+': '+p.latestNote.text.replace(/\n/g,' ')) : '-', (p.history||[]).map(h=>h.at+' '+h.type+(h.from?' '+h.from+'->'+h.to:'')).join('; ')||'-', p.description? p.description.replace(/\n/g,' ') : '-', p.successIf? p.successIf.replace(/\n/g,' ') : '-', (p.contingentOn||[]).join(',')||'-', p.startedAt||'-', p.daysRunning==null?'-':p.daysRunning, p.doneAt||'-'].join(' | ')));
+  L.push('\nPROJECTS (id | name | owner | QUEUE | status | health | impact | effort | due | overdue days | pushes | days since activity | stale | open/done/overdue tasks | check-in this week | last check-in | latest note | recent history | description | successful if (the result that makes this project worth having done) | contingent on (ids of projects that must succeed for this one to succeed) | STARTED = the day it first became Active | days running = start to today, or start to done for a finished project (its cycle time) | done on | EXPECTED START of a queued project | expected time to complete | expected finish = due date, or start + expected time | EXPECTED IMPACT = how far the owner expects this project to move each success criterion it drives, counted from the day it finishes)');
+  s.projects.forEach(p=>L.push([p.id,p.name,name(p.ownerId),p.queue.toUpperCase(),p.status,p.health,p.impact||'-',p.effort||'-',p.dueDate||'-',p.overdueDays,p.datePushes,p.daysSinceActivity==null?'-':p.daysSinceActivity,p.stale?'stale':'',p.tasksOpen+'/'+p.tasksDone+'/'+p.tasksOverdue,p.checkinThisWeek?'yes':'no',p.lastCheckin? (p.lastCheckin.week+' '+p.lastCheckin.health+': '+String(p.lastCheckin.moved).slice(0,120)+(p.lastCheckin.blockers?' | blocked by: '+String(p.lastCheckin.blockers).slice(0,120):'')) : '-', p.latestNote? (String(p.latestNote.at).slice(0,10)+' '+name(p.latestNote.by)+': '+p.latestNote.text.replace(/\n/g,' ')) : '-', (p.history||[]).map(h=>h.at+' '+h.type+(h.from?' '+h.from+'->'+h.to:'')).join('; ')||'-', p.description? p.description.replace(/\n/g,' ') : '-', p.successIf? p.successIf.replace(/\n/g,' ') : '-', (p.contingentOn||[]).join(',')||'-', p.startedAt||'-', p.daysRunning==null?'-':p.daysRunning, p.doneAt||'-', p.expectedStart||'-', p.expectedTime||'-', p.expectedFinish||'-', (p.expectedImpact||[]).join('; ')||'-'].join(' | ')));
   L.push('\nOPEN TASKS (id | title | description | projects | owners | status | priority | due | overdue days | blocker | next steps | latest note | contingent on (ids of tasks that must succeed for this one to succeed))');
   s.tasks.filter(t=>t.status!=='done'&&t.status!=='abandoned').forEach(t=>L.push([t.id,t.title,(t.description||'-').replace(/\n/g,' '),t.projectIds.join(','),t.ownerIds.map(name).join(','),t.status,t.priority||'-',t.dueDate||'-',t.overdueDays,t.blocker||'',(t.nextSteps||[]).join('; ')||'-',t.latestNote||'-',(t.contingentOn||[]).join(',')||'-'].join(' | ')));
   if(s.metrics.length){ L.push('\nBUSINESS REVIEW METRICS - the numbers each org reports weekly against goals; the owner is accountable for the metric and the org\u2019s leader for all of the org\u2019s metrics. READ THE READINGS CAREFULLY: a period marked COMPLETE is a finished month; one marked IN PROGRESS is a partial month, so its value is what has accumulated SO FAR and must never be compared to a complete month - use the "on pace for" figure against the goal instead. Cadence MTD = accumulates through the month; T7 = the last 7 days; CURRENT = a point-in-time level.\nEVERY VALUE IS SHOWN WITH ITS UNIT (s = seconds, h = hours, d = days, % = percent, '+WSR.currency+' = money). Never change the unit.\n(id | name | section/org | owner | UNIT | what it measures | cadence | aggregation | good direction | trend | readings oldest first: period [COMPLETE or IN PROGRESS n% through] = value / goal [on pace for X])');
@@ -8755,6 +9270,7 @@ const NAV_OKR=[
   {id:'mywork',label:'My Work',ic:'circle-check'},
   {id:'okrs',label:'Objectives',ic:'target'},
   {id:'projects',label:'Projects',ic:'layout-list'},
+  {id:'roadmap',label:'Roadmap',ic:'chart-gantt'},
   {id:'scoreboard',label:'Scoreboard',ic:'gauge'},
   {id:'inbox',label:'Inbox',ic:'inbox'},
   {id:'approvals',label:'Approvals',ic:'circle-check'},
@@ -8763,7 +9279,7 @@ const NAV_OKR=[
   {id:'team',label:'Team',ic:'users'},
   {id:'requests',label:'Requests',ic:'lightbulb'},
 ];
-const TITLES_OKR={scoreboard:['Scoreboard','Team workload and delivery - projects carried and what is shipped'],okrs:['Objectives','Your goals, success criteria, and the work beneath them'],projects:['Projects','Every project, filterable and sortable'],mywork:['My Work','What you own, and your next moves'],inbox:['Inbox','Comments that @mention you'],approvals:['Approvals','Requests waiting on you, and the ones you have made'],audit:['Audit','What needs your attention, by exception'],activity:['Activity','Every change made in the tool - who did what, and when'],team:['Team','Who is on the GTM team'],requests:['Feature Requests','Ideas and enhancement requests from the team']};
+const TITLES_OKR={scoreboard:['Scoreboard','Team workload and delivery - projects carried and what is shipped'],okrs:['Objectives','Your goals, success criteria, and the work beneath them'],projects:['Projects','Every project, filterable and sortable'],roadmap:['Roadmap','What is under way, what starts next, and what each project is expected to move'],mywork:['My Work','What you own, and your next moves'],inbox:['Inbox','Comments that @mention you'],approvals:['Approvals','Requests waiting on you, and the ones you have made'],audit:['Audit','What needs your attention, by exception'],activity:['Activity','Every change made in the tool - who did what, and when'],team:['Team','Who is on the GTM team'],requests:['Feature Requests','Ideas and enhancement requests from the team']};
 
 const HC_DEFAULT_VIEW='hc_orgchart';
 /* ============================================================
@@ -13545,7 +14061,7 @@ function SettingsNames(){
    meta.labels holds the overrides keyed by app or tab id; blank means the default. */
 const NAME_DEFAULTS=[
   {id:'app:okr',desc:'The section for objectives, projects, tasks and the conversations on them.',label:'OKRs',grp:'Sections'},{id:'app:wbr',desc:'The section for weekly metrics, goals, pacing and the plan.',label:'Business Review',grp:'Sections'},{id:'app:hc',desc:'The section for the org chart, rosters, attrition and open reqs.',label:'People',grp:'Sections'},{id:'app:cost',desc:'The section for spend, CAC, payback and headcount cost. Usually for leaders only.',label:'Cost',grp:'Sections'},{id:'app:admin',desc:'The section for settings: workspace, permissions, notifications, and each section\u2019s own settings.',label:'Settings',grp:'Sections'},
-  {id:'scoreboard',desc:'One page per person: what they own, what is late, how they are doing.',label:'Scoreboard',grp:'OKRs'},{id:'okrs',desc:'The objectives, each with its success criteria and the projects driving them.',label:'Objectives',grp:'OKRs'},{id:'projects',desc:'Every project, queued or active, with its tasks.',label:'Projects',grp:'OKRs'},{id:'mywork',desc:'Where each person starts: what they own, what needs attention, what is coming up.',label:'My Work',grp:'OKRs'},{id:'inbox',desc:'Mentions and replies addressed to you.',label:'Inbox',grp:'OKRs'},{id:'approvals',desc:'Requests waiting for a decision, and the ones you have made.',label:'Approvals',grp:'OKRs'},{id:'audit',desc:'Lenses on what is late, stale, blocked, unchecked or uncovered.',label:'Audit',grp:'OKRs'},{id:'activity',desc:'The log of who changed what, and when.',label:'Activity',grp:'OKRs'},{id:'team',desc:'A lookup over the roster: your team, your reports, your org, everyone.',label:'Team',grp:'OKRs'},{id:'requests',desc:'Ideas and feature requests for the tool itself.',label:'Requests',grp:'OKRs'},
+  {id:'scoreboard',desc:'One page per person: what they own, what is late, how they are doing.',label:'Scoreboard',grp:'OKRs'},{id:'okrs',desc:'The objectives, each with its success criteria and the projects driving them.',label:'Objectives',grp:'OKRs'},{id:'projects',desc:'Every project, queued or active, with its tasks.',label:'Projects',grp:'OKRs'},{id:'roadmap',desc:'Projects over time: what is under way, what starts next, and what each is expected to move.',label:'Roadmap',grp:'OKRs'},{id:'mywork',desc:'Where each person starts: what they own, what needs attention, what is coming up.',label:'My Work',grp:'OKRs'},{id:'inbox',desc:'Mentions and replies addressed to you.',label:'Inbox',grp:'OKRs'},{id:'approvals',desc:'Requests waiting for a decision, and the ones you have made.',label:'Approvals',grp:'OKRs'},{id:'audit',desc:'Lenses on what is late, stale, blocked, unchecked or uncovered.',label:'Audit',grp:'OKRs'},{id:'activity',desc:'The log of who changed what, and when.',label:'Activity',grp:'OKRs'},{id:'team',desc:'A lookup over the roster: your team, your reports, your org, everyone.',label:'Team',grp:'OKRs'},{id:'requests',desc:'Ideas and feature requests for the tool itself.',label:'Requests',grp:'OKRs'},
   {id:'wbr_review',desc:'The weekly review: readings against goals, week by week.',label:'Review',grp:'Business Review'},{id:'wbr_scorecard',desc:'One screen of every metric and its status.',label:'Scorecard',grp:'Business Review'},{id:'wbr_trends',desc:'Charts over time for the metrics that matter.',label:'Dashboard',grp:'Business Review'},{id:'wbr_plan',desc:'The annual plan the goals are pacing against.',label:'Plan',grp:'Business Review'},{id:'wbr_metrics',desc:'The list of metrics, their owners and cadence.',label:'Metrics',grp:'Business Review'},
   {id:'hc_orgchart',desc:'Who reports to whom, centred on you.',label:'Org chart',grp:'People'},{id:'hc_people_report',desc:'Headcount, hiring, attrition and tenure.',label:'Reporting',grp:'People'},{id:'hc_attrition',desc:'Attrition flags and the departure log.',label:'Attrition',grp:'People'},{id:'hc_requests',desc:'Open reqs, and who is hiring for them.',label:'Requests',grp:'People'},
   {id:'hc_finance',desc:'Costs, CAC, payback and gross margin.',label:'Finance',grp:'Cost'},{id:'hc_split',desc:'How each person\u2019s cost is allocated across buckets.',label:'Cost split',grp:'Cost'},{id:'hc_reporting',desc:'Headcount and cost by org, level, country and tenure.',label:'Headcount',grp:'Cost'},
@@ -13571,14 +14087,16 @@ function AdminNamesCard(){
 }
 /* Tab order. Three layers, most personal wins: your own order (meta.prefs[emailKey].tabOrder,
    follows you across devices), the workspace default (meta.tabOrder, set by an admin), the
-   built-in list. A tab missing from a saved order (added later) lands at the end in built-in
-   order, so a new tab never disappears. The first tab in the effective order is where the app
+   built-in list. A tab missing from a saved order (added later) lands right after the tab it
+   follows in the built-in list, so a new tab never disappears. The first tab in the effective order is where the app
    lands. Headcount is not reorderable here - its org tabs come from Headcount settings. */
 const TAB_ORDER_APPS={okr:'OKRs',wbr:'Business Review',hc:'People',cost:'Cost',admin:'Settings'};
 function orderNav(list, order){
   if(!Array.isArray(order)||!order.length) return list;
   const idx={}; order.forEach((id,i)=>{ idx[id]=i; });
-  return list.slice().sort((a,b)=>{ const ia=idx[a.id]==null? 1e6+list.indexOf(a) : idx[a.id]; const ib=idx[b.id]==null? 1e6+list.indexOf(b) : idx[b.id]; return ia-ib; });
+  /* a tab added after an order was saved sits right after the tab it follows in the built-in list */
+  const at=(a)=>{ if(idx[a.id]!=null) return idx[a.id]; const i=list.indexOf(a); for(let j=i-1;j>=0;j--){ if(idx[list[j].id]!=null) return idx[list[j].id]+0.5+(i-j)/1000; } return -1+i/1000; };
+  return list.slice().sort((a,b)=>at(a)-at(b));
 }
 function TabOrderModal({app, base, nameOf, isAdmin, onClose}){
   const g=useGtm(); const meta=g.state.meta||{}; const em=String((g.user&&g.user.email)||'').toLowerCase(); const key=emailKey(em);
@@ -13836,6 +14354,7 @@ function App(){
                 view==='scoreboard'&&React.createElement(Scoreboard),
                 view==='okrs'&&React.createElement(OkrsView),
                 view==='projects'&&React.createElement(ProjectsView),
+                view==='roadmap'&&React.createElement(RoadmapView),
                 view==='mywork'&&React.createElement(MyWorkView),
                 view==='inbox'&&React.createElement(InboxView),
                 view==='approvals'&&React.createElement(ApprovalsView),
