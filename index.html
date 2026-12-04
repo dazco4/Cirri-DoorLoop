@@ -1389,7 +1389,7 @@ window.addEventListener('appinstalled', ()=>{ window.__installed=true; window.__
 if('serviceWorker' in navigator && location.protocol==='https:' && !/localhost|127\.0\.0\.1/.test(location.hostname)){ window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 /* Local storage keys are namespaced by Firebase project, so two editions on one domain (live and demo) never share a cache. */
 const LS_NS=(typeof FIREBASE_CONFIG==='object'&&FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId)? FIREBASE_CONFIG.projectId : 'local';
-const BUILD='2026-12-04-1806';
+const BUILD='2026-12-04-2013';
 const WS_DEFAULTS={
   name:'', owners:[], allowedDomain:'', idleHours:8,
   checkins:{enabled:true, stalled:true},       /* weekly check-ins on active projects; a missing one counts as stalled */
@@ -3469,7 +3469,7 @@ function ProjectForm({initial, onSave, onClose, people, okrs, lockOkr}){
             React.createElement('div',{className:'f-row',style:{marginTop:12}},
               React.createElement(Field,{label:'Expected start',hint:'when this is planned to begin. It places the project on the Roadmap.'}, React.createElement('input',{type:'date',className:'inp',value:f.expStart||'',onChange:e=>up('expStart',e.target.value)})),
               React.createElement(Field,{label:'Expected time to complete',hint:'start to finish'}, React.createElement(DurInput,{value:f.expDur||'',onChange:v=>up('expDur',v)}))),
-            React.createElement('div',{className:'tiny muted',style:{marginTop:-4}}, (f.expStart&&projEndFrom(f.expStart,f))? 'Expected to finish '+fmtDate(projEndFrom(f.expStart,f))+'. The due date is committed when the project is made Active.' : 'Add both and the project is drawn on the Roadmap. The due date is committed when it is made Active.'))
+            (f.expStart&&projEndFrom(f.expStart,f))? React.createElement('div',{className:'tiny muted',style:{marginTop:-4}},'Expected to finish '+fmtDate(projEndFrom(f.expStart,f))) : null)
         : null),
     isClosedStatus(f.status) && React.createElement(Field,{label: f.status==='abandoned'?'Why we stopped':'Completion notes', hint: f.status==='abandoned'?'what led to stopping this, and what we learned (optional)':'what was the outcome, and what did we learn? (optional)'}, React.createElement('textarea',{className:'inp',value:f.completionNote||'',placeholder: f.status==='abandoned'?'We stopped because\u2026':'The result was\u2026 What we learned\u2026',onChange:e=>up('completionNote',e.target.value)})),
     React.createElement('div',{style:{background:'var(--panel-2)',border:'1px solid var(--line)',borderRadius:10,padding:'12px 14px',margin:'4px 0 14px'}},
@@ -4878,7 +4878,6 @@ function RoadmapView(){
           React.createElement('button',{className:'btn sm icon','aria-label':'Earlier','data-tip':'Earlier',onClick:()=>setOff(v=>v-(span===12?3:span===6?2:1))},React.createElement(Icon,{name:'chevron-left',size:14})),
           React.createElement('button',{className:'btn sm',disabled:off===0,onClick:()=>setOff(0)},'Today'),
           React.createElement('button',{className:'btn sm icon','aria-label':'Later','data-tip':'Later',onClick:()=>setOff(v=>v+(span===12?3:span===6?2:1))},React.createElement(Icon,{name:'chevron-right',size:14}))))),
-    (!emptyAll && !nSched && !nCovered && !fOkr && !fOwner)? React.createElement('div',{className:'banner info',style:{marginBottom:12}}, React.createElement(Icon,{name:'info',size:13}), React.createElement('span',null,'Two things fill this board in. Give a queued project an expected start and a time to complete, and it is drawn here. On any project, tick the success criteria it drives and say by how much, and the lanes show where each metric is expected to land.')) : null,
     emptyAll? React.createElement('div',{className:'empty card',style:{padding:40}}, React.createElement('div',{className:'big',style:{color:'var(--muted)'}},React.createElement(Icon,{name:'chart-gantt',size:30,strokeWidth:1.5})), 'No projects yet. Add one under Projects and it is drawn here once it has a start date.')
     : React.createElement('div',{className:'rm-board'},
       React.createElement('div',{className:'rm-scroll'}, React.createElement('div',{className:'rm-inner'},
@@ -4906,7 +4905,7 @@ function RoadmapView(){
               (!n)? React.createElement('div',{className:'rm-none'}, fOwner? 'Nothing here for this owner.' : 'No projects are planned against this objective yet.') : null,
               g.un.length? React.createElement('div',{className:'rm-un',onClick:()=>setUnOpen(s=>Object.assign({},s,{[gid]:!s[gid]}))},
                 React.createElement(Icon,{name:open?'chevron-down':'chevron-right',size:13}), g.un.length+' queued project'+(g.un.length===1?'':'s')+' not scheduled yet',
-                React.createElement('span',{className:'rm-un-h'}, open? 'Give one an expected start and it joins the timeline' : 'Show')) : null,
+                React.createElement('span',{className:'rm-un-h'}, open? 'Hide' : 'Show')) : null,
               (g.un.length&&open)? g.un.map(r=>projRow(r,gid)) : null); }),
           (!groups.length)? React.createElement('div',{className:'rm-none',style:{padding:'34px 16px'}},'Nothing matches these filters.') : null))),
       React.createElement('div',{className:'rm-legend'},
