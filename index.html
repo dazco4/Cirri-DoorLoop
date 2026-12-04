@@ -1161,6 +1161,14 @@ input.inp.perm-until{width:150px;flex:0 0 auto;padding:4px 8px;font-size:12.5px}
 .scx-table{margin:0}
 .scx-table thead th{position:sticky;top:0;background:var(--panel-2);z-index:1}
 .scx-note{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
+.sce-segs{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.sce-segs-l{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-right:2px;white-space:nowrap}
+.sce-seg{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;border:1px solid var(--line-strong);background:var(--panel);font:inherit;font-size:12px;font-weight:650;color:var(--ink);cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s}
+.sce-seg:hover{border-color:var(--deep)}
+.sce-seg.on{background:var(--deep);border-color:var(--deep);color:#fff}
+.sce-seg-n{font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.sce-seg.on .sce-seg-n{color:rgba(255,255,255,.72)}
+.sce-seg:focus-visible{outline:2px solid var(--accent-700);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -1226,7 +1234,7 @@ window.addEventListener('appinstalled', ()=>{ window.__installed=true; window.__
 if('serviceWorker' in navigator && location.protocol==='https:' && !/localhost|127\.0\.0\.1/.test(location.hostname)){ window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 /* Local storage keys are namespaced by Firebase project, so two editions on one domain (live and demo) never share a cache. */
 const LS_NS=(typeof FIREBASE_CONFIG==='object'&&FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId)? FIREBASE_CONFIG.projectId : 'local';
-const BUILD='2026-11-23-1404';
+const BUILD='2026-12-04-1507';
 const WS_DEFAULTS={
   name:'', owners:[], allowedDomain:'', idleHours:8,
   checkins:{enabled:true, stalled:true},       /* weekly check-ins on active projects; a missing one counts as stalled */
@@ -3344,7 +3352,7 @@ function ScChartModal({c, okr, onClose}){
           React.createElement('div',{className:'scx-big'}, delta==null? '\u2014' : (delta>0?'+':delta<0?'\u2212':'')+wbrFmtV(Math.abs(delta),m.fmt)),
           React.createElement('div',{className:'tiny muted'}, first&&delta!=null? ('from '+wbrFmtV(first.pace,m.fmt)+' on '+fmtDateShort(first.date)+(better===true?' \u00b7 improving':better===false?' \u00b7 getting worse':'')) : 'Needs two readings'))),
       pts.length? React.createElement('div',{className:'scx-chart'},
-          React.createElement(WbrChart,{axis:pts, fmt:m.fmt, baseZero:m.agg==='cum', height:340, vw:860, xLabels:7, pointLabels:true, marks,
+          React.createElement(WbrChart,{axis:pts, fmt:m.fmt, baseZero:true, height:340, vw:860, xLabels:7, pointLabels:true, marks,
             lines:[{vals:pts.map(p=>hasGoal? Number(c.goal) : p.goal), dashed:true},{vals:pts.map(p=>p.pace), dots:true, join:true, notes:pts.map(p=>p.note), pcts:pts.map(p=>p.pct), lastTone:(last&&last.tone)||'none'}]}))
         : React.createElement('div',{className:'wbr-nochart',style:{padding:'46px 0'}},'No readings yet. Add the first one in the Business Review and the line starts here.'),
       React.createElement('div',{className:'scx-key'},
@@ -3406,7 +3414,7 @@ function OkrTrends({okr}){
         scHasGoal(c)? React.createElement('span',{className:'wbr-pct',style:{marginLeft:'auto'}}, tr.last? React.createElement('span',{className:'stg '+(scMet(c,tr.last.pace)?'st-done':'st-not_started'),style:{marginRight:6}}) : null, scGoalText(c))
         : (tr.last&&tr.last.pct!=null? React.createElement('span',{className:'wbr-pct',style:{marginLeft:'auto'}},React.createElement(WbrDot,{tone:tr.last.tone}), wbrTrim(tr.last.pct,1)+'% to plan'):null)),
       tr.pts.length? React.createElement('div',{className:'sct-zoom',title:'Click for the full chart',onClick:()=>setBigC(c)},
-          React.createElement(WbrChart,{axis:tr.pts, fmt:m.fmt, baseZero:m.agg==='cum', height:150, vw:380, marks:scProjectMarks(okr,c,projects),
+          React.createElement(WbrChart,{axis:tr.pts, fmt:m.fmt, baseZero:true, height:150, vw:380, marks:scProjectMarks(okr,c,projects),
           lines:[{vals:tr.pts.map(p=>scHasGoal(c)? Number(c.goal) : p.goal), dashed:true},{vals:tr.pts.map(p=>p.pace), dots:true, join:true, notes:tr.pts.map(p=>p.note), pcts:tr.pts.map(p=>p.pct), lastTone:(tr.last&&tr.last.tone)||'none'}]}),
           React.createElement('span',{className:'sct-zoom-h'},React.createElement(Icon,{name:'arrow-up-right',size:11}),'Full chart'))
         : React.createElement('div',{className:'wbr-nochart'},'No readings yet. Add the first one in the Business Review and the line starts here.'),
@@ -3420,12 +3428,32 @@ function OkrTrends({okr}){
 /* The criteria editor. A criterion is picked from the Business Review, or made there through the review's
    own New metric form (entered or worked out by a formula) - one creator, the same in both places.
    A criterion written as free text before metrics existed still shows its words until a metric is picked. */
+/* SEGMENTS IN THE METRIC PICKER. A Business Review section named "Sales \u00b7 Ex-Upmarket" is the Sales
+   department's metrics for the Ex-Upmarket segment: the part after the dot is the segment, the part before it
+   the department. Nothing is stored for this - it is READ from the section names, so a new segment section
+   shows up as a new filter by itself. Sections with no dot ("Company", "Finance model") are grouped as Other. */
+const SC_SEG_SPLIT=/\s+\u00b7\s+/;
+function scSegOf(label){ const p=String(label||'').split(SC_SEG_SPLIT); return p.length>1? {dept:p[0].trim(), seg:p.slice(1).join(' \u00b7 ').trim()} : {dept:String(label||'').trim(), seg:''}; }
+/* the metric's name without a trailing "(Ex-Upmarket)" when that segment is already the filter */
+function scNameIn(name, seg){ if(!seg) return name; const m=String(name||'').match(/^(.*\S)\s*\(([^()]*)\)\s*$/); return (m && m[2].trim().toLowerCase()===seg.toLowerCase())? m[1] : name; }
 function ScEditor({items,onChange}){
   const W=useWbr(); const PMx=usePerms(); const canNew=PMx.can('metric.create').allow;
   const [newAt,setNewAt]=useState(null);
   const list=(items||[]).map(c=> typeof c==='string'?{id:'',text:c}:c);
   const used=list.map(c=>c.metricId).filter(Boolean);
-  const opts=useMemo(()=>(W.metrics||[]).filter(m=>!m.archived).map(m=>({id:m.id,label:m.name,sub:(W.secMap[m.sec]||{}).label||m.sec})),[W.metrics,W.secMap]);
+  const all=useMemo(()=>(W.metrics||[]).filter(m=>!m.archived).map(m=>{ const lbl=(W.secMap[m.sec]||{}).label||m.sec; const g=scSegOf(lbl); return {id:m.id,name:m.name,secLabel:lbl,dept:g.dept,seg:g.seg}; }),[W.metrics,W.secMap]);
+  /* segments in the order their sections appear in the review, each with how many metrics it holds */
+  const segs=useMemo(()=>{ const order=[]; (W.S.sections||[]).forEach(x=>{ const g=scSegOf(x.label||x.id).seg; if(g && order.indexOf(g)<0) order.push(g); }); all.forEach(o=>{ if(o.seg && order.indexOf(o.seg)<0) order.push(o.seg); });
+    const out=order.map(g=>({id:g,label:g,n:all.filter(o=>o.seg===g).length})).filter(x=>x.n>0); const other=all.filter(o=>!o.seg).length; if(out.length && other) out.push({id:'__other',label:'Other',n:other}); return out; },[all,W.S.sections]);
+  const [seg,setSegRaw]=useState(()=>{ try{ return localStorage.getItem('cirri_sc_seg')||''; }catch(e){ return ''; } });
+  const setSeg=(v)=>{ setSegRaw(v); try{ localStorage.setItem('cirri_sc_seg',v); }catch(e){} };
+  const segOn=segs.some(x=>x.id===seg)? seg : '';
+  const opts=useMemo(()=>all.filter(o=> !segOn || (segOn==='__other'? !o.seg : o.seg===segOn))
+    .map(o=>({id:o.id, label:(segOn&&segOn!=='__other')? scNameIn(o.name,segOn) : o.name, sub:(segOn&&segOn!=='__other')? o.dept : o.secLabel}))
+    .sort((a,b)=>String(a.sub).localeCompare(String(b.sub)) || String(a.label).localeCompare(String(b.label))),[all,segOn]);
+  const segBar=segs.length>1? React.createElement('div',{className:'sce-segs',role:'group','aria-label':'Filter metrics by segment'},
+    React.createElement('span',{className:'sce-segs-l'},'Segment'),
+    [{id:'',label:'All',n:all.length}].concat(segs).map(x=>React.createElement('button',{key:x.id||'all',type:'button',className:'sce-seg'+(segOn===x.id?' on':''),'aria-pressed':segOn===x.id,onClick:()=>setSeg(x.id)}, x.label, React.createElement('span',{className:'sce-seg-n'},x.n)))) : null;
   const set=(i,patch)=>{ const n=[...list]; n[i]=Object.assign({},n[i],patch); onChange(n); };
   const drop=(i)=>onChange(list.filter((_,j)=>j!==i));
   return React.createElement('div',null,
@@ -3445,8 +3473,9 @@ function ScEditor({items,onChange}){
             React.createElement('button',{type:'button',className:'btn icon',title:'Remove criterion',onClick:()=>drop(i)},'\u00d7'))
           : React.createElement(React.Fragment,null,
             old? React.createElement('div',{className:'sce-old',title:old},React.createElement('span',{className:'klabel'},'Written before metrics'),' ',old) : null,
+            segBar,
             React.createElement('div',{className:'sce-top'},
-              React.createElement('div',{className:'sce-pick'},React.createElement(SearchSelect,{options:opts.filter(o=>used.indexOf(o.id)<0),value:'',onChange:v=>{ if(v){ const mm=W.metricMap[v]||{}; set(i, mm.goalDefault!=null? {metricId:v,goal:Number(mm.goalDefault),goalText:String(mm.goalDefault)} : {metricId:v}); } },placeholder:opts.length?'Pick a Business Review metric\u2026':'No metrics yet - make the first one'})),
+              React.createElement('div',{className:'sce-pick'},React.createElement(SearchSelect,{key:segOn,options:opts.filter(o=>used.indexOf(o.id)<0),value:'',onChange:v=>{ if(v){ const mm=W.metricMap[v]||{}; set(i, mm.goalDefault!=null? {metricId:v,goal:Number(mm.goalDefault),goalText:String(mm.goalDefault)} : {metricId:v}); } },placeholder: !all.length? 'No metrics yet - make the first one' : (segOn? 'Search '+opts.length+' '+(segOn==='__other'?'other':segOn)+' metric'+(opts.length===1?'':'s')+'\u2026' : 'Search all '+all.length+' Business Review metrics\u2026')})),
               canNew? React.createElement('button',{type:'button',className:'btn sm',style:{flexShrink:0,whiteSpace:'nowrap'},onClick:()=>setNewAt(i)},'+ New metric') : null,
               React.createElement('button',{type:'button',className:'btn icon',title:'Remove criterion',onClick:()=>drop(i)},'\u00d7'))));
     }),
