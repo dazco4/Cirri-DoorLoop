@@ -1535,6 +1535,13 @@ span.glift.ro.none{display:none}
 .rm.grm.one .rm-inner{min-width:0}
 .rm-row.glane .rm-c.r{display:flex;align-items:center}
 .rm.grm.one .rm-mo small{display:none}
+.okr-halo.dhalo{border-color:rgba(var(--halo),.60)!important;box-shadow:0 0 0 1px rgba(var(--halo),.45), 0 2px 6px rgba(0,22,40,.05), 0 12px 36px rgba(var(--halo),.22)}
+.okr-halo.dhalo:hover{box-shadow:0 0 0 1px rgba(var(--halo),.65), 0 2px 8px rgba(0,22,40,.06), 0 16px 44px rgba(var(--halo),.30)}
+.dept-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:rgb(var(--halo));margin-right:8px;vertical-align:1px}
+.halo-pick{display:flex;gap:8px;flex-wrap:wrap}
+.halo-sw{width:26px;height:26px;border-radius:50%;padding:0;cursor:pointer;background:rgba(var(--halo),.9);border:2px solid #fff;box-shadow:0 0 0 1px var(--line);transition:box-shadow .12s}
+.halo-sw:hover{box-shadow:0 0 0 2px rgba(var(--halo),.6)}
+.halo-sw.on{box-shadow:0 0 0 2px var(--deep)}
 .sce-segs{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .ssel-menu.has-head{padding-top:0;width:min(460px,92vw);max-height:360px}
 .ssel-head{position:sticky;top:0;z-index:1;background:var(--panel);margin:0 -4px 4px;padding:9px 10px 8px;border-bottom:1px solid var(--line)}
@@ -1610,7 +1617,7 @@ window.addEventListener('appinstalled', ()=>{ window.__installed=true; window.__
 if('serviceWorker' in navigator && location.protocol==='https:' && !/localhost|127\.0\.0\.1/.test(location.hostname)){ window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 /* Local storage keys are namespaced by Firebase project, so two editions on one domain (live and demo) never share a cache. */
 const LS_NS=(typeof FIREBASE_CONFIG==='object'&&FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId)? FIREBASE_CONFIG.projectId : 'local';
-const BUILD='2026-12-06-2131-goals';
+const BUILD='2026-12-06-2239-goals';
 const WS_DEFAULTS={
   name:'', owners:[], allowedDomain:'', idleHours:8,
   checkins:{enabled:true, stalled:true},       /* weekly check-ins on active projects; a missing one counts as stalled */
@@ -5470,6 +5477,19 @@ function ProjImpactRow({project}){ const goals=useGoals(); const T=useGoalTracks
   if(!mine.length) return React.createElement('span',{className:'muted tiny'},'Aim it at a goal first');
   return React.createElement('div',{className:'pimp'}, mine.map(g=>React.createElement('div',{key:g.id,className:'pimp-r'},
     React.createElement(GoalLift,{goal:g,project,T:T[g.id],step:(T[g.id].plan? T[g.id].plan.steps.find(z=>z.p.id===project.id) : null)}), React.createElement('span',{className:'pimp-n',title:scText(g.c)},goalName(g))))); }
+/* A DEPARTMENT'S COLOUR: the halo of its goals' tiles, so who owns what reads at a glance. Chosen in Settings
+   (meta.workspace.deptColors, department -> a key of GOAL_HALOS); unset, a tile keeps the house seafoam. */
+const GOAL_HALOS=[['sea','Seafoam','141,210,209'],['blue','Blue','96,165,250'],['indigo','Indigo','129,140,248'],['violet','Violet','192,132,252'],['rose','Rose','251,113,133'],['amber','Amber','245,180,60'],['green','Green','74,196,128'],['slate','Slate','148,163,184']];
+function goalHaloOf(meta, dept){ const k=(((meta||{}).workspace||{}).deptColors||{})[dept||'']; const h=GOAL_HALOS.find(x=>x[0]===k); return (h&&h[0]!=='sea')? h[2] : ''; }
+function GoalDeptSettings(){
+  const g=useGtm(); const W=useWbr(); const goals=useGoals(); const meta=g.state.meta||{}; const cur=((meta.workspace||{}).deptColors)||{};
+  const depts=goalDepts(W,goals);
+  const set=(d,k)=>g.writeMeta({workspace:Object.assign({}, meta.workspace||{}, {deptColors:Object.assign({},cur,{[d]:k})})});
+  return React.createElement('div',{className:'spage'},
+    React.createElement(AdminCard,{title:'Departments',desc:'The colour around each department\u2019s goals.'},
+      depts.length? depts.map(d=>React.createElement(SettingRow,{key:d,label:d},
+        React.createElement('div',{className:'halo-pick',role:'radiogroup','aria-label':d+' colour'}, GOAL_HALOS.map(h=>React.createElement('button',{key:h[0],type:'button',role:'radio','aria-checked':(cur[d]||'sea')===h[0],title:h[1],'aria-label':h[1],className:'halo-sw'+((cur[d]||'sea')===h[0]?' on':''),style:{'--halo':h[2]},onClick:()=>set(d,h[0])})))))
+        : React.createElement('div',{className:'tiny muted'},'No departments yet.'))); }
 /* THE STATUS, AND EVERYTHING BEHIND IT. The tile says one thing - on pace, behind - and the figures that make
    it so sit in a bubble on the status itself: hover it, or click or tap to hold it open. */
 function goalFacts(T, goal){ if(!T||!T.m) return []; const f=T.m.fmt; const out=[]; const add=(k,v,s,tone)=>{ if(v) out.push({k,v,s:s||'',tone:tone||''}); };
@@ -5692,6 +5712,7 @@ function goalMarks(goal, projects){ const out=[]; goalProjects(goal,projects).fo
   return out.sort((a,b)=>String(a.date).localeCompare(String(b.date))); }
 /* ---------------- one goal, as a card ---------------- */
 function GoalCard({goal, T}){
+  const haloMeta=useGtm().state.meta;
   const g=useGtm(); const { projects, maps, people, okrs, A } = g; const nav=useNav(); const PM=usePerms(); const cc=useContext(CollapseCtx);
   const mayEd=PM.mayEdit('objective',goal.o).ok, canDel=PM.mayDelete('objective',goal.o).allow;
   const GCP=useGuardedCreate('project','project.create',A.saveProject);
@@ -5700,7 +5721,8 @@ function GoalCard({goal, T}){
   const ps=goalProjects(goal,projects); const openPs=ps.filter(p=>!isClosedStatus(p.status)); const nAct=openPs.filter(isActiveProj).length, nQ=openPs.length-nAct, nDone=ps.length-openPs.length;
   const owner=maps.person[goal.ownerId]; const P=scParts(goal.c); const f=T.m? T.m.fmt : 'num'; const closed=goal.status!=='active';
   const counts=[nAct? nAct+' active' : '', nQ? nQ+' queued' : '', nDone? nDone+' done' : ''].filter(Boolean).join(' \u00b7 ');
-  return React.createElement('div',{className:'card gcard'+(closed?' closed':' okr-halo')+(T.m?'':' needs')},
+  const halo=closed? '' : goalHaloOf(haloMeta,T.dept);
+  return React.createElement('div',{className:'card gcard'+(closed?' closed':' okr-halo')+(halo?' dhalo':'')+(T.m?'':' needs'),style:halo? {'--halo':halo} : undefined},
     React.createElement('div',{className:'okr-hd'},
       React.createElement('div',{className:'okr-hd-l'}, React.createElement(GoalPill,{T,goal})),
       React.createElement('div',{className:'okr-hd-r'},
@@ -5735,6 +5757,7 @@ function GoalCard({goal, T}){
 }
 /* ---------------- Goals: the home page of the metric model ---------------- */
 function GoalsView(){
+  const haloMeta=useGtm().state.meta;
   const g=useGtm(); const { A } = g; const goals=useGoals(); const T=useGoalTracks(goals); const W=useWbr();
   const GCO=useGuardedCreate('objective','objective.create',(o)=>A.saveOkr(o));
   const [add,setAdd]=useState(false); const [showClosed,setShowClosed]=useState(false); const [fOwner,setFOwner]=useState('');
@@ -5756,7 +5779,7 @@ function GoalsView(){
     live.length? (function(){ const groups=goalByDept(live,T,goalDepts(W,goals)); const named=groups.some(x=>x.dept);
         return groups.map(grp=>{ const on=grp.goals.filter(x=>['on','reached'].indexOf(T[x.id].state)>=0).length, beh=grp.goals.filter(x=>['behind','missed'].indexOf(T[x.id].state)>=0).length;
           return React.createElement('div',{key:grp.dept||'none',className:'dept'},
-            named? React.createElement('div',{className:'dept-h'}, React.createElement('span',{className:'dept-n'},grp.dept||'No department'), React.createElement('span',{className:'dept-c'},grp.goals.length+' goal'+(grp.goals.length===1?'':'s')),
+            named? React.createElement('div',{className:'dept-h'}, React.createElement('span',{className:'dept-n'},(function(){ const h=goalHaloOf(haloMeta,grp.dept); return h? React.createElement('i',{className:'dept-dot',style:{'--halo':h}}) : null; })(),grp.dept||'No department'), React.createElement('span',{className:'dept-c'},grp.goals.length+' goal'+(grp.goals.length===1?'':'s')),
               React.createElement('span',{className:'dept-r'}, on? React.createElement('span',null,React.createElement('i',null),on+' on pace') : null, beh? React.createElement('span',null,React.createElement('i',{className:'b'}),beh+' behind') : null)) : null,
             React.createElement('div',{className:'okr-grid goal-grid'}, grp.goals.map(x=>React.createElement(GoalCard,{key:x.id,goal:x,T:T[x.id]})))); }); })()
       : (!needs.length&&!closed.length? React.createElement('div',{className:'empty card',style:{padding:40}}, React.createElement('div',{className:'big',style:{color:'var(--muted)'}},React.createElement(Icon,{name:'target',size:30,strokeWidth:1.5})), 'No goals yet.') : null),
@@ -14906,7 +14929,7 @@ function SettingsOkrs(){
       React.createElement(SettingRow,{label:'Description required',hint:'Every task must say what it is and what done looks like.'}, seg(cur.taskDesc.required,()=>write({taskDesc:Object.assign({},cur.taskDesc,{required:true})}),()=>write({taskDesc:Object.assign({},cur.taskDesc,{required:false})}))),
       React.createElement(SettingRow,{label:'Minimum length',hint:'Characters. Twenty is a sentence; a hundred is a paragraph.'}, React.createElement('input',{className:'inp',type:'number',min:'1',style:{width:110},value:cur.taskDesc.minChars,onChange:e=>write({taskDesc:Object.assign({},cur.taskDesc,{minChars:Math.max(1,Number(e.target.value)||20)})})})),
       msg? React.createElement('div',{className:'tiny',style:{color:'var(--green)',fontWeight:600,marginTop:8}},msg) : null));
-  return React.createElement(SettingsSplit,{page,setPage,pages:[{id:'attention',label:'Attention',ic:'alert-triangle',body:attention},{id:'tasks',label:'Tasks',ic:'layout-list',body:tasksPage},{id:'checkins',label:'Check-ins',ic:'circle-check',body:checkins},{id:'conversations',label:'Conversations',ic:'message-circle',body:conversations},{id:'approvals',label:'Approvals',ic:'circle-check',body:approvals}]});
+  return React.createElement(SettingsSplit,{page,setPage,pages:[{id:'attention',label:'Attention',ic:'alert-triangle',body:attention},...(planMetric()? [{id:'depts',label:'Departments',ic:'building',body:React.createElement(GoalDeptSettings)}] : []),{id:'tasks',label:'Tasks',ic:'layout-list',body:tasksPage},{id:'checkins',label:'Check-ins',ic:'circle-check',body:checkins},{id:'conversations',label:'Conversations',ic:'message-circle',body:conversations},{id:'approvals',label:'Approvals',ic:'circle-check',body:approvals}]});
 }
 function SettingsSplit({pages, page, setPage}){
   const cur=pages.find(p=>p.id===page)||pages[0];
