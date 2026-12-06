@@ -1414,7 +1414,7 @@ input.inp.perm-until{width:150px;flex:0 0 auto;padding:4px 8px;font-size:12.5px}
 .rm-row.glane .rm-c.t{height:66px}
 .glane-nums{display:flex;align-items:center;gap:7px;min-width:0;font-variant-numeric:tabular-nums;white-space:nowrap}
 .glane-nums b{font-size:16px;font-weight:800;color:var(--deep);letter-spacing:-.2px}
-.glane-nums span{font-size:13.5px;font-weight:700;color:var(--ink-2)}
+.glane-nums>span:not(.gwin){font-size:13.5px;font-weight:700;color:var(--ink-2)}
 .glane-nums>svg{color:var(--muted-2);flex:0 0 auto}
 .rm-dot.hollow{background:#fff;box-shadow:inset 0 0 0 2px var(--accent-700),0 0 0 2px #fff}
 .rm-dot.goal{background:#fff;box-shadow:inset 0 0 0 2px var(--gold-deep),0 0 0 2px #fff}
@@ -1433,7 +1433,20 @@ input.inp.perm-until{width:150px;flex:0 0 auto;padding:4px 8px;font-size:12.5px}
 .dept-r span{display:inline-flex;align-items:center;gap:6px}
 .dept-r i{width:7px;height:7px;border-radius:50%;background:var(--green)}
 .dept-r i.b{background:var(--amber)}
-.gcard-basis{align-self:center;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);white-space:nowrap;margin-left:-2px}
+.gwin{position:relative;display:inline-flex;align-items:center;gap:2px;align-self:center;margin:0 -2px 0 -4px;padding:3px 4px 3px 6px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;line-height:1.2;color:var(--muted);white-space:nowrap;cursor:pointer;transition:background .12s,color .12s}
+.gwin svg{flex:0 0 auto;opacity:.75}
+.gwin:hover,.gwin:focus-within{background:var(--sky-100);color:var(--ink)}
+.gwin:focus-within{box-shadow:0 0 0 2px rgba(63,176,172,.35)}
+.gwin.over{color:var(--deep);background:var(--sky-200)}
+.gwin.still{cursor:default;padding-right:6px}
+.gwin.still:hover{background:none;color:var(--muted)}
+.gwin select{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;font-size:16px;font-weight:400;letter-spacing:0;text-transform:none;-webkit-appearance:none;appearance:none}
+.glane-nums .gwin{margin:0 -3px 0 -5px}
+@media (max-width:700px){ .glane-nums .gwin{display:none} }
+.gd-chart-h{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin:2px 0 10px}
+.gd-chart-h+.scx-chart{margin-top:0}
+.gd-chart-h .tlink{font-size:12px}
+.gwin-seg button.own::after{content:'';display:inline-block;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.6;margin-left:5px;vertical-align:middle;position:relative;top:-1px}
 .gf-how{align-items:stretch}
 .gf-how .seg button{white-space:nowrap}
 .align-sub.gp-dept{font-size:11px;color:var(--ink-2);margin-bottom:6px}
@@ -1517,7 +1530,7 @@ window.addEventListener('appinstalled', ()=>{ window.__installed=true; window.__
 if('serviceWorker' in navigator && location.protocol==='https:' && !/localhost|127\.0\.0\.1/.test(location.hostname)){ window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 /* Local storage keys are namespaced by Firebase project, so two editions on one domain (live and demo) never share a cache. */
 const LS_NS=(typeof FIREBASE_CONFIG==='object'&&FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId)? FIREBASE_CONFIG.projectId : 'local';
-const BUILD='2026-12-06-1658-goals';
+const BUILD='2026-12-06-1728-goals';
 const WS_DEFAULTS={
   name:'', owners:[], allowedDomain:'', idleHours:8,
   checkins:{enabled:true, stalled:true},       /* weekly check-ins on active projects; a missing one counts as stalled */
@@ -1747,11 +1760,16 @@ function impApply(cur, x){ const v=Number(x.v); return x.u==='pct'? cur*(1+v/100
    objective's. A closed goal inside a wider objective keeps that on the criterion too (st, doneAt, note).
    Where a goal stands is READ (goalTrack): the metric's readings against a straight line from where it
    stood at the start to the target on the due date. Nothing about progress is typed.
-   WHAT THE READINGS ARE MEASURED ON (criterion.basis). A month-to-date number swings: week one of a month
-   is a handful of days, and every month starts again from nothing. So a goal on a month-based metric is
-   read as a 3-MONTH AVERAGE by default (goalSmooth). The start value and the target are on the same basis,
-   so the pace line compares like with like. A metric that is already trailing, point-in-time or a forecast
-   is read as it is; a short trailing window (30 days or less) can be averaged too. Set per goal.
+   THE WINDOW A GOAL IS READ THROUGH (GOAL_WIN): Current, or trailing 30, 60, 90 or 180 days. A month-to-date
+   number swings - week one of a month is a handful of days, and every month starts again from nothing -
+   so the longer the window, the calmer the trend and the later it shows a real change. Everything on a
+   goal is read through the same window: where it stood at the start, where it stands now, the pace line,
+   the status. Two layers:
+     - criterion.basis  the goal's own window, the one everybody sees first. Set on the goal form. Left
+                        empty it follows the metric: trailing 90 days for a month-based metric, Current
+                        for anything else.
+     - GOAL_VIEW        a look through another window, from the tile or the opened goal. It is one person's
+                        view for as long as the page is open; nothing is saved and nobody else is affected.
    WHICH DEPARTMENT A GOAL BELONGS TO is the first part of its metric's Business Review section
    ("Sales \u00b7 Ex-Upmarket" is Sales) unless the goal names another (criterion.dept).
    ============================================================ */
@@ -1765,30 +1783,43 @@ function goalOf(o, c){ const solo=!!o.mg, own=!!c.st;
     why: solo? (o.objective||'') : (c.why||'')}; }
 function goalsOf(okrs){ const out=[]; (okrs||[]).forEach(o=>{ if(!o||o.archived) return; (o.successCriteria||[]).forEach(c=>{ if(c&&typeof c==='object'&&c.id) out.push(goalOf(o,c)); }); }); return out; }
 function goalName(g){ const P=scParts(g.c); return P.name||'Untitled goal'; }
-const GOAL_BASIS={t3m:'3-month average', latest:'Latest reading'};
-function goalCanSmooth(m){ const cad=WBR_CAD[m&&m.cad]||WBR_CAD.MTD; return cad.scope==='month' || (cad.scope==='trailing' && cad.days<=30); }
-function goalBasisOf(c, m){ if(!goalCanSmooth(m)) return 'latest'; const b=c&&c.basis; if(b==='t3m'||b==='latest') return b; return ((WBR_CAD[m&&m.cad]||WBR_CAD.MTD).scope==='month')? 't3m' : 'latest'; }
+const GOAL_WIN={cur:{label:'Current', full:'Current', days:0}, t30:{label:'T30', full:'Trailing 30 days', days:30}, t60:{label:'T60', full:'Trailing 60 days', days:60},
+  t90:{label:'T90', full:'Trailing 90 days', days:90}, t180:{label:'T180', full:'Trailing 180 days', days:180}};
+const GOAL_WIN_ORDER=['cur','t30','t60','t90','t180'];
+/* the windows a metric can be read through: never one shorter than the window the metric itself is kept in */
+function goalWindows(m){ const cad=WBR_CAD[m&&m.cad]||WBR_CAD.MTD; const own= cad.scope==='trailing'? (cad.days||0) : 0; return GOAL_WIN_ORDER.filter(k=>k==='cur'||GOAL_WIN[k].days>own); }
+function goalBasisAuto(m){ return ((WBR_CAD[m&&m.cad]||WBR_CAD.MTD).scope==='month')? 't90' : 'cur'; }
+function goalBasisOf(c, m){ let b=c&&c.basis; if(b==='t3m') b='t90'; if(b==='latest') b='cur'; return (b && goalWindows(m).indexOf(b)>=0)? b : goalBasisAuto(m); }
+/* one person's look through another window: in memory only */
+const GOAL_VIEW={m:{}, subs:new Set()};
+function goalViewSet(id, k){ const m=Object.assign({},GOAL_VIEW.m); if(k) m[id]=k; else delete m[id]; GOAL_VIEW.m=m; GOAL_VIEW.subs.forEach(f=>f()); }
+function useGoalView(){ const [,tick]=useState(0); useEffect(()=>{ const f=()=>tick(n=>n+1); GOAL_VIEW.subs.add(f); return ()=>{ GOAL_VIEW.subs.delete(f); }; },[]); return GOAL_VIEW.m; }
 function goalMonthAdd(pk, n){ const d=new Date(Number(String(pk).slice(0,4)), Number(String(pk).slice(5,7))-1+n, 1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
-/* every reading of a metric, oldest first, with how far through its month each one falls */
+/* every reading of a metric, oldest first */
 function goalReadings(W, m){ const out=[];
   (W.timeline||[]).forEach(t=>{ const p=wbrPeriodOf(W.periods,t.pk,W.S); const wk=(p.weeks||[]).find(w=>w.id===t.wk); if(!wk) return;
     const ctxs=wbrCtxMap(p,wk,W.periods,W.S); const r=W.read(m,t.pk,t.wk,ctxs[m.cad]||ctxs.MTD); const v=(r.pace!=null? r.pace : r.value); if(v==null||!isFinite(v)) return;
-    out.push({date:t.date, pk:t.pk, raw:v, frac:(ctxs.MTD&&ctxs.MTD.frac!=null)? ctxs.MTD.frac : 1, note:r.note}); });
+    out.push({date:t.date, pk:t.pk, raw:v, note:r.note}); });
   return out; }
-/* THE 3-MONTH AVERAGE AT EACH READING. A rolling three months, always three months wide: the month in hand
-   counts for as much of itself as has gone by, the two months before it count in full at their closing
-   value, and the month before those counts for the remainder. So it never jumps when a month turns over,
-   and a week-one reading moves it very little. A trailing-days metric is the mean of its last 13 weeks. */
-function goalSmooth(rd, m){
+/* THE TRAILING AVERAGE AT EACH READING, over the last `days` days.
+   A month-based metric is kept as one number per month, so the window is filled month by month: the month
+   in hand at its reading so far, counted for the days of it inside the window, and each month before at
+   its closing value, counted for its days inside the window. Early in a month a short window is mostly
+   last month's close, and it moves over to this month's number as the month goes by; it never jumps when
+   a month turns over. Anything else (a trailing-days metric, a point-in-time one) is the plain mean of
+   the readings taken inside the window. */
+function goalWindowed(rd, m, days){ const DAY=86400000;
   if((WBR_CAD[m&&m.cad]||WBR_CAD.MTD).scope!=='month')
-    return rd.map((p,i)=>{ const d=dParse(p.date); let s=0, n=0; for(let j=i;j>=0;j--){ const dj=dParse(rd[j].date); if(!d||!dj||(d-dj)>90*86400000) break; s+=rd[j].raw; n++; } return n? s/n : p.raw; });
+    return rd.map((p,i)=>{ const d=dParse(p.date); let s=0, n=0; for(let j=i;j>=0;j--){ const dj=dParse(rd[j].date); if(!d||!dj||(d-dj)>=days*DAY) break; s+=rd[j].raw; n++; } return n? s/n : p.raw; });
   const close={}; rd.forEach(p=>{ close[p.pk]=p.raw; });
-  return rd.map(p=>{ const f=Math.max(0,Math.min(1,p.frac==null?1:p.frac));
-    const parts=[[p.raw,f],[close[goalMonthAdd(p.pk,-1)],1],[close[goalMonthAdd(p.pk,-2)],1],[close[goalMonthAdd(p.pk,-3)],1-f]].filter(x=>x[0]!=null&&x[1]>0);
-    const w=parts.reduce((a,x)=>a+x[1],0); return w? parts.reduce((a,x)=>a+x[0]*x[1],0)/w : p.raw; }); }
+  return rd.map(p=>{ const d=dParse(p.date); if(!d) return p.raw; const ws=new Date(d); ws.setDate(ws.getDate()-(days-1));
+    const span=(pk)=>{ const y=Number(pk.slice(0,4)), mo=Number(pk.slice(5,7))-1; const a=new Date(y,mo,1), b=new Date(y,mo+1,0); const lo=a>ws? a : ws, hi=b<d? b : d; return hi>=lo? Math.round((hi-lo)/DAY)+1 : 0; };
+    let sum=p.raw*span(p.pk), w=span(p.pk);
+    for(let k=1;k<=8;k++){ const pk=goalMonthAdd(p.pk,-k); const n=span(pk); if(!n) break; if(close[pk]!=null){ sum+=close[pk]*n; w+=n; } }
+    return w? sum/w : p.raw; }); }
 /* an average is not more exact than its parts: keep it to the figures a person would quote */
-function goalRound(v, fmt){ const a=Math.abs(v); if(fmt!=='pct' && a>=1000) return Number(v.toPrecision(4)); const dp= (fmt==='pct'? (a>=10? 1 : 2) : (a>=100? 0 : a>=10? 1 : 2)); const k=Math.pow(10,dp); return Math.round(v*k)/k; }
-function goalSeries(W, m, basis){ const rd=goalReadings(W,m); const sm= basis==='t3m'? goalSmooth(rd,m).map(v=>goalRound(v,m.fmt)) : null;
+function goalRound(v, fmt){ const a=Math.abs(v); if(fmt!=='pct' && a>=1000) return Number(v.toPrecision(4)); const dp= (fmt==='pct'? (a>=10? 1 : 2) : (a>=100? 0 : a>=10? 1 : 2)); const k=Math.pow(10,dp); return Math.round(v*k+1e-6)/k; }
+function goalSeries(W, m, basis){ const rd=goalReadings(W,m); const n=(GOAL_WIN[basis]||GOAL_WIN.cur).days; const sm= n? goalWindowed(rd,m,n).map(v=>goalRound(v,m.fmt)) : null;
   const pts=rd.map((p,i)=>({date:p.date, pk:p.pk, pace: sm? sm[i] : p.raw, raw:p.raw, note:p.note})); return {pts, last:pts.length? pts[pts.length-1] : null}; }
 /* department and segment, off the metric's section */
 function goalDeptOf(c, m, W){ if(c&&c.dept) return c.dept; if(!m) return ''; return scSegOf((W.secMap[m.sec]||{}).label||m.sec||'').dept||''; }
@@ -1801,14 +1832,14 @@ function goalByDept(list, T, order){ const by={}; (list||[]).forEach(g=>{ const 
   return Object.keys(by).sort((a,b)=>{ if(!a) return 1; if(!b) return -1; const ia=order.indexOf(a), ib=order.indexOf(b); return ((ia<0?999:ia)-(ib<0?999:ib)) || a.localeCompare(b); }).map(k=>({dept:k, goals:by[k]})); }
 /* where the metric stood on a day: the last reading on or before it, else the first one after */
 function goalBaseAt(pts, day){ if(!pts||!pts.length) return null; const b=pts.filter(p=>String(p.date)<=String(day||'')); return b.length? b[b.length-1].pace : pts[0].pace; }
-function goalTrack(g, W, today){ today=today||todayStr(); const c=g.c, m=scMetricOf(c,W);
+function goalTrack(g, W, today, view){ today=today||todayStr(); const c=g.c, m=scMetricOf(c,W);
   if(!m) return {m:null, state:'needs', label:'Needs a metric', cls:'s-grey', dept:(c&&c.dept)||'', seg:''};
-  const basis=goalBasisOf(c,m); const tr=goalSeries(W,m,basis), pts=tr.pts, cur=tr.last? tr.last.pace : null;
+  const own=goalBasisOf(c,m); const basis=(view && goalWindows(m).indexOf(view)>=0)? view : own; const tr=goalSeries(W,m,basis), pts=tr.pts, cur=tr.last? tr.last.pace : null;
   const hasT=scHasGoal(c), target=hasT? Number(c.goal) : null;
   const start=g.start||(pts.length? String(pts[0].date) : ''), due=g.due||'';
   const base=goalBaseAt(pts,start);
   const sd=dParse(start), dd=dParse(due), td=dParse(today);
-  const T={m, tr, pts, cur, target, hasT, start, due, base, left: dd? Math.round((dd-td)/86400000) : null, basis, smooth:basis==='t3m', dept:goalDeptOf(c,m,W), seg:goalSegTag(m,W)};
+  const T={m, tr, pts, cur, target, hasT, start, due, base, left: dd? Math.round((dd-td)/86400000) : null, win:basis, own, over:basis!==own, smooth:basis!=='cur', dept:goalDeptOf(c,m,W), seg:goalSegTag(m,W)};
   const fin=(state,label,cls)=>Object.assign(T,{state,label,cls});
   if(hasT && base!=null){ const span=target-base; T.span=span; T.prog= cur==null? null : (span? (cur-base)/span : 1);
     T.tf=(sd&&dd&&dd>sd)? Math.max(0,Math.min(1,(td-sd)/(dd-sd))) : null; T.paceNow= T.tf!=null? goalRound(base+span*T.tf,m.fmt) : null;
@@ -5197,7 +5228,19 @@ function ClampText({text}){
    METRIC GOALS: the pieces every goal surface shares
    ============================================================ */
 function useGoals(){ const { okrs } = useGtm(); return useMemo(()=>goalsOf(okrs),[okrs]); }
-function useGoalTracks(goals){ const W=useWbr(); return useMemo(()=>{ const m={}; (goals||[]).forEach(g=>{ m[g.id]=goalTrack(g,W); }); Object.defineProperty(m,'depts',{value:goalDepts(W,goals),enumerable:false}); return m; },[goals,W.metricMap,W.timeline,W.resolver,W.periods,W.secMap,W.S]); }
+function useGoalTracks(goals){ const W=useWbr(); const view=useGoalView(); return useMemo(()=>{ const m={}; (goals||[]).forEach(g=>{ m[g.id]=goalTrack(g,W,undefined,view[g.id]); }); Object.defineProperty(m,'depts',{value:goalDepts(W,goals),enumerable:false}); return m; },[goals,view,W.metricMap,W.timeline,W.resolver,W.periods,W.secMap,W.S]); }
+/* THE WINDOW, AS A CONTROL. The small label that says which window a number is read through is also how it
+   is changed: on a tile it opens the list, on an opened goal the windows sit side by side. Either is one
+   person's look (goalViewSet); the goal's own window is marked as the default and is set on the goal form. */
+function GoalWin({goal, T}){ if(!T||!T.m) return null; const opts=goalWindows(T.m); const W0=GOAL_WIN[T.win]||GOAL_WIN.cur;
+  if(opts.length<2) return React.createElement('span',{className:'gwin still',title:W0.full},W0.label);
+  return React.createElement('span',{className:'gwin'+(T.over?' over':''),title:W0.full},
+    React.createElement('span',{className:'gwin-l'},W0.label), React.createElement(Icon,{name:'chevron-down',size:10,strokeWidth:2.6}),
+    React.createElement('select',{'aria-label':'Trend window',value:T.win,onClick:e=>e.stopPropagation(),onChange:e=>goalViewSet(goal.id, e.target.value===T.own? '' : e.target.value)},
+      opts.map(k=>React.createElement('option',{key:k,value:k},GOAL_WIN[k].full+(k===T.own? ' \u00b7 default' : ''))))); }
+function GoalWinSeg({goal, T}){ if(!T||!T.m) return null; const opts=goalWindows(T.m); if(opts.length<2) return null;
+  return React.createElement('div',{className:'seg sm gwin-seg',role:'group','aria-label':'Trend window'},
+    opts.map(k=>React.createElement('button',{key:k,type:'button',className:(T.win===k?'on':'')+(k===T.own?' own':''),title:GOAL_WIN[k].full+(k===T.own? ' \u00b7 default' : ''),'aria-pressed':T.win===k,onClick:()=>goalViewSet(goal.id, k===T.own? '' : k)},GOAL_WIN[k].label))); }
 function GoalPill({T, style}){ return React.createElement('span',{className:'pill-s '+T.cls,style}, T.label); }
 /* THE PROGRESS BAR. The fill is how far the metric has come from where it started to its target. The
    tick is where the pace line says it should be today: fill short of the tick is behind pace. */
@@ -5235,7 +5278,7 @@ function GoalForm({goal, onClose, onCreate}){
   const up=(k,v)=>setF(s=>Object.assign({},s,{[k]:v}));
   const [newM,setNewM]=useState(false);
   const m=f.metricId? W.metricMap[f.metricId] : null;
-  const canSm=!!m&&goalCanSmooth(m); const basisAuto=m? goalBasisOf(null,m) : 't3m', basis=m? goalBasisOf({basis:f.basis},m) : basisAuto;
+  const wins=m? goalWindows(m) : []; const basisAuto=m? goalBasisAuto(m) : 't90', basis=m? goalBasisOf({basis:f.basis},m) : basisAuto;
   const tr=useMemo(()=>m? goalSeries(W,m,basis) : {pts:[],last:null},[m,basis,W.timeline,W.resolver,W.periods]);
   const pts=tr.pts; const cur=tr.last? tr.last.pace : null;
   const deptAuto=m? goalDeptOf(null,m,W) : ''; const depts=goalDepts(W,goalsOf(okrs)); const deptVal=f.dept||deptAuto;
@@ -5256,7 +5299,7 @@ function GoalForm({goal, onClose, onCreate}){
       const crit=(o.successCriteria||[]).map(c=> (c&&c.id===goal.id)? Object.assign({},c,{metricId:f.metricId,goal:t,goalText:gt,start:f.start||'',basis:own.basis,dept:own.dept},
         goal.solo? {} : {due:(f.due&&f.due!==okrDueISO(o.timeframe))? f.due : '', ownerId:(f.ownerId&&f.ownerId!==o.ownerId)? f.ownerId : '', why:f.why.trim()}) : c);
       const patch=goal.solo? {theme:(o.theme&&o.theme!==oldName)? o.theme : m.name, objective:f.why.trim(), ownerId:f.ownerId||'', timeframe:f.due||''} : {};
-      A.saveOkr(Object.assign({},o,patch,{successCriteria:crit})); }
+      A.saveOkr(Object.assign({},o,patch,{successCriteria:crit})); goalViewSet(goal.id,''); }
     onClose(); };
   const dirWord= m? (m.dir==='down'?'At most' : m.dir==='target'?'Target' : 'At least') : 'Target';
   const fmt=m? m.fmt : 'num';
@@ -5277,8 +5320,8 @@ function GoalForm({goal, onClose, onCreate}){
         : React.createElement('div',{className:'sce-top'},
           React.createElement('div',{className:'sce-pick'},React.createElement(MetricPick,{onPick:pickMetric,exclude:used})),
           canNew? React.createElement('button',{type:'button',className:'btn sm',style:{flexShrink:0,whiteSpace:'nowrap'},onClick:()=>setNewM(true)},'+ New metric') : null)),
-    (m&&(canSm||depts.length))? React.createElement('div',{className:'f-row gf-how'},
-      canSm? React.createElement(Field,{label:'Measured as'}, React.createElement('div',{className:'seg'}, ['t3m','latest'].map(k=>React.createElement('button',{key:k,type:'button',className:basis===k?'on':'',onClick:()=>up('basis',k)},GOAL_BASIS[k])))) : null,
+    (m&&(wins.length>1||depts.length))? React.createElement('div',{className:'f-row gf-how'},
+      wins.length>1? React.createElement(Field,{label:'Measured as'}, React.createElement('div',{className:'seg'}, wins.map(k=>React.createElement('button',{key:k,type:'button',className:basis===k?'on':'',title:GOAL_WIN[k].full,onClick:()=>up('basis',k)},GOAL_WIN[k].label)))) : null,
       depts.length? React.createElement(Field,{label:'Department'}, React.createElement('select',{className:'inp',value:deptVal,onChange:e=>up('dept',e.target.value)}, ((deptVal&&depts.indexOf(deptVal)<0)? [deptVal] : []).concat(depts).map(d=>React.createElement('option',{key:d,value:d},d)))) : null) : null,
     React.createElement(Field,{label:'Target'},
       React.createElement('div',{className:'gf-target'},
@@ -5376,8 +5419,8 @@ function GoalChart({T, marks, height}){
       T.target!=null? React.createElement('span',{className:'gc-tl',style:{top:Y(T.target)+'%'}},'Target '+wbrFmtV(T.target,f)) : null,
       pace? React.createElement('span',{className:'gc-start',style:{left:xs+'%',top:Y(T.base)+'%'},title:'Started '+fmtDate(T.start)+' at '+wbrFmtV(T.base,f)}) : null,
       pace? React.createElement('span',{className:'gc-end',style:{left:xd+'%',top:Y(T.target)+'%'},title:'Target '+wbrFmtV(T.target,f)+' by '+fmtDate(T.due)}) : null,
-      T.smooth? vis.filter(q=>q.p&&q.r!=null).map((q,i)=>React.createElement('span',{key:'r'+i,className:'gc-raw',style:{left:q.x+'%',top:Y(q.r)+'%'},title:fmtDate(q.p.date)+': '+wbrFmtV(q.r,f)+'\n3-month average '+wbrFmtV(q.v,f)+(q.p.note? '\n'+q.p.note : '')})) : null,
-      vis.filter(q=>q.p&&(!T.smooth||q===last)).map((q,i)=>React.createElement('span',{key:'p'+i,className:'gc-pt'+(q===last?' last':''),style:{left:q.x+'%',top:Y(q.v)+'%'},title:fmtDate(q.p.date)+': '+wbrFmtV(q.v,f)+(T.smooth? ' (3-month average)' : '')+(q.p.note? '\n'+q.p.note : '')})),
+      T.smooth? vis.filter(q=>q.p&&q.r!=null).map((q,i)=>React.createElement('span',{key:'r'+i,className:'gc-raw',style:{left:q.x+'%',top:Y(q.r)+'%'},title:fmtDate(q.p.date)+': '+wbrFmtV(q.r,f)+'\n'+GOAL_WIN[T.win].full+' '+wbrFmtV(q.v,f)+(q.p.note? '\n'+q.p.note : '')})) : null,
+      vis.filter(q=>q.p&&(!T.smooth||q===last)).map((q,i)=>React.createElement('span',{key:'p'+i,className:'gc-pt'+(q===last?' last':''),style:{left:q.x+'%',top:Y(q.v)+'%'},title:fmtDate(q.p.date)+': '+wbrFmtV(q.v,f)+(T.smooth? ' ('+GOAL_WIN[T.win].full.toLowerCase()+')' : '')+(q.p.note? '\n'+q.p.note : '')})),
       last? React.createElement('span',{className:'gc-nowv'+(last.x>88?' l':''),style:{left:last.x+'%',top:Y(last.v)+'%'}},wbrFmtV(last.v,f)) : null,
       inWin.map((k,i)=>React.createElement('span',{key:'k'+i,className:'gc-mk',style:{left:k.x+'%'},title:k.label,onClick:()=>nav.openProject(k.pid)},React.createElement('span',{className:'sct-mk '+k.kind})))),
     React.createElement('div',{className:'gc-x'}, months.map((mo,i)=> (i%every===0)? React.createElement('span',{key:i,style:{left:mo.x+'%'}}, mo.label, (mo.jan||i===0)? React.createElement('small',null,' '+mo.year) : null) : null)));
@@ -5413,8 +5456,8 @@ function GoalCard({goal, T}){
     closed? React.createElement('div',{className:'proj-done',style:{marginTop:10}}, React.createElement('span',{className:'done-check'+(goal.status==='done'?'':' abd')},React.createElement(Icon,{name:goal.status==='done'?'check':'x',size:13,strokeWidth:3})), React.createElement('div',null, React.createElement('b',null,(goal.status==='done'?'Completed ':'Dropped ')+(goal.doneAt? fmtDate(goal.doneAt) : '')), goal.note? React.createElement('div',{className:'done-note'},goal.note) : null)) : null,
     T.m? React.createElement(React.Fragment,null,
         React.createElement('div',{className:'gcard-nums'},
-          React.createElement('span',{className:'gcard-now',title:T.tr&&T.tr.last? ((T.smooth? '3-month average, as of ' : 'As of ')+fmtDate(T.tr.last.date)+(T.smooth&&T.tr.last.raw!=null? '\nLatest reading '+wbrFmtV(T.tr.last.raw,f) : '')) : ''}, T.cur!=null? wbrFmtV(T.cur,f) : '\u2014'),
-          (T.smooth&&T.cur!=null)? React.createElement('span',{className:'gcard-basis',title:'Rolling three-month average'},'3-mo avg') : null,
+          React.createElement('span',{className:'gcard-now',title:T.tr&&T.tr.last? ((T.smooth? GOAL_WIN[T.win].full+', as of ' : 'As of ')+fmtDate(T.tr.last.date)+(T.smooth&&T.tr.last.raw!=null? '\nLatest reading '+wbrFmtV(T.tr.last.raw,f) : '')) : ''}, T.cur!=null? wbrFmtV(T.cur,f) : '\u2014'),
+          T.cur!=null? React.createElement(GoalWin,{goal,T}) : null,
           T.hasT? React.createElement(Icon,{name:'arrow-right',size:16}) : null,
           T.hasT? React.createElement('span',{className:'gcard-tgt'},wbrFmtV(T.target,f)) : ((mayEd&&!closed)? React.createElement('button',{className:'btn sm',style:{alignSelf:'center'},onClick:()=>setEdit(true)},'Set a target') : null),
           goal.due? React.createElement('span',{className:'gcard-by'},'by '+fmtDate(goal.due)) : null),
@@ -5470,7 +5513,7 @@ function GoalsView(){
 /* ---------------- one goal, opened ---------------- */
 function GoalDrawer({goal}){
   const g=useGtm(); const { projects, maps, people, okrs, A } = g; const nav=useNav(); const ro=useContext(ReadOnlyCtx); const PM=usePerms(); const W=useWbr();
-  const T=useMemo(()=>goalTrack(goal,W),[goal.c,goal.o,W.metricMap,W.timeline,W.resolver,W.periods,W.secMap]);
+  const view=useGoalView(); const T=useMemo(()=>goalTrack(goal,W,undefined,view[goal.id]),[goal.c,goal.o,view[goal.id],W.metricMap,W.timeline,W.resolver,W.periods,W.secMap]);
   const goals=useGoals();
   const GCP=useGuardedCreate('project','project.create',A.saveProject);
   const canDel=PM.mayDelete('objective',goal.o).allow;
@@ -5501,19 +5544,19 @@ function GoalDrawer({goal}){
           !ro? React.createElement('button',{className:'btn primary',onClick:()=>setEdit(true)},iLabel('trending-up','Pick a metric',13)) : null)
       : React.createElement(React.Fragment,null,
         React.createElement('div',{className:'scx-stats'},
-          stat('Now', T.cur!=null? wbrFmtV(T.cur,f) : '\u2014', T.tr.last? (T.smooth? React.createElement('span',{title:'As of '+fmtDate(T.tr.last.date)},'3-mo average \u00b7 latest '+wbrFmtV(T.tr.last.raw,f)) : 'as of '+fmtDate(T.tr.last.date)) : 'No readings yet'),
+          stat('Now', T.cur!=null? wbrFmtV(T.cur,f) : '\u2014', T.tr.last? (T.smooth? React.createElement('span',{title:'As of '+fmtDate(T.tr.last.date)},GOAL_WIN[T.win].full+' \u00b7 latest '+wbrFmtV(T.tr.last.raw,f)) : 'as of '+fmtDate(T.tr.last.date)) : 'No readings yet'),
           stat('Target', T.hasT? wbrFmtV(T.target,f) : '\u2014', T.hasT? (scDirWord(T.m.dir)+(goal.due? ' \u00b7 by '+fmtDate(goal.due) : ' \u00b7 no due date')) : 'Not set'),
           stat('Pace today', T.paceNow!=null? wbrFmtV(goalRound(T.paceNow,f),f) : '\u2014', goalLine(T)),
           stat('Progress', T.prog!=null? wbrTrim(Math.max(0,T.prog)*100,0)+'%' : '\u2014', (T.base!=null? 'from '+wbrFmtV(T.base,f) : '')+(T.left!=null&&!closed? (T.base!=null?' \u00b7 ':'')+goalDaysLeft(T) : ''))),
+        React.createElement('div',{className:'gd-chart-h'}, React.createElement(GoalWinSeg,{goal,T}), React.createElement('span',{className:'tlink',onClick:()=>{ nav.openMetric(T.m.id); }},iLabel('trending-up','Open in the Business Review',12))),
         React.createElement('div',{className:'scx-chart gd-chart'}, T.pts.length||T.hasT? React.createElement(GoalChart,{T,marks:goalMarks(goal,projects),height:300}) : React.createElement('div',{className:'wbr-nochart',style:{padding:'46px 0'}},'No readings yet.')),
         React.createElement('div',{className:'scx-key'},
-          React.createElement('span',null,React.createElement('i',{className:'scx-k line'}),T.smooth? '3-month average' : 'Measured'),
+          React.createElement('span',null,React.createElement('i',{className:'scx-k line'}),T.smooth? GOAL_WIN[T.win].full : 'Measured'),
           T.smooth? React.createElement('span',null,React.createElement('i',{className:'scx-k rawdot'}),'Each reading') : null,
           React.createElement('span',null,React.createElement('i',{className:'scx-k pace'}),'Pace to the target'),
           React.createElement('span',null,React.createElement('i',{className:'scx-k dash'}),'Target'),
           ps.some(p=>p.startedAt)? React.createElement('span',null,React.createElement('i',{className:'sct-mk start'}),'Project started') : null,
-          ps.some(p=>isClosedStatus(p.status)&&p.doneAt)? React.createElement('span',null,React.createElement('i',{className:'sct-mk end'}),'Project finished') : null,
-          React.createElement('span',{className:'tlink',style:{marginLeft:'auto'},onClick:()=>{ nav.openMetric(T.m.id); }},iLabel('trending-up','Open in the Business Review',12)))),
+          ps.some(p=>isClosedStatus(p.status)&&p.doneAt)? React.createElement('span',null,React.createElement('i',{className:'sct-mk end'}),'Project finished') : null)),
       React.createElement('div',{className:'spread',style:{marginTop:18}},
         React.createElement('div',{className:'section-title'},'Projects ('+ps.length+')'),
         !ro? React.createElement('span',{style:{display:'inline-flex',gap:6}},
@@ -5663,10 +5706,10 @@ function GoalRoadmapView(){
     let lo=vals.length? Math.min.apply(null,vals) : 0, hi=vals.length? Math.max.apply(null,vals) : 1; if(hi===lo){ const s=(Math.abs(lo)||1)*0.1; hi=lo+s; lo=lo-s; }
     const Y=(v)=>LPT+(1-(v-lo)/(hi-lo))*(LH-LPT-LPB);
     const path=(a)=>a.map((p,i)=>(i?'L':'M')+p.x.toFixed(2)+' '+Y(p.v).toFixed(1)).join(' ');
-    const title=goalName(g)+'\n'+(T.cur!=null? 'Now '+wbrFmtV(T.cur,f)+' (as of '+fmtDate(T.tr.last.date)+')' : 'No readings yet')+(T.smooth? '\nRead as a 3-month average' : '')+(T.hasT? '\nTarget '+scGoalText(g.c)+(g.due? ' by '+fmtDate(g.due) : '') : '')+(T.paceNow!=null? '\nPace today '+wbrFmtV(goalRound(T.paceNow,f),f) : '')+(T.base!=null&&T.start? '\nStarted '+fmtDate(T.start)+' at '+wbrFmtV(T.base,f) : '');
+    const title=goalName(g)+'\n'+(T.cur!=null? 'Now '+wbrFmtV(T.cur,f)+' (as of '+fmtDate(T.tr.last.date)+')' : 'No readings yet')+(T.smooth? '\n'+GOAL_WIN[T.win].full : '')+(T.hasT? '\nTarget '+scGoalText(g.c)+(g.due? ' by '+fmtDate(g.due) : '') : '')+(T.paceNow!=null? '\nPace today '+wbrFmtV(goalRound(T.paceNow,f),f) : '')+(T.base!=null&&T.start? '\nStarted '+fmtDate(T.start)+' at '+wbrFmtV(T.base,f) : '');
     return React.createElement('div',{key:'lane'+g.id,className:'rm-row lane glane',title,onClick:()=>nav.openGoal(g.id)},
       React.createElement('div',{className:'rm-c l'},
-        React.createElement('div',{className:'glane-nums'}, React.createElement('b',null, T.cur!=null? wbrFmtV(T.cur,f) : '\u2014'), T.hasT? React.createElement(Icon,{name:'arrow-right',size:13}) : null, T.hasT? React.createElement('span',null,wbrFmtV(T.target,f)) : null),
+        React.createElement('div',{className:'glane-nums'}, React.createElement('b',null, T.cur!=null? wbrFmtV(T.cur,f) : '\u2014'), T.cur!=null? React.createElement(GoalWin,{goal:g,T}) : null, T.hasT? React.createElement(Icon,{name:'arrow-right',size:13}) : null, T.hasT? React.createElement('span',null,wbrFmtV(T.target,f)) : null),
         React.createElement('div',{className:'rm-lane-s'}, (T.prog!=null&&T.hasT? wbrTrim(Math.max(0,T.prog)*100,0)+'% of the way' : (T.hasT?'':'No target yet'))+((T.left!=null)? ((T.prog!=null&&T.hasT)||!T.hasT? ' \u00b7 ' : '')+goalDaysLeft(T) : ''))),
       React.createElement('div',{className:'rm-c t'},
         React.createElement('svg',{className:'rm-lane-svg',viewBox:'0 0 100 '+LH,preserveAspectRatio:'none','aria-hidden':true},
