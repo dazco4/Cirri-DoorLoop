@@ -1276,6 +1276,9 @@ input.inp.perm-until{width:150px;flex:0 0 auto;padding:4px 8px;font-size:12.5px}
 .rm-b.cut-r{border-top-right-radius:0;border-bottom-right-radius:0;border-right-width:0}
 .rm-b.open{-webkit-mask-image:linear-gradient(90deg,#000 45%,transparent);mask-image:linear-gradient(90deg,#000 45%,transparent);border-right-width:0}
 .rm-over{position:absolute;top:50%;height:18px;margin-top:-9px;z-index:1;border-radius:0 9px 9px 0;background:repeating-linear-gradient(135deg,rgba(233,7,43,.34) 0 5px,rgba(233,7,43,.12) 5px 10px)}
+.rm-plan{position:absolute;top:50%;height:8px;margin-top:-4px;z-index:1;box-sizing:border-box;border-radius:4px 0 0 4px;border:1.5px dashed var(--accent-700);border-right:0;background:repeating-linear-gradient(135deg,rgba(141,210,209,.30) 0 6px,rgba(141,210,209,.10) 6px 12px)}
+.rm-plan.cut-l{border-left:0;border-radius:0}
+@media (max-width:700px){ .rm-ps .slip{display:none} }
 .rm-land{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;transform:rotate(45deg);border-radius:2px;background:var(--deep);box-shadow:0 0 0 2px #fff;z-index:2}
 .rm-land.q{background:#fff;box-shadow:inset 0 0 0 2.5px var(--accent-700),0 0 0 2px #fff}
 .rm-edge{position:absolute;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:3px;z-index:1}
@@ -1389,7 +1392,7 @@ window.addEventListener('appinstalled', ()=>{ window.__installed=true; window.__
 if('serviceWorker' in navigator && location.protocol==='https:' && !/localhost|127\.0\.0\.1/.test(location.hostname)){ window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 /* Local storage keys are namespaced by Firebase project, so two editions on one domain (live and demo) never share a cache. */
 const LS_NS=(typeof FIREBASE_CONFIG==='object'&&FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId)? FIREBASE_CONFIG.projectId : 'local';
-const BUILD='2026-12-04-2013';
+const BUILD='2026-12-06-1830';
 const WS_DEFAULTS={
   name:'', owners:[], allowedDomain:'', idleHours:8,
   checkins:{enabled:true, stalled:true},       /* weekly check-ins on active projects; a missing one counts as stalled */
@@ -1536,11 +1539,16 @@ function projStage(p){ if(!p) return 'queued'; if(p.status==='done') return 'don
    The stamp was introduced on 2026-11-22. A project that was already Active that day and carries no stamp
    starts on that day (PROJ_START_BASELINE) - a fixed date, so it cannot drift from one page load to the next.
    A finished project with no stamp has its start READ BACK from the activity log - the first "queue -> active"
-   change - and is left blank when the log cannot say. Any start date can be corrected by hand on the project.
+   change - and is left blank when the log cannot say.
+   ONCE STAMPED, THE START IS THE RECORD. Only someone allowed to (the project.start permission, and always the
+   workspace owner) can move it, or undo it: undoing sends the project back to the queue with no start
+   (startCleared, so it is not read back from the log), and the day it is next made Active is the day it
+   starts. A set that says "needs approval" sends the new date to the approver instead (ProjStartCell).
+   p.expStart is kept when the project starts, so a late start can always be seen: expected then, started then.
    Running time is start to done (or to today). */
 const PROJ_START_BASELINE='2026-11-22';
 function projStartFromLog(p, acts){
-  if(!p || p.startedAt) return p;
+  if(!p || p.startedAt || p.startCleared) return p;
   if(p.queue==='active' && !isClosedStatus(p.status)) return Object.assign({},p,{startedAt:PROJ_START_BASELINE});
   const mine=acts||[]; let first='';
   mine.forEach(a=>{ (a.changes||[]).forEach(c=>{ if(c && c.k==='queue' && /active/i.test(String(c.to||'')) && !/stretch|queue/i.test(String(c.to||''))){ if(!first || String(a.ts)<first) first=String(a.ts); } }); });
@@ -1577,9 +1585,18 @@ function projEndFrom(start, p){ const d=projDur(p), s=dParse(start); if(!d||!s) 
   s.setDate(1); s.setMonth(s.getMonth()+whole); s.setDate(Math.min(day, new Date(s.getFullYear(),s.getMonth()+1,0).getDate()));
   if(frac) s.setDate(s.getDate()+Math.round(frac*30));
   return dISO(s); }
+/* ============================================================
+   THE DAY A PROJECT STARTED, ON THE PROJECT
+   ------------------------------------------------------------
+   Stamped the first time the project is made Active. After that only someone allowed to (project.start, and
+   always the workspace owner and anyone who manages access) can move it or take it off again; anyone whose set says "needs approval" picks
+   a date and it goes to their approver. Everyone else reads it.
+   ============================================================ */
+function projLateStart(p){ const a=dParse(p&&p.expStart), b=dParse(p&&p.startedAt); return (a&&b&&b>a)? Math.round((b-a)/86400000) : 0; }
 function projPlan(p, today){ today=today||todayStr(); const stage=projStage(p);
   if(stage==='done'||stage==='abandoned') return {stage, start:p.startedAt||'', end:String(p.doneAt||p.lastActivity||'').slice(0,10), endKind:'done'};
-  if(stage==='active'){ const start=p.startedAt||today, est=projEndFrom(start,p), end=p.dueDate||est||''; return {stage, start, end, endKind:p.dueDate?'due':(est?'est':''), late:!!(end&&end<today)}; }
+  if(stage==='active'){ const start=p.startedAt||today, est=projEndFrom(start,p), end=p.dueDate||est||''; const lateBy=projLateStart(p);
+    return {stage, start, end, endKind:p.dueDate?'due':(est?'est':''), late:!!(end&&end<today), lateBy, planStart:lateBy? p.expStart : '', planEnd:lateBy? projEndFrom(p.expStart,p) : ''}; }
   const start=p.expStart||'', end=start? projEndFrom(start,p) : ''; return {stage, start, end, endKind:end?'est':'', slipped:!!(start&&start<today)}; }
 function projLands(p, today){ today=today||todayStr(); if(!p||isClosedStatus(p.status)) return ''; const pl=projPlan(p,today); if(!pl.end) return ''; return pl.end<today? today : pl.end; }
 /* the impacts that count: on a criterion the project still drives, with a real number */
@@ -2850,6 +2867,11 @@ function useGtm(){
   },[state.hc_employees,state.hc_leaders,state.hcSettings,state.tasks,peopleAll,s.mode,s.user]);
   const projectsAll = useMemo(()=> (state.projects||[]).map(p=> (isActiveProj(p) || !p.dueDate) ? p : {...p, dueDate:'', dueDateOriginal:''}), [state.projects]);
   const projects = useMemo(()=> projectsAll.filter(vis.project), [projectsAll,vis]);
+  /* who may move a start date that is already stamped (project.start) */
+  const mayStartDate = useMemo(()=>{ const empsL=hcLinkManagers(state.hc_employees||[]);
+    const world={people:peopleAll, employees:empsL, leaders:hcLeaders({leaders:state.hc_leaders||[], employees:empsL}), isOwner: s.mode!=='cloud' || isOwnerEmail(s.user&&s.user.email)};
+    const who=permWhoIs(String((s.user&&s.user.email)||'').toLowerCase(), world); const settings={perms:permEffSettings((state.hcSettings||{}).perms)};
+    return (p)=> world.isOwner || !!permCheck('access.manage', who, settings, world, {}).allow || !!permCheck('project.start', who, settings, world, {ownerId:p&&p.ownerId}).allow; },[state.hc_employees,state.hc_leaders,state.hcSettings,peopleAll,s.mode,s.user]);
   const projByIdAll = useMemo(()=>arrToMap(projectsAll),[projectsAll]);
   const tasks = useMemo(()=> (state.tasks||[]).filter(t=>vis.task(t,projByIdAll)), [state.tasks,projByIdAll,vis]);
   const hidden = useMemo(()=>{ const h=new Set(); projectsAll.forEach(p=>{ if(!vis.project(p)) h.add(p.id); }); (state.tasks||[]).forEach(t=>{ if(!vis.task(t,projByIdAll)) h.add(t.id); }); return h; },[projectsAll,state.tasks,projByIdAll,vis]);
@@ -2987,8 +3009,12 @@ const OKR_AFIELDS=[['theme','name'],['objective','vision narrative'],['ownerId',
       const out = {...p, id:p.id||uid('pr'), createdAt:p.createdAt||(prev&&prev.createdAt)||nowISO(), lastActivity:nowISO()};
       if(isClosedStatus(out.status) && !out.doneAt) out.doneAt=nowISO(); if(!isClosedStatus(out.status) && out.doneAt) out.doneAt=null;
       // The start date: stamped the first time the project is Active, then left alone.
-      out.startedAt = out.startedAt || (prev&&prev.startedAt) || '';
+      const stamped=!!(prev&&prev.startedAt); const mayStart= !stamped || !!out.startApproved || mayStartDate(prev); const clearStart=!!out.startClear && mayStart; delete out.startClear; delete out.startApproved;
+      out.startedAt = clearStart? '' : (out.startedAt || (prev&&prev.startedAt) || '');
+      if(stamped && !mayStart) out.startedAt=prev.startedAt;
+      if(clearStart) out.startCleared=true;
       if(out.queue==='active' && !isClosedStatus(out.status) && !out.startedAt) out.startedAt=todayStr();
+      if(out.startedAt && out.startCleared) delete out.startCleared;
       // The roadmap fields, kept clean: a real date, a real length of time, and an impact only on a criterion the project still drives.
       out.expStart=dParse(out.expStart)? String(out.expStart).slice(0,10) : '';
       out.expDur=projDur(out)? out.expDur : '';
@@ -3948,6 +3974,24 @@ function InlineLinks({ids, options, onSave, renderOne, empty}){
     React.createElement('button',{className:'btn sm',style:{marginTop:6},onClick:()=>setOn(false)},'Done'));
 }
 
+function ProjStartCell({project}){
+  const { A } = useGtm(); const PM=usePerms(); const ro=useContext(ReadOnlyCtx);
+  const v=(PM.isOwner||PM.can('access.manage').allow)? {allow:true} : PM.can('project.start',{ownerId:project.ownerId});
+  const [held,setHeld]=useState(null); const [undo,setUndo]=useState(false);
+  const late=projLateStart(project); const run=projRunText(project);
+  const body=(d)=>d? React.createElement('span',null, React.createElement('b',null,fmtDate(d)), run? React.createElement('span',{className:'muted',style:{marginLeft:8,fontSize:12.5}},run) : null,
+      late? React.createElement('span',{style:{marginLeft:8,fontSize:12.5,color:'var(--amber)',fontWeight:650,whiteSpace:'nowrap'},title:'Expected to start '+fmtDate(project.expStart)}, late+' day'+(late===1?'':'s')+' after the expected start') : null)
+    : React.createElement('span',{className:'muted'},'Not started');
+  if(ro || (!v.allow && !(v.needsApproval&&v.approver))) return React.createElement('span',{style:{display:'inline-flex',alignItems:'center',gap:7,flexWrap:'wrap'}}, body(project.startedAt||''), project.startedAt? React.createElement(Icon,{name:'lock',size:11,style:{color:'var(--muted-2)'},title:'The start date is set the day a project is made Active'}) : null);
+  const ask=(d)=>{ if(!d || d===project.startedAt) return;
+    permRequest(PM.store,{permId:'project.start',kind:'project',payload:{id:project.id,name:project.name,startedAt:d},title:'Start date: '+project.name+' \u2192 '+fmtDate(d),me:PM.me,approver:v.approver}); setHeld({to:v.approver.name,d}); };
+  return React.createElement('span',{style:{display:'inline-flex',alignItems:'center',gap:4,flexWrap:'wrap'}},
+    React.createElement(InlineDay,{value:project.startedAt||'', onSave:(d)=>{ if(!d) return; if(v.allow) A.saveProject(Object.assign({},project,{startedAt:d})); else ask(d); }, render:body}),
+    (v.allow&&project.startedAt)? React.createElement('button',{className:'btn sm icon ghost',title:'Undo the start','aria-label':'Undo the start',onClick:()=>setUndo(true)},React.createElement(Icon,{name:'rotate-ccw',size:12})) : null,
+    undo? React.createElement(Confirm,{text:'Undo the start of "'+project.name+'"? It goes back to Queued with no start date, and starts on the day it is next made Active.',onClose:()=>setUndo(false),onConfirm:()=>{ setUndo(false); A.saveProject(Object.assign({},project,{queue:'queued',startClear:true})); }}) : null,
+    held? React.createElement(Modal,{title:'Sent for approval',onClose:()=>setHeld(null),footer:React.createElement('button',{className:'btn primary',onClick:()=>setHeld(null)},'Got it')},
+      React.createElement('p',{style:{margin:0,fontSize:14}},'Moving the start of ',React.createElement('b',null,project.name),' to ',React.createElement('b',null,fmtDate(held.d)),' has been sent to ',React.createElement('b',null,held.to),' to approve. Nothing changes until they say yes; you can follow it under Approvals.')) : null);
+}
 function MetaRow({k,children}){ return React.createElement('div',{style:{display:'contents'}}, React.createElement('div',{className:'k'},k), React.createElement('div',null,children)); }
 
 /* Inline formatting a comment may carry: *bold*, _italic_, ~strike~, `code`, links.
@@ -4237,9 +4281,7 @@ function ProjectDrawer({project}){
         !isClosedStatus(project.status)? React.createElement(MetaRow,{k:'Time to complete'}, React.createElement(InlineDur,{value:project.expDur||'',
           onSave:(v)=>A.saveProject({...project,expDur:v||''}),
           render:(v)=>{ const pl=projPlan(project); return v? React.createElement('span',null, React.createElement('b',null,projDurText(project)), (pl.end&&pl.endKind==='est')? React.createElement('span',{className:'muted',style:{marginLeft:8,fontSize:12.5}},'expected to finish '+fmtDate(pl.end)) : null) : React.createElement('span',{className:'muted'},'Not estimated'); }})) : null,
-        (projStage(project)==='queued'&&!project.startedAt)? null : React.createElement(MetaRow,{k:'Started'}, React.createElement(InlineDay,{value:project.startedAt||'',
-          onSave:(v)=>A.saveProject({...project,startedAt:v||''}),
-          render:(d)=>d? React.createElement('span',{title:'The day this project first became Active. Click to correct it.'}, React.createElement('b',null,fmtDate(d)), projRunText(project)? React.createElement('span',{className:'muted',style:{marginLeft:8,fontSize:12.5}},projRunText(project)) : null) : React.createElement('span',{className:'muted',title:'Stamped the day the project is made Active.'},'Not started')})),
+        (projStage(project)==='queued'&&!project.startedAt)? null : React.createElement(MetaRow,{k:'Started'}, React.createElement(ProjStartCell,{project})),
         (projStage(project)==='queued')? null : React.createElement(MetaRow,{k:'Due date'}, React.createElement(InlineDay,{value:project.dueDate,
           onSave:(v)=>A.saveProject({...project,dueDate:v}),
           render:(d)=>d? React.createElement(DueTag,{date:d,status:project.status}) : React.createElement('span',{className:'muted'},'No date')})),
@@ -4763,7 +4805,7 @@ function RoadmapView(){
   const owners=useMemo(()=>{ const ids={}; projects.forEach(p=>{ if(p.ownerId&&projStage(p)!=='abandoned') ids[p.ownerId]=1; }); return Object.keys(ids).map(id=>maps.person[id]).filter(Boolean).sort((a,b)=>String(a.name).localeCompare(String(b.name))); },[projects,maps.person]);
 
   const tip=(r)=>{ const p=r.p, pl=r.pl; const L=[p.name];
-    if(pl.stage==='active') L.push('Active \u00b7 started '+fmtDate(pl.start)+(pl.end? (pl.endKind==='due'?' \u00b7 due ':' \u00b7 expected to finish ')+fmtDate(pl.end) : ' \u00b7 no end date yet')+(pl.late?' \u00b7 past that date':''));
+    if(pl.stage==='active'){ L.push('Active \u00b7 started '+fmtDate(pl.start)+(pl.end? (pl.endKind==='due'?' \u00b7 due ':' \u00b7 expected to finish ')+fmtDate(pl.end) : ' \u00b7 no end date yet')+(pl.late?' \u00b7 past that date':'')); if(pl.lateBy) L.push('Expected to start '+fmtDate(pl.planStart)+(pl.planEnd? ' and finish '+fmtDate(pl.planEnd) : '')+' \u00b7 started '+pl.lateBy+' day'+(pl.lateBy===1?'':'s')+' late'); }
     else if(pl.stage==='queued') L.push(pl.start? ('Queued \u00b7 expected to start '+fmtDate(pl.start)+(pl.end? ' \u00b7 expected to finish '+fmtDate(pl.end)+' ('+projDurText(p)+')' : ' \u00b7 no time to complete yet')+(pl.slipped?' \u00b7 that start date has passed':'')) : 'Queued \u00b7 not scheduled yet');
     else L.push('Done '+fmtDate(pl.end)+(pl.start? ' \u00b7 started '+fmtDate(pl.start) : ''));
     r.imps.forEach(i=>L.push('Expected: '+impText(i.x,i.own.c.metricId? SCM_FMT[i.own.c.metricId] : 'num')+' '+scParts(i.own.c).name));
@@ -4781,6 +4823,7 @@ function RoadmapView(){
     const L=Math.max(0,xs), R=Math.min(100,xe);
     const cls='rm-b '+pl.stage+(xs<0?' cut-l':'')+(xe>100?' cut-r':'')+(open?' open':'');
     let el=null; if(pl.stage==='active' && xNow!=null && R>L){ const f=Math.max(0,Math.min(1,(xNow-L)/(R-L))); el=React.createElement('span',{className:'el'+(f>=1?' full':''),style:{width:(f*100)+'%'}}); }
+    if(pl.lateBy){ const xp=xOf(pl.planStart); if(xp!=null && xp<xs && xs>0 && xp<100){ const a=Math.max(0,xp), b=Math.min(100,xs); out.push(React.createElement('span',{key:'p',className:'rm-plan'+(xp<0?' cut-l':''),style:{left:a+'%',width:(b-a)+'%'}})); } }
     out.push(React.createElement('span',{key:'b',className:cls,style:{left:L+'%',width:'max(8px,'+(R-L)+'%)'}},el));
     if(pl.stage==='active' && pl.late && xNow!=null && xNow>xe && xe<=100){ const a=Math.max(0,xe), b=Math.min(100,xNow); if(b>a) out.push(React.createElement('span',{key:'o',className:'rm-over',style:{left:a+'%',width:(b-a)+'%'}})); }
     if(r.imps.length && r.land){ const xl=xOf(r.land); if(xl!=null&&xl>=0&&xl<=100) out.push(React.createElement('span',{key:'l',className:'rm-land'+(pl.stage==='queued'?' q':''),style:{left:xl+'%'}})); }
@@ -4802,6 +4845,7 @@ function RoadmapView(){
           React.createElement('span',{className:'o'}, owner? owner.name : 'No owner'),
           React.createElement('span',{className:'d'}, '\u00b7 '+rmDates(pl)),
           pl.late? React.createElement('span',{className:'late'}, Math.abs(daysFromNow(pl.end))+'d late') : null,
+          pl.lateBy? React.createElement('span',{className:'slip ls'},'started '+pl.lateBy+'d late') : null,
           pl.slipped? React.createElement('span',{className:'slip'},'start passed') : null)),
       React.createElement('div',{className:'rm-c t',title:r.scheduled? tip(r) : undefined},
         r.scheduled? bar(r)
@@ -9812,6 +9856,7 @@ const PERM_CATALOG = [
   {g:'Projects', id:'project.edit', sec:'okr', kind:'action',     label:'Edit a project somebody else owns', target:'project'},
   {g:'Projects', id:'project.delete', sec:'okr', kind:'action',   label:'Delete a project', target:'project'},
   {g:'Projects', id:'project.activate', sec:'okr', kind:'action', label:'Move a project into active', approvable:true, target:'project'},
+  {g:'Projects', id:'project.start', sec:'okr', kind:'action',    label:'Change the day a project started', approvable:true, target:'project'},
 
   {g:'Tasks', id:'task.create', sec:'okr', kind:'action',     label:'Create a task', approvable:true, target:'project', targetLabel:'the project'},
   {g:'Tasks', id:'task.edit', sec:'okr', kind:'action',       label:'Edit a task somebody else owns', target:'task'},
@@ -10776,7 +10821,7 @@ function PermAccessRow({emp,onEdit}){
 
 /* ---------- approvals ---------- */
 function ApprovalsView(){
-  const P=usePerms(); const store=useStore(); const nav=useNav(); const { A, okrs } = useGtm();
+  const P=usePerms(); const store=useStore(); const nav=useNav(); const { A, okrs, maps } = useGtm();
   const me=P.me;
   const all=P.approvals||[];
   const mine=all.filter(a=>a.requestedBy===me.email);
@@ -10787,6 +10832,7 @@ function ApprovalsView(){
     if(ok){
       const p=a.payload||{};
       if(a.op==='delete'){ if(a.kind==='project') A.deleteProject(p.id); else if(a.kind==='task') A.deleteTask(p.id); else if(a.kind==='objective') A.deleteOkr(p.id); }
+      else if(a.permId==='project.start'){ const cur=maps.project[p.id]; if(cur) A.saveProject(Object.assign({},cur,{startedAt:p.startedAt,startApproved:true})); }
       else if(a.kind==='project') A.saveProject(p);
       else if(a.kind==='objective') A.saveOkr(p.num? p : Object.assign({},p,{num:(okrs.length?Math.max(...okrs.map(x=>Number(x.num)||0))+1:1)}));
       else if(a.kind==='task') A.saveTask(p);
