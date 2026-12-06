@@ -1455,7 +1455,9 @@ input.inp.perm-until{width:150px;flex:0 0 auto;padding:4px 8px;font-size:12.5px}
 .gf-start .inp:disabled{background:var(--panel-2);color:var(--ink-2);opacity:1}
 .gd-start{position:relative}
 .gd-restart{position:absolute;top:8px;right:8px}
-.gd-start .gd-sub{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.gs-read{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 16px;padding:12px 14px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line)}
+.gs-read b{font-size:24px;font-weight:800;letter-spacing:-.5px;color:var(--deep);font-variant-numeric:tabular-nums}
+.gs-read span{font-size:12.5px;color:var(--ink-2)}
 .gdrawer .scx-stats{grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}
 .glane-nums .gwin{margin:0 -3px 0 -5px}
 @media (max-width:700px){ .glane-nums .gwin{display:none} }
@@ -1545,7 +1547,7 @@ window.addEventListener('appinstalled', ()=>{ window.__installed=true; window.__
 if('serviceWorker' in navigator && location.protocol==='https:' && !/localhost|127\.0\.0\.1/.test(location.hostname)){ window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 /* Local storage keys are namespaced by Firebase project, so two editions on one domain (live and demo) never share a cache. */
 const LS_NS=(typeof FIREBASE_CONFIG==='object'&&FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId)? FIREBASE_CONFIG.projectId : 'local';
-const BUILD='2026-12-06-1830-goals';
+const BUILD='2026-12-06-1902-goals';
 const WS_DEFAULTS={
   name:'', owners:[], allowedDomain:'', idleHours:8,
   checkins:{enabled:true, stalled:true},       /* weekly check-ins on active projects; a missing one counts as stalled */
@@ -1869,7 +1871,8 @@ function goalDepts(W, goals){ const has={}; (W.metrics||[]).forEach(m=>{ if(m&&!
 function goalByDept(list, T, order){ const by={}; (list||[]).forEach(g=>{ const d=(T[g.id]&&T[g.id].dept)||''; (by[d]=by[d]||[]).push(g); });
   return Object.keys(by).sort((a,b)=>{ if(!a) return 1; if(!b) return -1; const ia=order.indexOf(a), ib=order.indexOf(b); return ((ia<0?999:ia)-(ib<0?999:ib)) || a.localeCompare(b); }).map(k=>({dept:k, goals:by[k]})); }
 /* where the metric stood on a day: the last reading on or before it, else the first one after */
-function goalBaseAt(pts, day){ if(!pts||!pts.length) return null; const b=pts.filter(p=>String(p.date)<=String(day||'')); return b.length? b[b.length-1].pace : pts[0].pace; }
+function goalBaseRow(pts, day){ if(!pts||!pts.length) return null; const b=pts.filter(p=>String(p.date)<=String(day||'')); return b.length? b[b.length-1] : pts[0]; }
+function goalBaseAt(pts, day){ const r=goalBaseRow(pts,day); return r? r.pace : null; }
 /* the day a goal starts, and what says so */
 function goalStartOf(g, projects){ const c=g.c; let first='', fp=null;
   if(c.sfrom!=='date') (projects||[]).forEach(p=>{ if((p.scIds||[]).indexOf(g.id)<0 || projStage(p)==='abandoned') return; const d=String(p.startedAt||'').slice(0,10); if(d && (!first || d<first)){ first=d; fp=p; } });
@@ -1882,9 +1885,9 @@ function goalTrack(g, W, today, view, projects){ today=today||todayStr(); const 
   const hasT=scHasGoal(c), target=hasT? Number(c.goal) : null;
   const S0=goalStartOf(g,projects), swin=goalStartBasisOf(c,m);
   const start=S0.date||(pts.length? String(pts[0].date) : ''), due=g.due||'';
-  const base=goalBaseAt(swin===basis? pts : goalSeries(W,m,swin).pts, start);
+  const baseRow=goalBaseRow(swin===basis? pts : goalSeries(W,m,swin).pts, start), base=baseRow? baseRow.pace : null;
   const sd=dParse(start), dd=dParse(due), td=dParse(today);
-  const T={m, tr, pts, cur, target, hasT, start, due, base, left: dd? Math.round((dd-td)/86400000) : null, win:basis, own, smooth:basis!=='cur', swin, startFrom:S0.from, startProject:S0.project, dept:goalDeptOf(c,m,W), seg:goalSegTag(m,W)};
+  const T={m, tr, pts, cur, target, hasT, start, due, base, left: dd? Math.round((dd-td)/86400000) : null, win:basis, own, smooth:basis!=='cur', swin, startFrom:S0.from, startProject:S0.project, baseAt:baseRow? String(baseRow.date) : '', dept:goalDeptOf(c,m,W), seg:goalSegTag(m,W)};
   const fin=(state,label,cls)=>Object.assign(T,{state,label,cls});
   if(hasT && base!=null){ const span=target-base; T.span=span; T.prog= cur==null? null : (span? (cur-base)/span : 1);
     T.tf=(sd&&dd&&dd>sd)? Math.max(0,Math.min(1,(td-sd)/(dd-sd))) : null; T.paceNow= T.tf!=null? goalRound(base+span*T.tf,m.fmt) : null;
@@ -5323,18 +5326,39 @@ function GoalWinSeg({goal, T}){ if(!T||!T.m) return null; const opts=goalWindows
   return React.createElement('div',{className:'seg sm gwin-seg',role:'group','aria-label':'Trend window'},
     opts.map(k=>React.createElement('button',{key:k,type:'button',className:T.win===k?'on':'',title:GOAL_WIN[k].full,'aria-pressed':T.win===k,onClick:()=>goalViewSet(goal.id, k===T.own? '' : k)},GOAL_WIN[k].label))); }
 function goalCritSave(goal, A, patch){ const o=goal.o; A.saveOkr(Object.assign({},o,{successCriteria:(o.successCriteria||[]).map(c=>(c&&c.id===goal.id)? Object.assign({},c,patch) : c)})); }
-function GoalStartWin({goal, T, sm}){ const { A } = useGtm(); const PM=usePerms(); const ro=useContext(ReadOnlyCtx); if(!T||!T.m||T.base==null) return null;
-  const may=!ro && goal.status==='active' && PM.mayEdit('objective',goal.o).ok;
-  return React.createElement(GoalWinChip,{k:T.swin, opts:goalWindows(T.m), sm, title:'Start measured as '+((GOAL_WIN[T.swin]||GOAL_WIN.cur).full.toLowerCase()), onPick: may? ((k)=>goalCritSave(goal,A,{sbasis:k})) : null}); }
+/* THE STARTING POINT, AS A SETTING OF THE GOAL. Opened from the goal, never adjusted on the tile: when the goal
+   starts (its first project, or a day), and how the metric is read ON THAT DAY - the reading taken then, or the
+   trailing average as it stood then. The number it gives is shown before anything is saved. */
+const GOAL_START_WIN={cur:'Reading that day',t30:'T30',t60:'T60',t90:'T90',t180:'T180'};
+function goalStartText(T){ const w=GOAL_WIN[T.swin]||GOAL_WIN.cur; return (T.swin==='cur'? 'Reading' : w.full)+(T.baseAt? ' as of '+fmtDate(T.baseAt) : ''); }
+function GoalStartModal({goal, onClose}){
+  const { A, projects } = useGtm(); const W=useWbr(); const m=scMetricOf(goal.c,W); const today=todayStr();
+  const [st,setSt]=useState(()=>({sfrom:goal.c.sfrom==='date'?'date':'', start:goal.start||today, sbasis:goalStartBasisOf(goal.c,m)}));
+  const [fresh,setFresh]=useState(false);
+  const P=useMemo(()=>goalTrack(Object.assign({},goal,{start:st.start,c:Object.assign({},goal.c,{sfrom:st.sfrom,start:st.start,sbasis:st.sbasis})}),W,undefined,undefined,projects),[st,goal,projects,W.timeline,W.resolver,W.periods]);
+  const byProj=st.sfrom!=='date'; const f=m.fmt; const wins=goalWindows(m);
+  const save=()=>{ goalCritSave(goal,A,{sfrom:st.sfrom, start:st.start, sbasis:st.sbasis}); onClose(); };
+  if(fresh) return React.createElement(GoalRestartModal,{goal,onClose:()=>{ setFresh(false); onClose(); },onBack:()=>setFresh(false)});
+  return React.createElement(Modal,{title:'Starting point',onClose,
+    footer:[React.createElement('button',{key:'f',className:'btn ghost',style:{marginRight:'auto'},onClick:()=>setFresh(true)},iLabel('rotate-ccw','Start again from today',13)),
+      React.createElement('button',{key:'c',className:'btn',onClick:onClose},'Cancel'), React.createElement('button',{key:'s',className:'btn primary',onClick:save},'Save')]},
+    React.createElement('div',{className:'gs-read'}, React.createElement('b',null,P.base!=null? wbrFmtV(P.base,f) : '\u2014'), React.createElement('span',null,P.base!=null? goalStartText(P) : 'No readings yet')),
+    React.createElement(Field,{label:'Starts'}, React.createElement('div',{className:'gf-start'},
+      React.createElement('div',{className:'seg'},
+        React.createElement('button',{type:'button',className:byProj?'on':'',onClick:()=>setSt(x=>Object.assign({},x,{sfrom:''}))},'First project'),
+        React.createElement('button',{type:'button',className:byProj?'':'on',onClick:()=>setSt(x=>Object.assign({},x,{sfrom:'date',start:P.start||x.start}))},'Date')),
+      React.createElement('input',{type:'date',className:'inp','aria-label':'Start date',disabled:byProj,value:byProj? (P.start||'') : (st.start||''),onChange:e=>{ const v=e.target.value; setSt(x=>Object.assign({},x,{start:v})); }}))),
+    wins.length>1? React.createElement(Field,{label:'Measured as'}, React.createElement('div',{className:'seg'}, wins.map(k=>React.createElement('button',{key:k,type:'button',className:st.sbasis===k?'on':'',title:k==='cur'? 'The reading taken that day' : GOAL_WIN[k].full+', as it stood that day',onClick:()=>setSt(x=>Object.assign({},x,{sbasis:k}))},GOAL_START_WIN[k])))) : null);
+}
 /* A FRESH START: progress measured from today. For this goal, or for every goal the person may edit. */
-function GoalRestartModal({goal, onClose}){
+function GoalRestartModal({goal, onClose, onBack}){
   const { A, okrs } = useGtm(); const PM=usePerms(); const today=todayStr();
   const mine=goalsOf(okrs).filter(g=>g.status==='active' && g.metricId && PM.mayEdit('objective',g.o).ok);
   const one=()=>{ goalCritSave(goal,A,goalRestartCrit({},today)); onClose(); };
   const all=()=>{ const by={}; mine.forEach(g=>{ (by[g.o.id]=by[g.o.id]||{o:g.o,ids:{}}).ids[g.id]=1; });
     Object.keys(by).forEach(k=>{ const o=by[k].o; A.saveOkr(Object.assign({},o,{successCriteria:(o.successCriteria||[]).map(c=>(c&&by[k].ids[c.id])? goalRestartCrit(c,today) : c)})); }); onClose(); };
   return React.createElement(Modal,{title:'Start again from today',onClose,
-    footer:[React.createElement('button',{key:'c',className:'btn',onClick:onClose},'Cancel'),
+    footer:[React.createElement('button',{key:'c',className:'btn',onClick:onBack||onClose},'Cancel'),
       mine.length>1? React.createElement('button',{key:'a',className:'btn',onClick:all},'All '+mine.length+' goals') : null,
       React.createElement('button',{key:'o',className:'btn primary',onClick:one},'This goal')]},
     React.createElement('div',{style:{fontWeight:700}},goalName(goal)));
@@ -5348,7 +5372,7 @@ function GoalBullet({T, ends, goal}){ const ok=!!(T&&T.base!=null&&T.target!=nul
     React.createElement('div',{className:'gb-track',title: ok? (wbrTrim(Math.max(0,T.prog||0)*100,0)+'% of the way from '+wbrFmtV(T.base,f)+' to '+wbrFmtV(T.target,f)) : undefined},
       React.createElement('span',{className:'gb-fill'+((T&&(T.state==='reached'||T.met))?' done':''),style:{width:(p*100)+'%'}}),
       tick!=null? React.createElement('span',{className:'gb-tick',style:{left:(tick*100)+'%'},title:'The pace line today: '+wbrFmtV(goalRound(T.paceNow,f),f)}) : null),
-    (ends&&ok)? React.createElement('div',{className:'gb-ends'}, React.createElement('span',{className:'gb-start',title:'Started '+fmtDate(T.start)+(T.startProject? ', when '+T.startProject.name+' started' : '')}, wbrFmtV(T.base,f)+' at the start', goal? React.createElement(GoalStartWin,{goal,T,sm:true}) : null), React.createElement('span',null,wbrFmtV(T.target,f))) : null); }
+    (ends&&ok)? React.createElement('div',{className:'gb-ends'}, React.createElement('span',{className:'gb-start',title:goalStartText(T)+'\nStarted '+fmtDate(T.start)+(T.startProject? ', when '+T.startProject.name+' started' : '')}, wbrFmtV(T.base,f)+' at the start'), React.createElement('span',null,wbrFmtV(T.target,f))) : null); }
 /* the metric picker, with the segment filter inside the open menu - the same one the criteria editor uses */
 function MetricPick({onPick, exclude}){
   const W=useWbr();
@@ -5438,15 +5462,9 @@ function GoalForm({goal, onClose, onCreate}){
                 React.createElement('button',{type:'button',className:f.chgU==='abs'?'on':'',onClick:()=>up('chgU','abs')},impUnitLabel(fmt)))),
         read)),
     React.createElement('div',{className:'f-row'},
-      React.createElement('div',{style:{flex:1.7,minWidth:0}}, React.createElement(Field,{label:'Starts'}, React.createElement('div',{className:'gf-start'},
-        React.createElement('div',{className:'seg'},
-          React.createElement('button',{type:'button',className:byProj?'on':'',onClick:()=>up('sfrom','')},'First project'),
-          React.createElement('button',{type:'button',className:byProj?'':'on',onClick:()=>setF(s=>Object.assign({},s,{sfrom:'date',start:startEff}))},'Date')),
-        React.createElement('input',{type:'date',className:'inp','aria-label':'Start date',disabled:byProj,value:byProj? startEff : (f.start||''),onChange:e=>up('start',e.target.value)})))),
-      React.createElement(Field,{label:'Due'}, React.createElement('input',{type:'date',className:'inp'+((startEff&&f.due&&f.due<=startEff)?' bad':''),value:f.due||'',onChange:e=>up('due',e.target.value)}))),
-    React.createElement('div',{className:'f-row'},
-      React.createElement(Field,{label:'Owner'}, React.createElement(SearchSelect,{options:peopleOptions(people),value:f.ownerId,onChange:v=>up('ownerId',v),placeholder:'Search people\u2026'})),
-      React.createElement('div',{style:{flex:1.5,minWidth:0}}, React.createElement(Field,{label:'Why it matters (optional)'}, React.createElement('input',{className:'inp',value:f.why,onChange:e=>up('why',e.target.value)})))));
+      React.createElement(Field,{label:'Due'}, React.createElement('input',{type:'date',className:'inp'+((startEff&&f.due&&f.due<=startEff)?' bad':''),value:f.due||'',onChange:e=>up('due',e.target.value)})),
+      React.createElement('div',{style:{flex:1.6,minWidth:0}}, React.createElement(Field,{label:'Owner'}, React.createElement(SearchSelect,{options:peopleOptions(people),value:f.ownerId,onChange:v=>up('ownerId',v),placeholder:'Search people\u2026'})))),
+    React.createElement(Field,{label:'Why it matters (optional)'}, React.createElement('input',{className:'inp',value:f.why,onChange:e=>up('why',e.target.value)})));
 }
 /* closing a goal out: achieved or dropped, with a note */
 function GoalCloseModal({goal, T, onClose}){
@@ -5654,9 +5672,9 @@ function GoalDrawer({goal}){
       : React.createElement(React.Fragment,null,
         React.createElement('div',{className:'scx-stats'},
           React.createElement('div',{className:'scx-stat gd-start'}, React.createElement('div',{className:'klabel'},'Start'),
-            (mayEd&&!closed&&T.base!=null)? React.createElement('button',{className:'btn sm icon ghost gd-restart',title:'Start again from today','aria-label':'Start again from today',onClick:()=>setRestart(true)},React.createElement(Icon,{name:'rotate-ccw',size:12})) : null,
+            (mayEd&&!closed)? React.createElement('button',{className:'btn sm icon ghost gd-restart',title:'Starting point','aria-label':'Starting point',onClick:()=>setRestart(true)},React.createElement(Icon,{name:'pencil',size:12})) : null,
             React.createElement('div',{className:'scx-big'}, T.base!=null? wbrFmtV(T.base,f) : '\u2014'),
-            React.createElement('div',{className:'tiny muted gd-sub'}, T.base!=null? React.createElement(GoalStartWin,{goal,T,sm:true}) : null, T.start? React.createElement('span',{title:T.startProject? 'When '+T.startProject.name+' started' : undefined}, fmtDate(T.start)) : 'No readings yet')),
+            React.createElement('div',{className:'tiny muted gd-sub',title:T.startProject? 'Starts when '+T.startProject.name+' started, '+fmtDate(T.start) : (T.start? 'Starts '+fmtDate(T.start) : undefined)}, T.base!=null? goalStartText(T) : 'No readings yet')),
           stat('Now', T.cur!=null? wbrFmtV(T.cur,f) : '\u2014', T.tr.last? (T.smooth? React.createElement('span',{title:'As of '+fmtDate(T.tr.last.date)},GOAL_WIN[T.win].label+' \u00b7 latest '+wbrFmtV(T.tr.last.raw,f)) : 'as of '+fmtDate(T.tr.last.date)) : 'No readings yet'),
           stat('Target', T.hasT? wbrFmtV(T.target,f) : '\u2014', T.hasT? (scDirWord(T.m.dir)+(goal.due? ' \u00b7 by '+fmtDate(goal.due) : ' \u00b7 no due date')) : 'Not set'),
           stat('Pace today', T.paceNow!=null? wbrFmtV(goalRound(T.paceNow,f),f) : '\u2014', goalLine(T)),
@@ -5686,7 +5704,7 @@ function GoalDrawer({goal}){
             !ro? React.createElement('button',{className:'btn sm icon ghost gd-x',title:'No longer aimed at this goal',onClick:(e)=>{ e.stopPropagation(); aim(p,false); }},'\u00d7') : null); }))
         : React.createElement('div',{className:'muted tiny',style:{padding:'4px 2px'}},'No projects aimed at this goal yet.')),
     edit? React.createElement(GoalForm,{goal,onClose:()=>setEdit(false)}) : null,
-    restart? React.createElement(GoalRestartModal,{goal,onClose:()=>setRestart(false)}) : null,
+    restart? React.createElement(GoalStartModal,{goal,onClose:()=>setRestart(false)}) : null,
     close? React.createElement(GoalCloseModal,{goal,T,onClose:()=>setClose(false)}) : null,
     addProj? React.createElement(ProjectForm,{people,okrs,initial:{scIds:[goal.id],okrIds:[goal.o.id]},onClose:()=>setAddProj(false),onSave:GCP.save}) : null,
     GCP.notice,
