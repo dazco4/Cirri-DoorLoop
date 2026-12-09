@@ -1317,6 +1317,242 @@ input.inp.perm-until{width:150px;flex:0 0 auto;padding:4px 8px;font-size:12.5px}
   .rm-tools-r{margin-left:0}
 }
 @media (max-width:700px){ .rm{--rm-l:178px;--rm-r:180px} .rm-inner{min-width:860px} .rm-c.l{padding-left:12px} .rm-obj{padding:0 12px} }
+/* ============================ METRIC GOALS ============================ */
+.gb{min-width:0}
+.gb-track{position:relative;height:10px;border-radius:5px;background:#e3ecf1}
+.gb-fill{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--deep)}
+.gb-fill.done{background:var(--accent-700)}
+.gb-tick{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px solid var(--accent-700);margin-left:-1px}
+.gb-tick::before{content:'';position:absolute;top:-6px;left:-5px;border:4px solid transparent;border-top-color:var(--accent-700)}
+.gb.off .gb-track{background:repeating-linear-gradient(135deg,#eef3f6 0 6px,#e3ecf1 6px 12px)}
+.gb-ends{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.goal-grid{grid-template-columns:repeat(auto-fill,minmax(min(430px,100%),1fr))}
+.gcard{padding:16px 20px 14px}
+.gcard.closed{opacity:.82}
+.gcard-title{font-size:18px;cursor:pointer;overflow-wrap:anywhere}
+.gcard-tags{display:flex;align-items:center;gap:8px;margin-top:6px;min-width:0;min-height:20px}
+.gcard-from{font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.gcard-nums{display:flex;align-items:baseline;gap:9px;margin:14px 0 10px;min-width:0;flex-wrap:wrap}
+.gcard-nums>svg{align-self:center;color:var(--muted-2);flex:0 0 auto}
+.gcard-now{font-size:26px;font-weight:800;letter-spacing:-.6px;color:var(--deep);font-variant-numeric:tabular-nums;line-height:1.1}
+.gcard-tgt{font-size:19px;font-weight:750;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.gcard-by{margin-left:auto;font-size:12px;font-weight:650;color:var(--ink-2);white-space:nowrap}
+.gcard-line{margin-top:9px;font-size:12.5px;font-weight:600;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:2px 0}
+.gcard-line span+span::before{content:'\00b7';margin:0 7px;color:var(--muted-2)}
+.gcard-line span.over{color:var(--red)}
+.rm-due.noflag::before{display:none}
+.gcard-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:11px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2);min-width:0}
+.gcard .gcard-line+.gcard-foot,.gcard .proj-done+.gcard-foot{margin-top:14px}
+.gcard-own{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ink-2);white-space:nowrap;min-width:0}
+.gcard-ps{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;min-width:0}
+.gcard-ps.click{cursor:pointer}
+.gcard-ps.click:hover{color:var(--deep)}
+.gcard-list{margin-top:8px}
+.gf-from{display:flex;align-items:center;gap:8px;margin:-2px 0 12px;font-size:12.5px;font-weight:600;color:var(--ink-2);min-width:0}
+.gf-from>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.gf-target{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap}
+.gf-val{display:inline-flex;align-items:center;gap:10px;font-size:12.5px;font-weight:650;color:var(--ink-2);white-space:nowrap}
+.gf-val input.inp{width:128px;font-variant-numeric:tabular-nums}
+.gf-val input.inp.bad,input.inp.bad[type=date]{border-color:var(--red)}
+.gf-read{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap;flex-wrap:wrap}
+.gf-read i{font-style:normal;color:var(--muted)}
+.gf-read b{color:var(--deep);font-size:14px}
+.gf-read>svg{color:var(--muted-2);flex:0 0 auto}
+.gf-delta{font-weight:700;color:var(--accent-700)}
+.sc-row .gp-n{min-width:0;flex:1}
+.sc-row .gp-t{flex:0 0 auto;margin-left:auto;padding-left:10px;font-size:11.5px;font-weight:600;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip-goal{display:inline-flex;align-items:center;gap:6px;max-width:100%;border-radius:20px;padding:3px 10px;font-size:11.5px;font-weight:700;background:#fff;color:var(--ink);border:1px solid var(--line-strong);cursor:pointer;min-width:0}
+.chip-goal .cg-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:300px}
+.cg-dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:var(--muted-2);border:0;padding:0}
+.cg-dot.s-green{background:var(--green)}
+.cg-dot.s-amber{background:var(--amber)}
+.cg-dot.s-red{background:var(--red)}
+.cg-dot.s-navy{background:var(--deep)}
+.chip-goal .jump{display:inline-flex;color:var(--muted)}
+.chip-goal .jump:hover{color:var(--deep)}
+.tbl .chip-goal{cursor:inherit;padding:2px 9px;margin:0 4px 3px 0}
+.tbl .chip-goal .cg-n{max-width:190px}
+.gd-sub{overflow-wrap:anywhere;line-height:1.35}
+.gd-chart{padding:16px 10px 8px}
+.gd-needs{display:flex;flex-direction:column;gap:12px;align-items:flex-start;margin-bottom:8px}
+.scx-k.pace{border-top:2px dashed var(--accent-700)}
+.gd-ps{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.gd-p{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--line);cursor:pointer;min-width:0}
+.gd-p:first-child{border-top:0}
+.gd-p:hover{background:var(--sky-50)}
+.gd-pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;font-weight:600;color:var(--ink)}
+.gd-pd{flex:0 0 auto;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gd-x{opacity:0;padding:0 7px;flex:0 0 auto}
+.gd-p:hover .gd-x,.gd-x:focus{opacity:1}
+.gc{position:relative;--gc-l:60px}
+.gc-y{position:absolute;left:0;top:16px;bottom:24px;width:var(--gc-l)}
+.gc-y span{position:absolute;right:8px;transform:translateY(-50%);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gc-plot{position:absolute;left:var(--gc-l);right:16px;top:16px;bottom:24px}
+.gc-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+.gc-svg path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.gc-svg .gc-grid{stroke:var(--line);stroke-width:1}
+.gc-svg .gc-tgt{stroke:var(--muted-2);stroke-width:1.4;stroke-dasharray:5 5}
+.gc-svg .gc-pace{stroke:var(--accent-700);stroke-width:2;stroke-dasharray:7 5}
+.gc-svg .gc-act{stroke:var(--deep);stroke-width:2.2}
+.gc-vl{position:absolute;top:0;bottom:0;width:1px;background:#f1f6f8}
+.gc-now{position:absolute;top:0;bottom:0;width:0;border-left:1.5px solid var(--deep);margin-left:-.75px;opacity:.85}
+.gc-due{position:absolute;top:0;bottom:0;width:0;border-left:1.5px dashed var(--gold-deep);margin-left:-.75px}
+.gc-now i,.gc-due i{position:absolute;top:-14px;transform:translateX(-50%);font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;line-height:1;padding:2px 5px;border-radius:4px}
+.gc-now i{background:var(--deep);color:#fff}
+.gc-due i{background:#fff;color:var(--gold-deep);box-shadow:inset 0 0 0 1px var(--gold-deep)}
+.gc-due.low i{top:3px}
+.gc-due.edge i{transform:translateX(-100%)}
+.gc-tl{position:absolute;left:4px;transform:translateY(-100%);margin-top:-3px;font-size:11px;font-weight:700;color:var(--ink-2);white-space:nowrap;background:rgba(255,255,255,.88);padding:0 3px;border-radius:3px}
+.gc-start,.gc-end{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px var(--accent-700);z-index:1}
+.gc-end{box-shadow:inset 0 0 0 2px var(--gold-deep)}
+.gc-pt{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--deep);box-shadow:0 0 0 1.5px #fff;z-index:2}
+.gc-pt.last{width:10px;height:10px;margin:-5px 0 0 -5px}
+.gc-nowv{position:absolute;transform:translate(9px,-135%);font-size:12px;font-weight:800;color:var(--deep);font-variant-numeric:tabular-nums;white-space:nowrap;z-index:2;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+.gc-nowv.l{transform:translate(calc(-100% - 9px),-135%)}
+.gc-mk{position:absolute;bottom:-5px;margin-left:-4px;cursor:pointer;z-index:2;display:inline-flex}
+.gc-x{position:absolute;left:var(--gc-l);right:16px;bottom:0;height:20px}
+.gc-x span{position:absolute;top:6px;padding-left:5px;font-size:11px;font-weight:650;color:var(--ink-2);white-space:nowrap}
+.gc-x small{font-size:10.5px;color:var(--muted-2);font-weight:650}
+.rm-lane-svg .pace{stroke:var(--accent-700);stroke-width:2;stroke-dasharray:6 4}
+.rm-row.glane .rm-c.t{height:66px}
+.glane-nums{display:flex;align-items:center;gap:7px;min-width:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.glane-nums b{font-size:16px;font-weight:800;color:var(--deep);letter-spacing:-.2px}
+.glane-nums>span:not(.gwin){font-size:13.5px;font-weight:700;color:var(--ink-2)}
+.glane-nums>svg{color:var(--muted-2);flex:0 0 auto}
+.rm-dot.hollow{background:#fff;box-shadow:inset 0 0 0 2px var(--accent-700),0 0 0 2px #fff}
+.rm-dot.goal{background:#fff;box-shadow:inset 0 0 0 2px var(--gold-deep),0 0 0 2px #fff}
+.rm-obj-ic{display:inline-flex;flex:0 0 auto;color:var(--accent-700)}
+.rm-obj.loose .rm-obj-t{color:var(--ink-2)}
+.rm-hl{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.rm-hl.done{color:var(--muted)}
+.rm-aim{white-space:nowrap;align-self:flex-start}
+.rm-k.pace{width:22px;height:0;border-top:2px dashed var(--accent-700)}
+
+.dept+.dept{margin-top:26px}
+.dept-h{display:flex;align-items:baseline;gap:10px;margin:0 2px 10px;min-width:0}
+.dept-n{font-size:15px;font-weight:800;letter-spacing:-.2px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dept-c{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;flex:0 0 auto}
+.dept-r{margin-left:auto;display:inline-flex;gap:14px;font-size:12px;font-weight:600;color:var(--ink-2);white-space:nowrap;flex:0 0 auto}
+.dept-r span{display:inline-flex;align-items:center;gap:6px}
+.dept-r i{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.dept-r i.b{background:var(--amber)}
+.gwin{position:relative;display:inline-flex;align-items:center;gap:2px;align-self:center;margin:0 -1px 0 -2px;padding:3px 5px 3px 7px;border-radius:7px;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;line-height:1.2;color:var(--deep);background:var(--sky-200);white-space:nowrap;cursor:pointer;transition:background .12s}
+.gwin svg{flex:0 0 auto;opacity:.7}
+.gwin:hover,.gwin:focus-within{background:var(--sky-300)}
+.gwin:focus-within{box-shadow:0 0 0 2px rgba(63,176,172,.35)}
+.gwin.still{cursor:default;padding-right:7px}
+.gwin.still:hover{background:var(--sky-200)}
+.gwin select{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;font-size:16px;font-weight:400;letter-spacing:0;text-transform:none;-webkit-appearance:none;appearance:none}
+.gwin.sm{font-size:9px;padding:2px 4px 2px 6px;border-radius:6px;margin:0;background:var(--sky-100)}
+.gwin.sm:hover,.gwin.sm:focus-within{background:var(--sky-200)}
+.gwin.sm.still:hover{background:var(--sky-100)}
+.gwin.sm.still{padding-right:6px}
+.gb-start{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.gf-start{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.gf-start .seg{flex:0 0 auto}
+.gf-start .seg button{white-space:nowrap}
+.gf-start .inp{flex:1 1 130px;min-width:0}
+.gf-start .inp:disabled{background:var(--panel-2);color:var(--ink-2);opacity:1}
+.gd-start{position:relative}
+.gd-restart{position:absolute;top:8px;right:8px}
+.gs-read{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 16px;padding:12px 14px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line)}
+.gs-read b{font-size:24px;font-weight:800;letter-spacing:-.5px;color:var(--deep);font-variant-numeric:tabular-nums}
+.gs-read span{font-size:12.5px;color:var(--ink-2)}
+.gdrawer .scx-stats{grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}
+.glane-nums .gwin{margin:0 -3px 0 -5px}
+@media (max-width:700px){ .glane-nums .gwin{display:none} }
+.gd-chart-h{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin:2px 0 10px}
+.gd-chart-h+.scx-chart{margin-top:0}
+.gd-chart-h .tlink{font-size:12px}
+.gf-how{align-items:stretch}
+.gf-how .seg button{white-space:nowrap}
+.align-sub.gp-dept{font-size:11px;color:var(--ink-2);margin-bottom:6px}
+.rm-dept{display:flex;align-items:center;gap:10px;height:32px;padding:0 16px;background:var(--panel);border-top:1px solid var(--line-strong);position:relative;z-index:6;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+.rm-dept span{font-weight:700;color:var(--muted);letter-spacing:.04em}
+.rm-body>.rm-dept:first-of-type{border-top:0}
+.gc-raw{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#b7c8d3;z-index:1}
+.scx-k.rawdot{width:6px;height:6px;border:0;border-radius:50%;background:#b7c8d3}
+
+.gb-plan{position:absolute;top:0;bottom:0;border-radius:0 5px 5px 0;background:repeating-linear-gradient(135deg,rgba(11,32,54,.34) 0 4px,rgba(11,32,54,.14) 4px 8px)}
+.gplan{margin-top:7px;display:flex;align-items:center;flex-wrap:wrap;gap:2px 0;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.gplan svg{margin-right:6px;color:var(--muted);flex:0 0 auto}
+.gplan b{font-weight:750;color:var(--ink)}
+.gplan span::before{content:'\00b7';margin:0 7px;color:var(--muted-2)}
+.gplan.warn b{color:var(--amber)}
+.gplan.ok span:first-of-type{color:var(--green)}
+.gcard .gplan+.gcard-foot{margin-top:14px}
+.gc-svg .gc-plan{stroke:var(--deep);stroke-width:1.8;stroke-dasharray:2 4;stroke-linecap:round;fill:none;vector-effect:non-scaling-stroke;opacity:.75}
+.scx-k.plan{display:inline-block;width:18px;height:0;border-top:2px dotted var(--deep);opacity:.75;vertical-align:middle;margin-right:6px}
+.glift-w{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto}
+.glift{width:78px;height:26px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:#fff;font:inherit;font-size:12.5px;font-weight:700;color:var(--deep);text-align:right;font-variant-numeric:tabular-nums}
+.glift.none{border-style:dashed;font-weight:500}
+.glift:focus{outline:0;border-color:var(--accent-700);box-shadow:0 0 0 2px rgba(63,176,172,.25);text-align:left}
+span.glift.ro{display:inline-flex;align-items:center;justify-content:flex-end;border:0;background:none;padding:0;width:auto}
+span.glift.ro.none{display:none}
+.glift-to{font-size:12px;font-weight:650;color:var(--ink-2);white-space:nowrap;min-width:64px}
+
+.rm.grm{--rm-l:340px;--rm-r:228px}
+.grm .rm-row.proj .rm-c.l{padding-top:9px;padding-bottom:9px}
+.grm .rm-pn{align-items:flex-start;line-height:1.3}
+.grm .rm-pn>svg,.grm .rm-pn>.stg,.grm .rm-pn>.rm-st{margin-top:2px}
+.grm .rm-pn .n{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.grm .rm-ps{margin-top:3px;padding-left:21px;flex-wrap:wrap;gap:2px 8px}
+.grm-r{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.grm-lift{display:inline-flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.grm-lift b{font-size:13px;font-weight:800;color:var(--deep);white-space:nowrap}
+.grm-lift span{white-space:nowrap}
+.grm-lift.none{font-size:11.5px;color:var(--muted)}
+.grm-who{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto}
+.grm-plan{margin-top:3px;font-size:11.5px;font-weight:650;color:var(--ink-2);overflow-wrap:anywhere}
+.grm-plan.warn{color:var(--amber)}
+.rm-lane-svg .plan{stroke:var(--deep);stroke-width:1.6;stroke-dasharray:2 4;stroke-linecap:round;fill:none;vector-effect:non-scaling-stroke;opacity:.8}
+.rm-step.plan{font-size:10px;color:var(--deep);opacity:.9}
+.rm-k.plan{display:inline-block;width:18px;height:0;border-top:2px dotted var(--deep);opacity:.8;vertical-align:middle}
+.rm.grm.one{--rm-l:250px;--rm-r:170px;--rm-top:0px}
+.rm.grm.one .rm-tools{margin:0 0 10px;justify-content:flex-end}
+.rm.grm.one .rm-axis{position:static}
+.gd-view{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+@media (max-width:1240px){ .rm.grm{--rm-l:300px;--rm-r:210px} }
+.pimp{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pimp-r{display:flex;align-items:center;gap:10px;min-width:0}
+.pimp-n{min-width:0;font-size:13px;color:var(--ink-2);overflow-wrap:anywhere}
+@media (max-width:900px){ .rm.grm{--rm-l:250px;--rm-r:150px} .rm.grm.one{--rm-l:190px;--rm-r:120px} }
+@media (max-width:700px){ .rm.grm,.rm.grm.one{--rm-l:170px;--rm-r:0px} .grm .rm-c.r{display:none} }
+.gpill{cursor:pointer;outline:0;transition:box-shadow .12s}
+.gpill:hover,.gpill.open,.gpill:focus-visible{box-shadow:0 0 0 3px rgba(141,210,209,.35)}
+.gpop{position:fixed;z-index:4000;box-sizing:border-box;padding:6px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:0 14px 40px rgba(11,32,54,.16),0 2px 6px rgba(11,32,54,.06);font-family:inherit;text-align:left;cursor:default;pointer-events:none}
+.gpop-r{display:flex;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.gpop-r:first-child{border-top:0}
+.gpop-k{flex:0 0 76px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.gpop-v{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.gpop-v b{font-size:14px;font-weight:800;color:var(--deep);font-variant-numeric:tabular-nums}
+.gpop-v i{font-style:normal;font-size:12px;font-weight:500;color:var(--ink-2);overflow-wrap:anywhere}
+.gpop-v i.warn{color:var(--amber);font-weight:650}
+.gpop-v i.bad{color:var(--red);font-weight:650}
+.gpop-v i.ok{color:var(--green);font-weight:650}
+.gcard .gb+.gcard-foot{margin-top:16px}
+.rm.grm.one .rm-inner{min-width:0}
+.rm-row.glane .rm-c.r{display:flex;align-items:center}
+.rm.grm.one .rm-mo small{display:none}
+.okr-halo.dhalo{border-color:rgba(var(--halo),.60)!important;box-shadow:0 0 0 1px rgba(var(--halo),.45), 0 2px 6px rgba(0,22,40,.05), 0 12px 36px rgba(var(--halo),.22)}
+.okr-halo.dhalo:hover{box-shadow:0 0 0 1px rgba(var(--halo),.65), 0 2px 8px rgba(0,22,40,.06), 0 16px 44px rgba(var(--halo),.30)}
+.dept-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:rgb(var(--halo));margin-right:8px;vertical-align:1px}
+.halo-pick{display:flex;gap:8px;flex-wrap:wrap}
+.halo-sw{width:26px;height:26px;border-radius:50%;padding:0;cursor:pointer;background:rgba(var(--halo),.9);border:2px solid #fff;box-shadow:0 0 0 1px var(--line);transition:box-shadow .12s}
+.halo-sw:hover{box-shadow:0 0 0 2px rgba(var(--halo),.6)}
+.halo-sw.on{box-shadow:0 0 0 2px var(--deep)}
+.pm-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px;margin-top:4px}
+.pm-opt{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:left;padding:18px 18px 16px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font:inherit;color:var(--ink);cursor:pointer;transition:border-color .12s,box-shadow .12s}
+.pm-opt:hover:not(:disabled):not(.on){border-color:var(--accent-700);box-shadow:0 0 0 3px rgba(141,210,209,.25)}
+.pm-opt.on{border-color:var(--deep);box-shadow:0 0 0 1px var(--deep);cursor:default}
+.pm-opt:disabled{cursor:default;opacity:.65}
+.pm-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pm-h b{font-size:17px;font-weight:800;letter-spacing:-.2px}
+.pm-now{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:var(--deep);color:#fff;font-size:11px;font-weight:700;white-space:nowrap}
+.pm-d{font-size:13px;line-height:1.5;color:var(--ink-2)}
+.pm-steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.pm-steps span{padding:3px 9px;border-radius:7px;background:var(--panel-2);border:1px solid var(--line);font-size:11.5px;font-weight:650;color:var(--ink-2)}
 .sce-segs{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .ssel-menu.has-head{padding-top:0;width:min(460px,92vw);max-height:360px}
 .ssel-head{position:sticky;top:0;z-index:1;background:var(--panel);margin:0 -4px 4px;padding:9px 10px 8px;border-bottom:1px solid var(--line)}
@@ -1392,7 +1628,7 @@ window.addEventListener('appinstalled', ()=>{ window.__installed=true; window.__
 if('serviceWorker' in navigator && location.protocol==='https:' && !/localhost|127\.0\.0\.1/.test(location.hostname)){ window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 /* Local storage keys are namespaced by Firebase project, so two editions on one domain (live and demo) never share a cache. */
 const LS_NS=(typeof FIREBASE_CONFIG==='object'&&FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId)? FIREBASE_CONFIG.projectId : 'local';
-const BUILD='2026-12-06-1830';
+const BUILD='2026-12-08-1620';
 const WS_DEFAULTS={
   name:'', owners:[], allowedDomain:'', idleHours:8,
   checkins:{enabled:true, stalled:true},       /* weekly check-ins on active projects; a missing one counts as stalled */
@@ -1618,6 +1854,174 @@ function impParse(raw, m, uPrev){ let t=String(raw==null?'':raw).trim(); const f
   return {v:sign*Math.abs(n)*mult, u}; }
 /* a criterion's value once an impact has landed on it */
 function impApply(cur, x){ const v=Number(x.v); return x.u==='pct'? cur*(1+v/100) : cur+v; }
+/* ============================================================
+   THE PLAN MODEL: OBJECTIVES, OR METRIC GOALS
+   ------------------------------------------------------------
+   Cirri can be run two ways over the same data.
+     'okr'     An objective, the success criteria it is judged by, and the projects under it.
+     'metric'  A goal is a metric, the value it has to reach and the day it has to reach it by,
+               with the projects aimed at it underneath. There is no objective above it.
+   Nothing is converted to switch. A GOAL IS A SUCCESS CRITERION, read on its own:
+     - every criterion of every objective is a goal (goalsOf). One tied to a metric is tracked; one that is
+       still free text shows as a goal that needs a metric.
+     - a project is aimed at a goal by holding the criterion's id in project.scIds, as it always has.
+     - a goal made here is stored as an objective holding that one criterion (okr.mg), so the other model
+       shows it as an objective with one success criterion and loses nothing.
+   What a goal adds to a criterion: start (the day it began), and, when the criterion sits inside a wider
+   objective, its own due date and owner (criterion.due / criterion.ownerId) where they differ from the
+   objective's. A closed goal inside a wider objective keeps that on the criterion too (st, doneAt, note).
+   Where a goal stands is READ (goalTrack): the metric's readings against a straight line from where it
+   stood at the start to the target on the due date. Nothing about progress is typed.
+   THE WINDOW A GOAL IS READ THROUGH (GOAL_WIN): Current, or trailing 30, 60, 90 or 180 days. A month-to-date
+   number swings - week one of a month is a handful of days, and every month starts again from nothing -
+   so the longer the window, the calmer the trend and the later it shows a real change. Everything on a
+   goal is read through the same window: where it stood at the start, where it stands now, the pace line,
+   the status. Two layers:
+     - criterion.basis  the goal's own window, the one everybody sees first. Set on the goal form. Left
+                        empty it follows the metric: trailing 90 days for a month-based metric, Current
+                        for anything else.
+     - GOAL_VIEW        a look through another window, from the tile or the opened goal. It is one person's
+                        view for as long as the page is open; nothing is saved and nobody else is affected.
+   WHERE A GOAL STARTS - the day its pace line begins, and the value its progress is measured from.
+     - the day          the day its first project started: the earliest start among the projects aimed at it
+                        (goalStartOf), so it follows those projects if they change. Until one has started,
+                        and whenever somebody has chosen a day instead (criterion.sfrom==='date'), it is
+                        criterion.start. A fresh start is that day set to today (goalRestart).
+     - the value        the metric on that day, read through a window of its own (criterion.sbasis): where
+                        we were is a decision about the goal, so it is saved, and it does not move when
+                        somebody looks at the trend through another window. Unset, it is the goal's own.
+   WHICH DEPARTMENT A GOAL BELONGS TO is the first part of its metric's Business Review section
+   ("Sales \u00b7 Ex-Upmarket" is Sales) unless the goal names another (criterion.dept).
+   ============================================================ */
+let PLAN_MODEL='okr';
+/* the workspace's own setting, read each time the state is (planModelSync, from the provider) */
+function planModelSync(meta){ PLAN_MODEL=(((meta||{}).workspace||{}).planModel==='metric')? 'metric' : 'okr'; }
+const planMetric=()=>PLAN_MODEL==='metric';
+function goalOf(o, c){ const solo=!!o.mg, own=!!c.st;
+  return {id:c.id, o, c, solo, metricId:c.metricId||'',
+    ownerId:c.ownerId||o.ownerId||'', due:c.due||okrDueISO(o.timeframe)||'', start:c.start||String(o.createdAt||'').slice(0,10)||'',
+    status: own? c.st : (((o.status||'active')!=='active')? o.status : 'active'),
+    doneAt: own? (c.doneAt||'') : (o.doneAt||''), note: own? (c.note||'') : (o.completionNote||''),
+    why: solo? (o.objective||'') : (c.why||'')}; }
+function goalsOf(okrs){ const out=[]; (okrs||[]).forEach(o=>{ if(!o||o.archived) return; (o.successCriteria||[]).forEach(c=>{ if(c&&typeof c==='object'&&c.id) out.push(goalOf(o,c)); }); }); return out; }
+function goalName(g){ const P=scParts(g.c); return P.name||'Untitled goal'; }
+const GOAL_WIN={cur:{label:'Current', full:'Current', days:0}, t30:{label:'T30', full:'Trailing 30 days', days:30}, t60:{label:'T60', full:'Trailing 60 days', days:60},
+  t90:{label:'T90', full:'Trailing 90 days', days:90}, t180:{label:'T180', full:'Trailing 180 days', days:180}};
+const GOAL_WIN_ORDER=['cur','t30','t60','t90','t180'];
+/* the windows a metric can be read through: never one shorter than the window the metric itself is kept in */
+function goalWindows(m){ const cad=WBR_CAD[m&&m.cad]||WBR_CAD.MTD; const own= cad.scope==='trailing'? (cad.days||0) : 0; return GOAL_WIN_ORDER.filter(k=>k==='cur'||GOAL_WIN[k].days>own); }
+function goalBasisAuto(m){ return ((WBR_CAD[m&&m.cad]||WBR_CAD.MTD).scope==='month')? 't90' : 'cur'; }
+function goalBasisOf(c, m){ let b=c&&c.basis; if(b==='t3m') b='t90'; if(b==='latest') b='cur'; return (b && goalWindows(m).indexOf(b)>=0)? b : goalBasisAuto(m); }
+function goalStartBasisOf(c, m){ const b=c&&c.sbasis; return (b && goalWindows(m).indexOf(b)>=0)? b : goalBasisOf(c,m); }
+/* one person's look through another window: in memory only */
+const GOAL_VIEW={m:{}, subs:new Set()};
+function goalViewSet(id, k){ const m=Object.assign({},GOAL_VIEW.m); if(k) m[id]=k; else delete m[id]; GOAL_VIEW.m=m; GOAL_VIEW.subs.forEach(f=>f()); }
+function useGoalView(){ const [,tick]=useState(0); useEffect(()=>{ const f=()=>tick(n=>n+1); GOAL_VIEW.subs.add(f); return ()=>{ GOAL_VIEW.subs.delete(f); }; },[]); return GOAL_VIEW.m; }
+function goalMonthAdd(pk, n){ const d=new Date(Number(String(pk).slice(0,4)), Number(String(pk).slice(5,7))-1+n, 1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+/* every reading of a metric, oldest first */
+function goalReadings(W, m){ const out=[];
+  (W.timeline||[]).forEach(t=>{ const p=wbrPeriodOf(W.periods,t.pk,W.S); const wk=(p.weeks||[]).find(w=>w.id===t.wk); if(!wk) return;
+    const ctxs=wbrCtxMap(p,wk,W.periods,W.S); const r=W.read(m,t.pk,t.wk,ctxs[m.cad]||ctxs.MTD); const v=(r.pace!=null? r.pace : r.value); if(v==null||!isFinite(v)) return;
+    out.push({date:t.date, pk:t.pk, raw:v, note:r.note}); });
+  return out; }
+/* THE TRAILING AVERAGE AT EACH READING, over the last `days` days.
+   A month-based metric is kept as one number per month, so the window is filled month by month: the month
+   in hand at its reading so far, counted for the days of it inside the window, and each month before at
+   its closing value, counted for its days inside the window. Early in a month a short window is mostly
+   last month's close, and it moves over to this month's number as the month goes by; it never jumps when
+   a month turns over. Anything else (a trailing-days metric, a point-in-time one) is the plain mean of
+   the readings taken inside the window. */
+function goalWindowed(rd, m, days){ const DAY=86400000;
+  if((WBR_CAD[m&&m.cad]||WBR_CAD.MTD).scope!=='month')
+    return rd.map((p,i)=>{ const d=dParse(p.date); let s=0, n=0; for(let j=i;j>=0;j--){ const dj=dParse(rd[j].date); if(!d||!dj||(d-dj)>=days*DAY) break; s+=rd[j].raw; n++; } return n? s/n : p.raw; });
+  const close={}; rd.forEach(p=>{ close[p.pk]=p.raw; });
+  return rd.map(p=>{ const d=dParse(p.date); if(!d) return p.raw; const ws=new Date(d); ws.setDate(ws.getDate()-(days-1));
+    const span=(pk)=>{ const y=Number(pk.slice(0,4)), mo=Number(pk.slice(5,7))-1; const a=new Date(y,mo,1), b=new Date(y,mo+1,0); const lo=a>ws? a : ws, hi=b<d? b : d; return hi>=lo? Math.round((hi-lo)/DAY)+1 : 0; };
+    let sum=p.raw*span(p.pk), w=span(p.pk);
+    for(let k=1;k<=8;k++){ const pk=goalMonthAdd(p.pk,-k); const n=span(pk); if(!n) break; if(close[pk]!=null){ sum+=close[pk]*n; w+=n; } }
+    return w? sum/w : p.raw; }); }
+/* an average is not more exact than its parts: keep it to the figures a person would quote */
+function goalRound(v, fmt){ const a=Math.abs(v); if(fmt!=='pct' && a>=1000) return Number(v.toPrecision(4)); const dp= (fmt==='pct'? (a>=10? 1 : 2) : (a>=100? 0 : a>=10? 1 : 2)); const k=Math.pow(10,dp); return Math.round(v*k+1e-6)/k; }
+function goalSeries(W, m, basis){ const rd=goalReadings(W,m); const n=(GOAL_WIN[basis]||GOAL_WIN.cur).days; const sm= n? goalWindowed(rd,m,n).map(v=>goalRound(v,m.fmt)) : null;
+  const pts=rd.map((p,i)=>({date:p.date, pk:p.pk, pace: sm? sm[i] : p.raw, raw:p.raw, note:p.note})); return {pts, last:pts.length? pts[pts.length-1] : null}; }
+/* department and segment, off the metric's section */
+function goalDeptOf(c, m, W){ if(c&&c.dept) return c.dept; if(!m) return ''; return scSegOf((W.secMap[m.sec]||{}).label||m.sec||'').dept||''; }
+function goalSegTag(m, W){ if(!m) return ''; const sg=scSegOf((W.secMap[m.sec]||{}).label||m.sec||'').seg; return (sg && String(m.name||'').toLowerCase().indexOf(sg.toLowerCase())<0)? sg : ''; }
+/* the departments there are: those of the Business Review sections that hold a metric, in its order, and any a goal names */
+function goalDepts(W, goals){ const has={}; (W.metrics||[]).forEach(m=>{ if(m&&!m.archived) has[m.sec]=1; }); const out=[];
+  ((W.S&&W.S.sections)||[]).forEach(s=>{ if(!has[s.id]) return; const d=scSegOf(s.label||s.id).dept; if(d&&out.indexOf(d)<0) out.push(d); });
+  (goals||[]).forEach(g=>{ const d=g.c.dept; if(d&&out.indexOf(d)<0) out.push(d); }); return out; }
+function goalByDept(list, T, order){ const by={}; (list||[]).forEach(g=>{ const d=(T[g.id]&&T[g.id].dept)||''; (by[d]=by[d]||[]).push(g); });
+  return Object.keys(by).sort((a,b)=>{ if(!a) return 1; if(!b) return -1; const ia=order.indexOf(a), ib=order.indexOf(b); return ((ia<0?999:ia)-(ib<0?999:ib)) || a.localeCompare(b); }).map(k=>({dept:k, goals:by[k]})); }
+/* where the metric stood on a day: the last reading on or before it, else the first one after */
+function goalBaseRow(pts, day){ if(!pts||!pts.length) return null; const b=pts.filter(p=>String(p.date)<=String(day||'')); return b.length? b[b.length-1] : pts[0]; }
+function goalBaseAt(pts, day){ const r=goalBaseRow(pts,day); return r? r.pace : null; }
+/* THE PLAN UNDER A GOAL: what we said we will do, rolled up from the projects aimed at it.
+   Each open project can carry what it is expected to add to the goal (project.scImpact, optional: work that only
+   clears the way carries none) and it lands on the day the project is due or expected to end (projLands).
+   Stacked on today's value in the order they land, that is where the projects get the metric to and when:
+   to compare with the target and the due date. Finished projects are not counted: what they did is already
+   in the number. */
+function goalPlan(g, T, projects, today){ today=today||todayStr(); const fmt=T.m.fmt;
+  const open=goalProjects(g,projects).filter(p=>!isClosedStatus(p.status)); const steps=[]; let nolift=0, lastEnd='';
+  open.forEach(p=>{ const pl=projPlan(p,today); if(pl.end && pl.end>lastEnd) lastEnd=pl.end; const x=projImpacts(p).find(i=>i.sc===g.id); if(!x){ nolift++; return; } steps.push({p, x, date:projLands(p,today)||''}); });
+  steps.sort((a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999')));
+  let v=T.cur, at=''; if(v!=null) steps.forEach(s=>{ s.from=v; v=impApply(v,s.x); s.to=goalRound(v,fmt); if(s.date) at=s.date; });
+  const to=(steps.length&&T.cur!=null)? goalRound(v,fmt) : null; const due=g.due||'';
+  const meets= (to!=null&&T.hasT)? !!scMet(g.c,to) : null;
+  return {n:open.length, steps, nolift, undated:steps.filter(s=>!s.date).length, to, at, lastEnd, meets, short:(to!=null&&T.hasT&&!meets)? Math.abs(T.target-to) : 0,
+    late:!!(due && ((at&&at>due)||(lastEnd&&lastEnd>due)))}; }
+/* the day a goal starts, and what says so */
+function goalStartOf(g, projects){ const c=g.c; let first='', fp=null;
+  if(c.sfrom!=='date') (projects||[]).forEach(p=>{ if((p.scIds||[]).indexOf(g.id)<0 || projStage(p)==='abandoned') return; const d=String(p.startedAt||'').slice(0,10); if(d && (!first || d<first)){ first=d; fp=p; } });
+  return first? {date:first, from:'proj', project:fp} : {date:g.start||'', from:'date', project:null}; }
+/* a fresh start: progress is measured from today */
+function goalRestartCrit(c, today){ return Object.assign({},c,{sfrom:'date', start:today||todayStr()}); }
+function goalTrack(g, W, today, view, projects){ today=today||todayStr(); const c=g.c, m=scMetricOf(c,W);
+  if(!m) return {m:null, state:'needs', label:'Needs a metric', cls:'s-grey', dept:(c&&c.dept)||'', seg:''};
+  const own=goalBasisOf(c,m); const basis=(view && goalWindows(m).indexOf(view)>=0)? view : own; const tr=goalSeries(W,m,basis), pts=tr.pts, cur=tr.last? tr.last.pace : null;
+  const hasT=scHasGoal(c), target=hasT? Number(c.goal) : null;
+  const S0=goalStartOf(g,projects), swin=goalStartBasisOf(c,m);
+  const start=S0.date||(pts.length? String(pts[0].date) : ''), due=g.due||'';
+  const baseRow=goalBaseRow(swin===basis? pts : goalSeries(W,m,swin).pts, start), base=baseRow? baseRow.pace : null;
+  const sd=dParse(start), dd=dParse(due), td=dParse(today);
+  const T={m, tr, pts, cur, target, hasT, start, due, base, left: dd? Math.round((dd-td)/86400000) : null, win:basis, own, smooth:basis!=='cur', swin, startFrom:S0.from, startProject:S0.project, baseAt:baseRow? String(baseRow.date) : '', dept:goalDeptOf(c,m,W), seg:goalSegTag(m,W)};
+  if(projects) T.plan=goalPlan(g,T,projects,today);
+  const fin=(state,label,cls)=>Object.assign(T,{state,label,cls});
+  if(hasT && base!=null){ const span=target-base; T.span=span; T.prog= cur==null? null : (span? (cur-base)/span : 1);
+    T.tf=(sd&&dd&&dd>sd)? Math.max(0,Math.min(1,(td-sd)/(dd-sd))) : null; T.paceNow= T.tf!=null? goalRound(base+span*T.tf,m.fmt) : null;
+    if(cur!=null && T.paceNow!=null) T.gap=(cur-T.paceNow)*(span>=0?1:-1); }   /* + ahead of the line, - behind it, in the metric's unit */
+  T.met= (hasT&&cur!=null)? scMet(c,cur) : null; if(T.met) T.prog=1;
+  if(g.status==='done') return fin('done','Completed','s-navy');
+  if(g.status==='abandoned') return fin('abandoned','Dropped','s-grey');
+  if(cur==null) return fin('nodata','No readings yet','s-grey');
+  if(!hasT) return fin('untargeted','No target yet','s-grey');
+  if(T.met) return fin('reached','Reached','s-green');
+  if(!due) return fin('open','No due date','s-grey');
+  if(due<today) return fin('missed','Missed','s-red');
+  if(T.gap==null || T.gap>=0) return fin('on','On pace','s-green');
+  return fin('behind','Behind pace','s-amber'); }
+/* a distance in the metric's own unit, no sign: "1.2 pts", "$12,300" */
+function goalDist(v, fmt){ const a=Math.abs(v)||0; return impText({v:(a? Number(a.toPrecision(3)) : 0),u:'abs'},fmt).replace(/^[+\u2212]/,''); }
+/* one line on where a goal stands, for cards and the roadmap */
+function goalLine(T){ const f=T.m? T.m.fmt : 'num';
+  if(T.state==='on') return (T.gap? goalDist(T.gap,f)+' ahead' : 'On the line');
+  if(T.state==='behind') return goalDist(T.gap,f)+' behind';
+  if(T.state==='reached') return 'Target reached';
+  if(T.state==='missed') return goalDist(T.target-T.cur,f)+' short';
+  if(T.state==='open') return goalDist(T.target-T.cur,f)+' to go';
+  if(T.state==='nodata') return 'Waiting for a first reading';
+  return ''; }
+function goalDaysLeft(T){ if(T.left==null) return ''; if(T.left<0) return Math.abs(T.left)+' day'+(T.left===-1?'':'s')+' past due'; if(T.left===0) return 'Due today'; return T.left+' day'+(T.left===1?'':'s')+' left'; }
+/* projects aimed at a goal */
+const goalProjects=(g, projects)=>(projects||[]).filter(p=>(p.scIds||[]).indexOf(g.id)>=0);
+/* A project's objective links after its goals change. Aiming at a goal links its objective. Dropping a goal
+   unlinks the objective only when the goal IS the objective (okr.mg) - a wider objective may be linked for
+   its own sake, and that link belongs to the other model. */
+function goalLinkOkrs(okrIds, before, after, goals){ let ids=(okrIds||[]).slice(); const byId={}; (goals||[]).forEach(g=>{ byId[g.id]=g; });
+  (after||[]).forEach(id=>{ const g=byId[id]; if(g && ids.indexOf(g.o.id)<0) ids.push(g.o.id); });
+  (before||[]).forEach(id=>{ if((after||[]).indexOf(id)>=0) return; const g=byId[id]; if(g && g.solo) ids=ids.filter(x=>x!==g.o.id); });
+  return ids; }
 function normSc(o){ return (o.successCriteria||[]).map((c,i)=>{ if(c&&typeof c==='object') return Object.assign({},c,{id:c.id||o.id+'_sc'+i,text:scRaw(c)}); return {id:o.id+'_sc'+i,text:scRaw(c)}; }); }
 /* parse a timeframe string into a window - tolerant of how people actually write dates:
    "2026", "2026 H1", "Q3 2026", "Aug 2026", "Dec 31", "December 31st - 2026", "2026-2028", "12/31/2026" */
@@ -2565,10 +2969,11 @@ function StoreProvider({children}){
     try{
       if(!firebase.apps.length) firebase.initializeApp(cfg);
       const auth = firebase.auth();
-      setMode('auth'); setSync('connecting');
+      setSync('connecting');
       const unsub = auth.onAuthStateChanged(u=>{
         if(cancelled) return;
         if(!u){ setUser(null); setMode('auth'); return; }
+        setMode(m=>m==='auth'? 'boot' : m);   /* signed in: the loading screen, not the sign-in screen, while the workspace loads */
         const email=(u.email||'').toLowerCase();
         try{ localStorage.setItem(('moego_gtm_os_last@'+LS_NS), String((u.displayName||'').split(' ')[0]||'')); }catch(e){}
         setUser(u);
@@ -2745,15 +3150,19 @@ function StoreProvider({children}){
         ? 'This email has already signed in another way. Use that way, or ask the workspace owner to remove the old sign-in in Firebase.'
         : e&&e.code==='auth/operation-not-allowed'? (sso? SIGNIN_SSO.label+' sign-in is not switched on for this workspace yet.' : 'Google sign-in is not switched on for this workspace.')
         : 'Sign-in failed: '+((e&&e.message)||e));
-      if(window.__installed) firebase.auth().signInWithRedirect(provider).catch(fail);
-      else firebase.auth().signInWithPopup(provider).catch(fail);
+      firebase.auth().signInWithPopup(provider).catch(e=>{ const c=e&&e.code; if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment') return firebase.auth().signInWithRedirect(provider).catch(fail);
+        if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request') return; fail(e); });
     }catch(e){ flash('Auth not ready'); }
   },[flash]);
   const signOut = useCallback(()=>{ try{ sessionStorage.removeItem(('cirri_session@'+LS_NS)); sessionStorage.removeItem(('cirri_chat@'+LS_NS)); }catch(e){} try{ firebase.auth().signOut(); }catch(e){} },[]);   /* a sign-out, by hand or by timeout, starts a fresh Ask Cirri session */
-  useEffect(()=>{ const bump=()=>{ lastInput.current=Date.now(); }; ['keydown','mousedown','touchstart','input'].forEach(ev=>window.addEventListener(ev,bump,{passive:true})); return ()=>['keydown','mousedown','touchstart','input'].forEach(ev=>window.removeEventListener(ev,bump)); },[]);
-  useEffect(()=>{ if(!newBuild) return; const t=setInterval(()=>{ if(Date.now()-lastInput.current>10000) location.reload(); },2000); return ()=>clearInterval(t); },[newBuild]);
+  useEffect(()=>{ const K='cirri_active@'+LS_NS; let wrote=0; const bump=()=>{ const n=Date.now(); lastInput.current=n; if(n-wrote>30000){ wrote=n; try{ localStorage.setItem(K,String(n)); }catch(e){} } }; ['keydown','mousedown','touchstart','input'].forEach(ev=>window.addEventListener(ev,bump,{passive:true})); return ()=>['keydown','mousedown','touchstart','input'].forEach(ev=>window.removeEventListener(ev,bump)); },[]);
+  useEffect(()=>{ if(!newBuild) return; const K='cirri_build_reload@'+LS_NS;
+    const t=setInterval(()=>{ if(Date.now()-lastInput.current<=10000) return; let last={}; try{ last=JSON.parse(sessionStorage.getItem(K)||'{}')||{}; }catch(e){}
+      if(last.b===newBuild && Date.now()-Number(last.t||0)<600000) return;
+      try{ sessionStorage.setItem(K,JSON.stringify({b:newBuild,t:Date.now()})); }catch(e){}
+      try{ const u=new URL(location.href); u.searchParams.set('b',newBuild); location.replace(u.toString()); }catch(e){ location.reload(); } },2000); return ()=>clearInterval(t); },[newBuild]);
   const [idleWarn,setIdleWarn]=useState(false);
-  useEffect(()=>{ if(mode!=='cloud') return; const t=setInterval(()=>{ const limit=(wsEff(stateRef.current&&stateRef.current.meta).idleHours||8)*3600000; const idle=Date.now()-lastInput.current;
+  useEffect(()=>{ if(mode!=='cloud') return; const t=setInterval(()=>{ const limit=(wsEff(stateRef.current&&stateRef.current.meta).idleHours||8)*3600000; let seen=lastInput.current; try{ seen=Math.max(seen, Number(localStorage.getItem('cirri_active@'+LS_NS))||0); }catch(e){} const idle=Date.now()-seen;
       if(idle>limit){ setIdleWarn(false); signOut(); location.reload(); } else setIdleWarn(idle>limit-60000); },5000); return ()=>clearInterval(t); },[mode,signOut]);
 
   // ---- writes ----
@@ -2843,6 +3252,7 @@ function StoreProvider({children}){
 
   const resetSeed = useCallback(()=>{ importData(freshSeed()); },[importData]);
 
+  planModelSync(state.meta);
   const value = { mode,user,state,comp,compAccess,newBuild,idleWarn,me,setMe,sync,toast,flash, signIn,signOut, writeEntity,writeMany,deleteEntity,writeMeta,writeHcSettings,writeWbrSettings,importData,resetSeed, cfg, syncGrantsNow:(p)=>syncGrants(p) };
   return React.createElement(Store.Provider,{value}, children);
 }
@@ -2956,6 +3366,11 @@ const OKR_AFIELDS=[['theme','name'],['objective','vision narrative'],['ownerId',
       if(!c||!c.id) return; seen.add(c.id); const pv=am[c.id];
       if(!pv){ if(scText(c)) out.push({k:'criterion added',from:'',to:clip(scText(c))}); return; }
       if(S(scText(pv))!==S(scText(c))) out.push({k:'criterion',from:clip(scText(pv)),to:clip(scText(c))});
+      if(planMetric()){ const nm=clip(scParts(c).name||''); const win=(v)=>(GOAL_WIN[v==='t3m'?'t90':v==='latest'?'cur':v]||{}).full||'the metric\u2019s own';
+        if(S(pv.basis)!==S(c.basis)) out.push({k:'measured as ('+nm+')',from:win(pv.basis),to:win(c.basis)});
+        if(S(pv.sbasis)!==S(c.sbasis)) out.push({k:'start measured as ('+nm+')',from:win(pv.sbasis),to:win(c.sbasis)});
+        const st=(x)=> x.sfrom==='date'? (fmtDate(x.start)||'a date') : 'first project';
+        if(st(pv)!==st(c)) out.push({k:'starts ('+nm+')',from:st(pv),to:st(c)}); }
     });
     (a||[]).forEach(c=>{ if(c&&c.id&&!seen.has(c.id)) out.push({k:'criterion removed',from:'',to:clip(scText(c))}); });
     return out;
@@ -3484,7 +3899,7 @@ function ProjectForm({initial, onSave, onClose, people, okrs, lockOkr}){
             React.createElement('button',{type:'button',className:projStage(f)==='abandoned'?'on':'',onClick:()=>setF(x=>projWithStage(x,'abandoned'))},'Abandoned'))),
       React.createElement('div',{className:'f-row'},
         scale('effort','Level of effort (1-10)','10 = long & hard'),
-        scale('impact','Impact (1-10)','10 = massive')),
+        planMetric()? null : scale('impact','Impact (1-10)','10 = massive')),
       projStage(f)==='active'
         ? React.createElement('div',{className:'f-row',style:{marginTop:12}},
             React.createElement(Field,{label:'Committed due date',hint:'active means you commit to a date'}, React.createElement('input',{type:'date',className:'inp',value:f.dueDate||'',onChange:e=>up('dueDate',e.target.value)}),
@@ -3498,7 +3913,11 @@ function ProjectForm({initial, onSave, onClose, people, okrs, lockOkr}){
             (f.expStart&&projEndFrom(f.expStart,f))? React.createElement('div',{className:'tiny muted',style:{marginTop:-4}},'Expected to finish '+fmtDate(projEndFrom(f.expStart,f))) : null)
         : null),
     isClosedStatus(f.status) && React.createElement(Field,{label: f.status==='abandoned'?'Why we stopped':'Completion notes', hint: f.status==='abandoned'?'what led to stopping this, and what we learned (optional)':'what was the outcome, and what did we learn? (optional)'}, React.createElement('textarea',{className:'inp',value:f.completionNote||'',placeholder: f.status==='abandoned'?'We stopped because\u2026':'The result was\u2026 What we learned\u2026',onChange:e=>up('completionNote',e.target.value)})),
-    React.createElement('div',{style:{background:'var(--panel-2)',border:'1px solid var(--line)',borderRadius:10,padding:'12px 14px',margin:'4px 0 14px'}},
+    planMetric()? React.createElement('div',{style:{background:'var(--panel-2)',border:'1px solid var(--line)',borderRadius:10,padding:'12px 14px',margin:'4px 0 14px'}},
+      React.createElement('div',{className:'section-title',style:{margin:'0 0 10px',display:'flex',alignItems:'center',gap:6}}, React.createElement(Icon,{name:'target',size:13}),'Goals',
+        React.createElement('span',{className:'fhint','data-tip':'The goals this project is aimed at. It can be more than one, and it need not move the number itself: work that clears the way belongs under the goal it clears the way for.'},React.createElement(Icon,{name:'info',size:13}))),
+      React.createElement(GoalPick,{scIds:f.scIds,okrIds:f.okrIds,scImpact:f.scImpact,onImpact:(v)=>setF(x=>Object.assign({},x,{scImpact:v})),onChange:(sc,ok)=>setF(x=>Object.assign({},x,{scIds:sc,okrIds:ok}))}))
+    : React.createElement('div',{style:{background:'var(--panel-2)',border:'1px solid var(--line)',borderRadius:10,padding:'12px 14px',margin:'4px 0 14px'}},
       React.createElement('div',{className:'section-title',style:{margin:'0 0 10px',display:'flex',alignItems:'center',gap:6}},
         React.createElement(Icon,{name:'target',size:13}),'Alignment',
         React.createElement('span',{className:'fhint','data-tip':'Which objectives this project serves, and the specific success criteria it moves forward.'},React.createElement(Icon,{name:'info',size:13}))),
@@ -4249,7 +4668,7 @@ function ProjectDrawer({project}){
         React.createElement('div',{className:'crumb'},
           React.createElement('a',{onClick:()=>{nav.closeDrawer();nav.go('projects');}},'Projects'),
           React.createElement('span',null,React.createElement(Icon,{name:'chevron-right',size:12})),
-          linkedOkrs[0]?React.createElement('span',null,'O'+linkedOkrs[0].num+' '+linkedOkrs[0].theme):React.createElement('span',null,'Unlinked')),
+          planMetric()? React.createElement('span',null,(function(){ const gs=goalsOf(okrs).filter(x=>(project.scIds||[]).indexOf(x.id)>=0); return gs[0]? goalName(gs[0]) : 'Aimed at no goal'; })()) : (linkedOkrs[0]?React.createElement('span',null,'O'+linkedOkrs[0].num+' '+linkedOkrs[0].theme):React.createElement('span',null,'Unlinked'))),
         React.createElement('h1',{style:{fontSize:19,margin:'2px 0 8px',letterSpacing:'-.3px'}},
           React.createElement(InlineText,{value:project.name,placeholder:'Untitled project',
             onSave:(v)=>v&&A.saveProject({...project,name:v})})),
@@ -4285,8 +4704,9 @@ function ProjectDrawer({project}){
         (projStage(project)==='queued')? null : React.createElement(MetaRow,{k:'Due date'}, React.createElement(InlineDay,{value:project.dueDate,
           onSave:(v)=>A.saveProject({...project,dueDate:v}),
           render:(d)=>d? React.createElement(DueTag,{date:d,status:project.status}) : React.createElement('span',{className:'muted'},'No date')})),
-        React.createElement(MetaRow,{k:'Impact / effort'}, React.createElement('span',{style:{display:'inline-flex',gap:8,alignItems:'center'}},
-          React.createElement(InlinePick,{value:project.impact?String(project.impact):'',placeholder:'Impact -',
+        planMetric()? React.createElement(MetaRow,{k:'Impact'}, React.createElement(ProjImpactRow,{project})) : null,
+        React.createElement(MetaRow,{k:planMetric()?'Effort':'Impact / effort'}, React.createElement('span',{style:{display:'inline-flex',gap:8,alignItems:'center'}},
+          planMetric()? null : React.createElement(InlinePick,{value:project.impact?String(project.impact):'',placeholder:'Impact -',
             options:[1,2,3,4,5].map(n=>({id:String(n),label:'Impact '+n})),
             onSave:(v)=>A.saveProject({...project,impact:v?Number(v):null}),
             render:(v)=>v?React.createElement('span',{className:'eichip'},'Impact ',React.createElement('b',null,v)):React.createElement('span',{className:'muted tiny'},'no impact set')}),
@@ -4296,7 +4716,7 @@ function ProjectDrawer({project}){
             render:(v)=>v?React.createElement('span',{className:'eichip'},'LOE ',React.createElement('b',null,v)):React.createElement('span',{className:'muted tiny'},'no LOE set')}))),
         false&&React.createElement(MetaRow,{k:'Impact / effort'}, React.createElement('span',{style:{display:'inline-flex',gap:6}}, project.impact?React.createElement('span',{className:'eichip'},'Impact ',React.createElement('b',null,project.impact)):React.createElement('span',{className:'muted tiny'},'no impact set'), project.effort?React.createElement('span',{className:'eichip'},'LOE ',React.createElement('b',null,project.effort)):null)),
         React.createElement(MetaRow,{k:'Last activity'}, React.createElement('span',{className:isStale(project.lastActivity,project.status)?'tag-due over':''}, relTime(project.lastActivity), isStale(project.lastActivity,project.status)?'  - stale':'')),
-        React.createElement(MetaRow,{k:'Linked OKRs'}, React.createElement(InlineLinks,{ids:project.okrIds,
+        planMetric()? React.createElement(MetaRow,{k:'Goals'}, React.createElement(ProjGoalsInline,{project})) : React.createElement(MetaRow,{k:'Linked OKRs'}, React.createElement(InlineLinks,{ids:project.okrIds,
           options:okrs.filter(o=>!o.archived&&(o.status||'active')==='active').map(o=>({id:o.id,label:'O'+o.num+' '+o.theme})),
           onSave:(v)=>A.saveProject({...project,okrIds:v}),
           renderOne:(o)=>{ const full=maps.okr[o.id];
@@ -4305,7 +4725,7 @@ function ProjectDrawer({project}){
               React.createElement('span',{className:'jump',title:'Open this objective',
                 onClick:(e)=>{e.stopPropagation(); nav.openOkr(o.id);}},
                 React.createElement(Icon,{name:'arrow-up-right',size:11}))); }})),
-        (project.scIds||[]).length>0 && React.createElement(MetaRow,{k:'Drives'}, React.createElement('div',{className:'drv'}, linkedOkrs.flatMap(o=>(o.successCriteria||[]).filter(c=>(project.scIds||[]).includes(c.id))).map(c=>{ const x=projImpacts(project).find(i=>i.sc===c.id); const P=scParts(c);
+        !planMetric() && (project.scIds||[]).length>0 && React.createElement(MetaRow,{k:'Drives'}, React.createElement('div',{className:'drv'}, linkedOkrs.flatMap(o=>(o.successCriteria||[]).filter(c=>(project.scIds||[]).includes(c.id))).map(c=>{ const x=projImpacts(project).find(i=>i.sc===c.id); const P=scParts(c);
           return React.createElement('div',{key:c.id,className:'drv-row',title:scText(c)},
             React.createElement(Icon,{name:'check',size:11}),
             React.createElement('span',{className:'drv-n'},P.name+(P.goal? ': '+P.goal : '')),
@@ -4559,6 +4979,7 @@ function ProjectsView(){
   const guardedSaveProject=GC.save;
   const jump=PROJ_JUMP.f; if(jump) PROJ_JUMP.f=null;
   const [q,setQ]=useState(''); const [fOwner,setFOwner]=useState((jump&&jump.ownerId)||''); const [fHealth,setFHealth]=useState(''); const [fStatus,setFStatus]=useState((jump&&jump.status)||''); const [fOkr,setFOkr]=useState('');
+  const goalsAll=useGoals(); const goalTracks=useGoalTracks(goalsAll); const goalsByDept=goalByDept(goalsAll.filter(x=>x.status==='active'),goalTracks,goalTracks.depts||[]); const goalsOpen=[].concat.apply([],goalsByDept.map(x=>x.goals));
   const [fQueue,setFQueue]=useState((jump&&jump.queue)||'');
   const [sel,setSel]=useState({});
   const selIds=Object.keys(sel).filter(k=>sel[k]); const [add,setAdd]=useState(false); const [riskProj,setRiskProj]=useState(null); const [vmode,setVmode]=useState('table');
@@ -4586,7 +5007,7 @@ function ProjectsView(){
     if(fHealth && p.health!==fHealth) return false;
     if(fStatus && p.status!==fStatus) return false;
     if(fQueue && projStage(p)!==fQueue) return false;
-    if(fOkr && !(p.okrIds||[]).includes(fOkr)) return false;
+    if(fOkr && !(planMetric()? (p.scIds||[]) : (p.okrIds||[])).includes(fOkr)) return false;
     return true;
   });
   rows=sortByDue(rows);
@@ -4643,7 +5064,7 @@ function ProjectsView(){
     React.createElement('div',{className:'spread',style:{marginBottom:14,flexWrap:'wrap',gap:10}},
       React.createElement('div',{style:{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}},
         React.createElement('input',{className:'inp',style:{width:200},placeholder:'Search projects\u2026',value:q,onChange:e=>setQ(e.target.value)}),
-        React.createElement('select',{className:'inp',style:{width:'auto'},value:fOkr,onChange:e=>setFOkr(e.target.value)}, React.createElement('option',{value:''},'All objectives'), okrs.map(o=>React.createElement('option',{key:o.id,value:o.id},'O'+o.num+' '+o.theme))),
+        React.createElement('select',{className:'inp',style:{width:'auto'},value:fOkr,onChange:e=>setFOkr(e.target.value)}, React.createElement('option',{value:''},planMetric()?'All goals':'All objectives'), planMetric()? (goalsByDept.some(x=>x.dept)? goalsByDept.map(x=>React.createElement('optgroup',{key:x.dept||'none',label:x.dept||'Other'}, x.goals.map(q=>React.createElement('option',{key:q.id,value:q.id},goalName(q))))) : goalsOpen.map(x=>React.createElement('option',{key:x.id,value:x.id},goalName(x)))) : okrs.map(o=>React.createElement('option',{key:o.id,value:o.id},'O'+o.num+' '+o.theme))),
         React.createElement('select',{className:'inp',style:{width:'auto'},value:fOwner,onChange:e=>setFOwner(e.target.value)}, React.createElement('option',{value:''},'All owners'), people.map(p=>React.createElement('option',{key:p.id,value:p.id},p.name))),
         React.createElement('select',{className:'inp',style:{width:'auto'},value:fHealth,onChange:e=>setFHealth(e.target.value)}, React.createElement('option',{value:''},'All health'), HEALTH_ORDER.map(h=>React.createElement('option',{key:h,value:h},HEALTH[h].label))),
         React.createElement('select',{className:'inp',style:{width:'auto'},value:fQueue,onChange:e=>setFQueue(e.target.value)},
@@ -4669,7 +5090,7 @@ function ProjectsView(){
             React.createElement('input',{type:'checkbox','aria-label':'Select all shown',
               checked:rows.length>0&&rows.every(p=>sel[p.id]),
               onChange:e=>{ const v=e.target.checked; const n=Object.assign({},sel); rows.forEach(p=>{n[p.id]=v;}); setSel(n); }})),
-          ['Project','Owner','Objectives'].map(h=>React.createElement('th',{key:h},h)),
+          ['Project','Owner',planMetric()?'Goals':'Objectives'].map(h=>React.createElement('th',{key:h},h)),
           [['impact','Impact'],['effort','LOE']].map(([col,lab])=>React.createElement('th',{key:col,className:'c',style:{cursor:'pointer',whiteSpace:'nowrap'},title:'Sort by '+lab.toLowerCase(),onClick:()=>cycleSort(col)}, lab, sortEI&&sortEI.col===col?React.createElement(Icon,{name:sortEI.dir===-1?'chevron-down':'chevron-up',size:11,style:{marginLeft:2}}):null)),
           ['Health','Stage','Started','Due'].map(h=>React.createElement('th',{key:h},h)))),
         React.createElement('tbody',null, rows.map(p=>{
@@ -4688,7 +5109,7 @@ function ProjectsView(){
                   !isClosedStatus(p.status)&&canActivate(p)&&React.createElement('button',{className:'btn sm'+(isActiveProj(p)?'':' ghost'),style:{padding:'1px 8px',fontSize:10.5},title:isActiveProj(p)?'Deactivate - back to the queue':'Activate',onClick:(e)=>{e.stopPropagation();toggleQueue(p);}}, isActiveProj(p)?'Deactivate':boltLabel('Activate',11))),
                 )),
             React.createElement('td',null, maps.person[p.ownerId]?React.createElement('span',{style:{display:'inline-flex',gap:6,alignItems:'center'}},React.createElement(Avatar,{person:maps.person[p.ownerId],size:'sm'}),maps.person[p.ownerId].name.split(' ')[0]):React.createElement('span',{className:'muted tiny'},'\u2014')),
-            React.createElement('td',null, okrChips.map(o=>React.createElement('span',{key:o.id,className:'pill-s s-navy',style:{marginRight:4,marginBottom:3},title:'O'+o.num+' \u00b7 '+(o.theme||o.objective||'')},'O'+o.num))),
+            React.createElement('td',null, planMetric()? React.createElement(ProjGoalChips,{project:p,goals:goalsAll,tracks:goalTracks}) : okrChips.map(o=>React.createElement('span',{key:o.id,className:'pill-s s-navy',style:{marginRight:4,marginBottom:3},title:'O'+o.num+' \u00b7 '+(o.theme||o.objective||'')},'O'+o.num))),
             React.createElement('td',{className:'c'}, p.impact?React.createElement('span',{className:'eichip',title:'Impact (1-10)'},React.createElement('b',null,p.impact)):React.createElement('span',{className:'muted tiny'},'\u2014')),
             React.createElement('td',{className:'c'}, p.effort?React.createElement('span',{className:'eichip',title:'Level of effort (1-10)'},React.createElement('b',null,p.effort)):React.createElement('span',{className:'muted tiny'},'\u2014')),
             React.createElement('td',null, isClosedStatus(p.status)
@@ -4701,18 +5122,18 @@ function ProjectsView(){
       rows.length===0 && React.createElement('div',{className:'empty'},'No projects match these filters.'))
     : (function(){
         const sortedOkrs=[...okrs].sort((a,b)=>(a.num||99)-(b.num||99));
-        const groups=sortedOkrs.map(o=>({o,items:rows.filter(p=>(p.okrIds||[]).includes(o.id))})).filter(g=>g.items.length);
-        const unlinked=rows.filter(p=>!(p.okrIds||[]).some(id=>maps.okr[id]));
+        const groups=planMetric()? goalsOpen.map(x=>({o:{id:x.id,num:'',theme:goalName(x)},items:rows.filter(p=>(p.scIds||[]).includes(x.id))})).filter(g=>g.items.length) : sortedOkrs.map(o=>({o,items:rows.filter(p=>(p.okrIds||[]).includes(o.id))})).filter(g=>g.items.length);
+        const unlinked=planMetric()? rows.filter(p=>!(p.scIds||[]).some(id=>goalsOpen.some(x=>x.id===id))) : rows.filter(p=>!(p.okrIds||[]).some(id=>maps.okr[id]));
         return React.createElement('div',null,
           rows.length===0 && React.createElement('div',{className:'empty card',style:{padding:36}},'No projects match these filters.'),
           groups.map(g=>React.createElement('div',{key:g.o.id,style:{marginBottom:22}},
             React.createElement('div',{style:{display:'flex',gap:8,alignItems:'center',margin:'0 0 9px'}},
-              React.createElement('span',{className:'pill-s s-navy'},'O'+g.o.num),
+              planMetric()? React.createElement('span',{style:{display:'inline-flex',color:'var(--accent-700)'}},React.createElement(Icon,{name:'trending-up',size:14})) : React.createElement('span',{className:'pill-s s-navy'},'O'+g.o.num),
               React.createElement('span',{style:{fontWeight:700,fontSize:15,letterSpacing:'-.2px'}},g.o.theme),
               React.createElement('span',{className:'tiny muted'},g.items.length+' project'+(g.items.length>1?'s':''))),
             g.items.map(p=>projCard(p)))),
           unlinked.length>0 && React.createElement('div',{style:{marginBottom:22}},
-            React.createElement('div',{style:{fontWeight:700,fontSize:15,margin:'0 0 9px'}},'Not linked to an objective'),
+            React.createElement('div',{style:{fontWeight:700,fontSize:15,margin:'0 0 9px'}},planMetric()?'Aimed at no goal':'Not linked to an objective'),
             unlinked.map(p=>projCard(p))));
       })(),
     add && React.createElement(ProjectForm,{people,okrs,onClose:()=>setAdd(false),onSave:guardedSaveProject}),
@@ -4989,6 +5410,734 @@ function ClampText({text}){
   return React.createElement('div',null,
     React.createElement('div',{style:Object.assign({},base,clamp)}, text),
     long && React.createElement('span',{className:'linkish tiny',style:{display:'inline-block',marginTop:4},onClick:()=>setOpen(o=>!o)}, open?'view less':'view more'));
+}
+/* ============================================================
+   METRIC GOALS: the pieces every goal surface shares
+   ============================================================ */
+function useGoals(){ const { okrs } = useGtm(); return useMemo(()=>goalsOf(okrs),[okrs]); }
+function useGoalTracks(goals){ const W=useWbr(); const view=useGoalView(); const { projects } = useGtm(); return useMemo(()=>{ const m={}; (goals||[]).forEach(g=>{ m[g.id]=goalTrack(g,W,undefined,view[g.id],projects); }); Object.defineProperty(m,'depts',{value:goalDepts(W,goals),enumerable:false}); return m; },[goals,view,projects,W.metricMap,W.timeline,W.resolver,W.periods,W.secMap,W.S]); }
+/* THE WINDOW, AS A CONTROL. The small label that says which window a number is read through is also how it
+   is changed: on a tile it opens the list, on an opened goal the windows sit side by side.
+   - GoalWin / GoalWinSeg: the window "now" is read through. One person's look (goalViewSet): nothing is saved.
+   - GoalStartWin: the window the STARTING value is read through. That is part of the goal, so it is saved
+     (criterion.sbasis), and only where the person may edit the goal. */
+function GoalWinChip({k, opts, title, onPick, sm}){ const W0=GOAL_WIN[k]||GOAL_WIN.cur;
+  if(!onPick || opts.length<2) return React.createElement('span',{className:'gwin still'+(sm?' sm':''),title:title||W0.full},W0.label);
+  return React.createElement('span',{className:'gwin'+(sm?' sm':''),title:title||W0.full},
+    React.createElement('span',{className:'gwin-l'},W0.label), React.createElement(Icon,{name:'chevron-down',size:sm?9:10,strokeWidth:2.6}),
+    React.createElement('select',{'aria-label':title||'Trend window',value:k,onClick:e=>e.stopPropagation(),onChange:e=>onPick(e.target.value)},
+      opts.map(o=>React.createElement('option',{key:o,value:o},GOAL_WIN[o].full)))); }
+function GoalWin({goal, T}){ if(!T||!T.m) return null;
+  return React.createElement(GoalWinChip,{k:T.win, opts:goalWindows(T.m), onPick:(k)=>goalViewSet(goal.id, k===T.own? '' : k)}); }
+function GoalWinSeg({goal, T}){ if(!T||!T.m) return null; const opts=goalWindows(T.m); if(opts.length<2) return null;
+  return React.createElement('div',{className:'seg sm gwin-seg',role:'group','aria-label':'Trend window'},
+    opts.map(k=>React.createElement('button',{key:k,type:'button',className:T.win===k?'on':'',title:GOAL_WIN[k].full,'aria-pressed':T.win===k,onClick:()=>goalViewSet(goal.id, k===T.own? '' : k)},GOAL_WIN[k].label))); }
+function goalCritSave(goal, A, patch){ const o=goal.o; A.saveOkr(Object.assign({},o,{successCriteria:(o.successCriteria||[]).map(c=>(c&&c.id===goal.id)? Object.assign({},c,patch) : c)})); }
+/* THE STARTING POINT, AS A SETTING OF THE GOAL. Opened from the goal, never adjusted on the tile: when the goal
+   starts (its first project, or a day), and how the metric is read ON THAT DAY - the reading taken then, or the
+   trailing average as it stood then. The number it gives is shown before anything is saved. */
+const GOAL_START_WIN={cur:'Reading that day',t30:'T30',t60:'T60',t90:'T90',t180:'T180'};
+function goalStartText(T){ const w=GOAL_WIN[T.swin]||GOAL_WIN.cur; return (T.swin==='cur'? 'Reading' : w.full)+(T.baseAt? ' as of '+fmtDate(T.baseAt) : ''); }
+function GoalStartModal({goal, onClose}){
+  const { A, projects } = useGtm(); const W=useWbr(); const m=scMetricOf(goal.c,W); const today=todayStr();
+  const [st,setSt]=useState(()=>({sfrom:goal.c.sfrom==='date'?'date':'', start:goal.start||today, sbasis:goalStartBasisOf(goal.c,m)}));
+  const [fresh,setFresh]=useState(false);
+  const P=useMemo(()=>goalTrack(Object.assign({},goal,{start:st.start,c:Object.assign({},goal.c,{sfrom:st.sfrom,start:st.start,sbasis:st.sbasis})}),W,undefined,undefined,projects),[st,goal,projects,W.timeline,W.resolver,W.periods]);
+  const byProj=st.sfrom!=='date'; const f=m.fmt; const wins=goalWindows(m);
+  const save=()=>{ goalCritSave(goal,A,{sfrom:st.sfrom, start:st.start, sbasis:st.sbasis}); onClose(); };
+  if(fresh) return React.createElement(GoalRestartModal,{goal,onClose:()=>{ setFresh(false); onClose(); },onBack:()=>setFresh(false)});
+  return React.createElement(Modal,{title:'Starting point',onClose,
+    footer:[React.createElement('button',{key:'f',className:'btn ghost',style:{marginRight:'auto'},onClick:()=>setFresh(true)},iLabel('rotate-ccw','Start again from today',13)),
+      React.createElement('button',{key:'c',className:'btn',onClick:onClose},'Cancel'), React.createElement('button',{key:'s',className:'btn primary',onClick:save},'Save')]},
+    React.createElement('div',{className:'gs-read'}, React.createElement('b',null,P.base!=null? wbrFmtV(P.base,f) : '\u2014'), React.createElement('span',null,P.base!=null? goalStartText(P) : 'No readings yet')),
+    React.createElement(Field,{label:'Starts'}, React.createElement('div',{className:'gf-start'},
+      React.createElement('div',{className:'seg'},
+        React.createElement('button',{type:'button',className:byProj?'on':'',onClick:()=>setSt(x=>Object.assign({},x,{sfrom:''}))},'First project'),
+        React.createElement('button',{type:'button',className:byProj?'':'on',onClick:()=>setSt(x=>Object.assign({},x,{sfrom:'date',start:P.start||x.start}))},'Date')),
+      React.createElement('input',{type:'date',className:'inp','aria-label':'Start date',disabled:byProj,value:byProj? (P.start||'') : (st.start||''),onChange:e=>{ const v=e.target.value; setSt(x=>Object.assign({},x,{start:v})); }}))),
+    wins.length>1? React.createElement(Field,{label:'Measured as'}, React.createElement('div',{className:'seg'}, wins.map(k=>React.createElement('button',{key:k,type:'button',className:st.sbasis===k?'on':'',title:k==='cur'? 'The reading taken that day' : GOAL_WIN[k].full+', as it stood that day',onClick:()=>setSt(x=>Object.assign({},x,{sbasis:k}))},GOAL_START_WIN[k])))) : null);
+}
+/* A FRESH START: progress measured from today. For this goal, or for every goal the person may edit. */
+function GoalRestartModal({goal, onClose, onBack}){
+  const { A, okrs } = useGtm(); const PM=usePerms(); const today=todayStr();
+  const mine=goalsOf(okrs).filter(g=>g.status==='active' && g.metricId && PM.mayEdit('objective',g.o).ok);
+  const one=()=>{ goalCritSave(goal,A,goalRestartCrit({},today)); onClose(); };
+  const all=()=>{ const by={}; mine.forEach(g=>{ (by[g.o.id]=by[g.o.id]||{o:g.o,ids:{}}).ids[g.id]=1; });
+    Object.keys(by).forEach(k=>{ const o=by[k].o; A.saveOkr(Object.assign({},o,{successCriteria:(o.successCriteria||[]).map(c=>(c&&by[k].ids[c.id])? goalRestartCrit(c,today) : c)})); }); onClose(); };
+  return React.createElement(Modal,{title:'Start again from today',onClose,
+    footer:[React.createElement('button',{key:'c',className:'btn',onClick:onBack||onClose},'Cancel'),
+      mine.length>1? React.createElement('button',{key:'a',className:'btn',onClick:all},'All '+mine.length+' goals') : null,
+      React.createElement('button',{key:'o',className:'btn primary',onClick:one},'This goal')]},
+    React.createElement('div',{style:{fontWeight:700}},goalName(goal)));
+}
+/* the plan in a line: where the projects get the metric to, when, and how that sits against the target */
+function goalPlanBits(T, goal){ const P=T.plan, f=T.m.fmt; if(!P || goal.status!=='active' || !T.hasT || T.cur==null || T.state==='reached') return null;
+  if(!P.n) return {tone:'warn', main:'No projects', bits:[]};
+  if(P.to==null) return {tone:'warn', main:'No expected impact yet', bits:[P.n+' project'+(P.n===1?'':'s')]};
+  const bits=[]; bits.push(P.meets? 'meets the target' : goalDist(P.short,f)+' short');
+  if(P.late) bits.push('after the due date'); if(P.nolift) bits.push(P.nolift+' with no impact set'); if(P.undated) bits.push(P.undated+' undated');
+  return {tone:(P.meets&&!P.late)? 'ok' : 'warn', main:'Projects reach '+wbrFmtV(P.to,f)+(P.at? ' by '+fmtDateShort(P.at) : ''), bits}; }
+function GoalPlanLine({T, goal}){ const B=goalPlanBits(T,goal); if(!B) return null;
+  return React.createElement('div',{className:'gplan '+B.tone}, React.createElement(Icon,{name:'chart-gantt',size:13}), React.createElement('b',null,B.main), B.bits.map((x,i)=>React.createElement('span',{key:i},x))); }
+/* what one project is expected to add to a goal: typed where the plan is read */
+function GoalLift({goal, project, T, step}){
+  const { A } = useGtm(); const ro=useContext(ReadOnlyCtx); const m=T.m; const x=projImpacts(project).find(i=>i.sc===goal.id);
+  const shown=x? impText(x,m.fmt) : ''; const [t,setT]=useState(null); const open=!isClosedStatus(project.status);
+  const commit=()=>{ if(t==null) return; const raw=String(t).trim(); setT(null); const r=raw? impParse(raw,m,x&&x.u) : {v:null,u:'abs'};
+    if(raw && (r.v==null||r.v===''||!isFinite(Number(r.v)))) return;
+    const rest=(Array.isArray(project.scImpact)? project.scImpact : []).filter(y=>y&&y.sc!==goal.id);
+    A.saveProject(Object.assign({},project,{scImpact: raw&&Number(r.v)!==0? rest.concat([{sc:goal.id,v:Number(r.v),u:r.u,t:raw}]) : rest})); };
+  if(ro||!open) return shown? React.createElement('span',{className:'glift ro'},shown) : React.createElement('span',{className:'glift ro none'});
+  return React.createElement('span',{className:'glift-w',onClick:e=>e.stopPropagation()},
+    React.createElement('input',{className:'glift'+(shown||t?'':' none'),value:t!=null? t : shown,placeholder:'Impact','aria-label':'Expected impact of '+project.name,title:'What this project is expected to add',
+      onFocus:e=>{ setT(shown.replace('\u2212','-')); const el=e.target; setTimeout(()=>{ try{ el.select(); }catch(_){} },0); },onChange:e=>setT(e.target.value),onBlur:commit,onKeyDown:e=>{ if(e.key==='Enter') e.target.blur(); if(e.key==='Escape'){ setT(null); e.target.blur(); } }}),
+    React.createElement('span',{className:'glift-to'},(step&&step.to!=null)? '\u2192 '+wbrFmtV(step.to,m.fmt) : '')); }
+/* THE PROJECT'S IMPACT, in the metric edition: what it is expected to add to each goal it is aimed at. */
+function ProjImpactRow({project}){ const goals=useGoals(); const T=useGoalTracks(goals); const mine=goals.filter(g=>(project.scIds||[]).indexOf(g.id)>=0 && T[g.id] && T[g.id].m);
+  if(!mine.length) return React.createElement('span',{className:'muted tiny'},'Aim it at a goal first');
+  return React.createElement('div',{className:'pimp'}, mine.map(g=>React.createElement('div',{key:g.id,className:'pimp-r'},
+    React.createElement(GoalLift,{goal:g,project,T:T[g.id],step:(T[g.id].plan? T[g.id].plan.steps.find(z=>z.p.id===project.id) : null)}), React.createElement('span',{className:'pimp-n',title:scText(g.c)},goalName(g))))); }
+/* A DEPARTMENT'S COLOUR: the halo of its goals' tiles, so who owns what reads at a glance. Chosen in Settings
+   (meta.workspace.deptColors, department -> a key of GOAL_HALOS); unset, a tile keeps the house seafoam. */
+const GOAL_HALOS=[['sea','Seafoam','141,210,209'],['blue','Blue','96,165,250'],['indigo','Indigo','129,140,248'],['violet','Violet','192,132,252'],['rose','Rose','251,113,133'],['amber','Amber','245,180,60'],['green','Green','74,196,128'],['slate','Slate','148,163,184']];
+function goalHaloOf(meta, dept){ const k=(((meta||{}).workspace||{}).deptColors||{})[dept||'']; const h=GOAL_HALOS.find(x=>x[0]===k); return (h&&h[0]!=='sea')? h[2] : ''; }
+function GoalDeptSettings(){
+  const g=useGtm(); const W=useWbr(); const goals=useGoals(); const meta=g.state.meta||{}; const cur=((meta.workspace||{}).deptColors)||{};
+  const depts=goalDepts(W,goals);
+  const set=(d,k)=>g.writeMeta({workspace:Object.assign({}, meta.workspace||{}, {deptColors:Object.assign({},cur,{[d]:k})})});
+  return React.createElement('div',{className:'spage'},
+    React.createElement(AdminCard,{title:'Departments',desc:'The colour around each department\u2019s goals.'},
+      depts.length? depts.map(d=>React.createElement(SettingRow,{key:d,label:d},
+        React.createElement('div',{className:'halo-pick',role:'radiogroup','aria-label':d+' colour'}, GOAL_HALOS.map(h=>React.createElement('button',{key:h[0],type:'button',role:'radio','aria-checked':(cur[d]||'sea')===h[0],title:h[1],'aria-label':h[1],className:'halo-sw'+((cur[d]||'sea')===h[0]?' on':''),style:{'--halo':h[2]},onClick:()=>set(d,h[0])})))))
+        : React.createElement('div',{className:'tiny muted'},'No departments yet.'))); }
+/* THE PLANNING MODEL, AS A WORKSPACE SETTING (meta.workspace.planModel). One switch for everyone: plan by
+   objectives, or plan by metrics. The same records sit under both, so switching loses nothing. Only the
+   workspace owner and people who manage access can flip it, and it asks first. */
+function PlanModelSetting(){
+  const g=useGtm(); const PM=usePerms(); const meta=g.state.meta||{}; const cur=planMetric()? 'metric' : 'okr'; const [ask,setAsk]=useState('');
+  const may=PM.isOwner || PM.can('access.manage').allow;
+  const opts=[['okr','Objectives','Plan by objective. Each objective carries its success criteria, and projects sit under the objective.',['Objectives','Success criteria','Projects']],
+    ['metric','Metrics','Plan by metric. Each goal is one metric with a target and a date, and the projects aimed at it roll up to show where they get it.',['Metric goals','Target and date','Projects and their impact']]];
+  const go=()=>{ g.writeMeta({workspace:Object.assign({}, meta.workspace||{}, {planModel:ask})}); setAsk(''); };
+  return React.createElement('div',{className:'spage'},
+    React.createElement(AdminCard,{title:'Planning model',desc:'How this workspace plans. It changes the whole OKR section for everyone at once. Nothing is deleted either way: the same objectives, metrics and projects sit under both.'},
+      React.createElement('div',{className:'pm-opts',role:'radiogroup','aria-label':'Planning model'}, opts.map(o=>React.createElement('button',{key:o[0],type:'button',role:'radio','aria-checked':cur===o[0],disabled:!may&&cur!==o[0],className:'pm-opt'+(cur===o[0]?' on':''),onClick:()=>{ if(may&&cur!==o[0]) setAsk(o[0]); }},
+        React.createElement('span',{className:'pm-h'}, React.createElement('b',null,o[1]), cur===o[0]? React.createElement('span',{className:'pm-now'},React.createElement(Icon,{name:'check',size:12,strokeWidth:3}),'In use') : null),
+        React.createElement('span',{className:'pm-d'},o[2]),
+        React.createElement('span',{className:'pm-steps'}, o[3].map((x,i)=>React.createElement('span',{key:i},x)))))),
+      may? null : React.createElement('div',{className:'tiny muted',style:{marginTop:10}},'Only a workspace admin can change this.')),
+    ask? React.createElement(Modal,{title:'Switch the whole workspace to '+(ask==='metric'?'Metrics':'Objectives')+'?',onClose:()=>setAsk(''),
+      footer:[React.createElement('button',{key:'c',className:'btn',onClick:()=>setAsk('')},'Cancel'), React.createElement('button',{key:'s',className:'btn primary',onClick:go},'Switch everyone')]},
+      React.createElement('p',{style:{margin:0,fontSize:14,lineHeight:1.5}}, ask==='metric'? 'Everyone will see Goals in place of Objectives, straight away. Each success criterion becomes a goal of its own, and projects are aimed at goals.' : 'Everyone will see Objectives in place of Goals, straight away. Goals made on their own show as objectives with one success criterion.', ' Nothing is deleted, and you can switch back.')) : null); }
+/* THE STATUS, AND EVERYTHING BEHIND IT. The tile says one thing - on pace, behind - and the figures that make
+   it so sit in a bubble on the status itself: hover it, or click or tap to hold it open. */
+function goalFacts(T, goal){ if(!T||!T.m) return []; const f=T.m.fmt; const out=[]; const add=(k,v,s,tone)=>{ if(v) out.push({k,v,s:s||'',tone:tone||''}); };
+  add('Now', T.cur!=null? wbrFmtV(T.cur,f) : '', T.tr&&T.tr.last? ((GOAL_WIN[T.win]||GOAL_WIN.cur).full+' \u00b7 as of '+fmtDateShort(T.tr.last.date)) : '');
+  add('Start', T.base!=null? wbrFmtV(T.base,f) : '', T.base!=null? goalStartText(T) : '');
+  add('Target', T.hasT? wbrFmtV(T.target,f) : '', goal.due? 'by '+fmtDate(goal.due)+((goal.status==='active'&&T.left!=null)? ' \u00b7 '+goalDaysLeft(T) : '') : 'no due date', (T.left!=null&&T.left<0&&goal.status==='active')? 'bad' : '');
+  if(T.hasT&&T.prog!=null) add('Progress', wbrTrim(Math.max(0,T.prog)*100,0)+'%', 'of the way from start to target');
+  if(T.paceNow!=null&&(T.state==='on'||T.state==='behind')) add('Pace today', wbrFmtV(goalRound(T.paceNow,f),f), goalLine(T), T.state==='behind'? 'warn' : 'ok');
+  const B=goalPlanBits(T,goal); if(B) add('Projects', (T.plan&&T.plan.to!=null)? wbrFmtV(T.plan.to,f) : '\u2014', (T.plan&&T.plan.to!=null)? [T.plan.at? 'by '+fmtDateShort(T.plan.at) : ''].concat(B.bits).filter(Boolean).join(' \u00b7 ') : [B.main].concat(B.bits).join(' \u00b7 '), B.tone);
+  return out; }
+function GoalPill({T, style, goal}){
+  const [pos,setPos]=useState(null); const [held,setHeld]=useState(false); const ref=useRef(null);
+  const facts=goal? goalFacts(T,goal) : [];
+  const place=()=>{ const el=ref.current; if(!el) return; const r=el.getBoundingClientRect(); const w=Math.min(300,window.innerWidth-16); let x=Math.max(8,Math.min(r.left,window.innerWidth-w-8)); const below=r.bottom+8; const up=(window.innerHeight-below)<(facts.length*44+30) && r.top>(facts.length*44+30); setPos({x,w,y:up? null : below,b:up? (window.innerHeight-r.top+8) : null}); };
+  useEffect(()=>{ if(!pos) return; const off=(e)=>{ if(e&&e.type==='mousedown'&&ref.current&&ref.current.contains(e.target)) return; setPos(null); setHeld(false); };
+    window.addEventListener('scroll',off,true); window.addEventListener('resize',off); document.addEventListener('mousedown',off); const key=(e)=>{ if(e.key==='Escape') off(); }; document.addEventListener('keydown',key);
+    return ()=>{ window.removeEventListener('scroll',off,true); window.removeEventListener('resize',off); document.removeEventListener('mousedown',off); document.removeEventListener('keydown',key); }; },[!!pos]);
+  if(!facts.length) return React.createElement('span',{className:'pill-s '+T.cls,style}, T.label);
+  return React.createElement('span',{ref,className:'pill-s gpill '+T.cls+(pos?' open':''),style,tabIndex:0,role:'button','aria-expanded':!!pos,
+      onMouseEnter:()=>{ if(!held) place(); }, onMouseLeave:()=>{ if(!held) setPos(null); }, onFocus:()=>{ if(!pos) place(); }, onBlur:()=>{ setPos(null); setHeld(false); },
+      onClick:(e)=>{ e.stopPropagation(); if(held){ setHeld(false); setPos(null); } else { setHeld(true); place(); } }, onKeyDown:(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); e.currentTarget.click(); } }},
+    T.label,
+    pos? ReactDOM.createPortal(React.createElement('div',{className:'gpop',role:'tooltip',style:{left:pos.x,width:pos.w,top:pos.y!=null? pos.y : undefined,bottom:pos.b!=null? pos.b : undefined}},
+      facts.map(r=>React.createElement('div',{key:r.k,className:'gpop-r'}, React.createElement('span',{className:'gpop-k'},r.k), React.createElement('span',{className:'gpop-v'}, React.createElement('b',null,r.v), r.s? React.createElement('i',{className:r.tone},r.s) : null)))), document.body) : null); }
+/* THE PROGRESS BAR. The fill is how far the metric has come from where it started to its target. The
+   tick is where the pace line says it should be today: fill short of the tick is behind pace. */
+function GoalBullet({T, ends, goal}){ const planAt=(T&&T.plan&&T.plan.to!=null&&T.span&&goal&&goal.status==='active')? Math.max(0,Math.min(100,(T.plan.to-T.base)/T.span*100)) : null; const ok=!!(T&&T.base!=null&&T.target!=null&&T.cur!=null); const f=(T&&T.m)? T.m.fmt : 'num';
+  const p=ok? Math.max(0,Math.min(1,T.prog||0)) : 0; const tick=(ok&&T.tf!=null&&(T.state==='on'||T.state==='behind'))? T.tf : null;
+  return React.createElement('div',{className:'gb'+(ok?'':' off')},
+    React.createElement('div',{className:'gb-track',title: ok? (wbrTrim(Math.max(0,T.prog||0)*100,0)+'% of the way from '+wbrFmtV(T.base,f)+' to '+wbrFmtV(T.target,f)) : undefined},
+      React.createElement('span',{className:'gb-fill'+((T&&(T.state==='reached'||T.met))?' done':''),style:{width:(p*100)+'%'}}),
+      (ok&&planAt!=null&&planAt>p*100)? React.createElement('span',{className:'gb-plan',style:{left:(p*100)+'%',width:(planAt-p*100)+'%'},title:'Where the projects get it to: '+wbrFmtV(T.plan.to,f)}) : null,
+      tick!=null? React.createElement('span',{className:'gb-tick',style:{left:(tick*100)+'%'},title:'The pace line today: '+wbrFmtV(goalRound(T.paceNow,f),f)}) : null),
+    (ends&&ok)? React.createElement('div',{className:'gb-ends'}, React.createElement('span',{className:'gb-start',title:goalStartText(T)+'\nStarted '+fmtDate(T.start)+(T.startProject? ', when '+T.startProject.name+' started' : '')}, wbrFmtV(T.base,f)+' at the start'), React.createElement('span',null,wbrFmtV(T.target,f))) : null); }
+/* the metric picker, with the segment filter inside the open menu - the same one the criteria editor uses */
+function MetricPick({onPick, exclude}){
+  const W=useWbr();
+  const all=useMemo(()=>(W.metrics||[]).filter(m=>!m.archived).map(m=>{ const lbl=(W.secMap[m.sec]||{}).label||m.sec; const g=scSegOf(lbl); return {id:m.id,name:m.name,secLabel:lbl,dept:g.dept,seg:g.seg}; }),[W.metrics,W.secMap]);
+  const segs=useMemo(()=>{ const order=[]; (W.S.sections||[]).forEach(x=>{ const g=scSegOf(x.label||x.id).seg; if(g && order.indexOf(g)<0) order.push(g); }); all.forEach(o=>{ if(o.seg && order.indexOf(o.seg)<0) order.push(o.seg); });
+    const out=order.map(g=>({id:g,label:g,n:all.filter(o=>o.seg===g).length})).filter(x=>x.n>0); const other=all.filter(o=>!o.seg).length; if(out.length && other) out.push({id:'__other',label:'Other',n:other}); return out; },[all,W.S.sections]);
+  const [seg,setSegRaw]=useState(()=>{ try{ return localStorage.getItem('cirri_sc_seg')||''; }catch(e){ return ''; } });
+  const setSeg=(v)=>{ setSegRaw(v); try{ localStorage.setItem('cirri_sc_seg',v); }catch(e){} };
+  const segOn=segs.some(x=>x.id===seg)? seg : '';
+  const opts=useMemo(()=>all.filter(o=> !segOn || (segOn==='__other'? !o.seg : o.seg===segOn))
+    .map(o=>({id:o.id, label:(segOn&&segOn!=='__other')? scNameIn(o.name,segOn) : o.name, sub:(segOn&&segOn!=='__other')? o.dept : o.secLabel}))
+    .sort((a,b)=>String(a.sub).localeCompare(String(b.sub)) || String(a.label).localeCompare(String(b.label))),[all,segOn]);
+  const head=segs.length>1? React.createElement('div',{className:'sce-segs',role:'group','aria-label':'Filter metrics by segment'},
+    React.createElement('span',{className:'sce-segs-l'},'Segment'),
+    [{id:'',label:'All',n:all.length}].concat(segs).map(x=>React.createElement('button',{key:x.id||'all',type:'button',className:'sce-seg'+(segOn===x.id?' on':''),'aria-pressed':segOn===x.id,onClick:()=>setSeg(x.id)}, x.label, React.createElement('span',{className:'sce-seg-n'},x.n)))) : null;
+  return React.createElement(SearchSelect,{header:head,options:opts.filter(o=>(exclude||[]).indexOf(o.id)<0),value:'',onChange:v=>{ if(v) onPick(v); },placeholder: all.length? 'Pick a Business Review metric\u2026' : 'No metrics yet - make the first one'});
+}
+/* ---------------- New goal / Edit goal ---------------- */
+function GoalForm({goal, onClose, onCreate}){
+  const { okrs, people, me, A, projects } = useGtm(); const W=useWbr(); const PMx=usePerms(); const canNew=PMx.can('metric.create').allow;
+  const today=todayStr(); const c0=goal? goal.c : null;
+  const [f,setF]=useState(()=> goal
+    ? {metricId:(scMetricOf(c0,W)? c0.metricId : ''), goalText:c0.goalText!=null? c0.goalText : (c0.goal!=null&&c0.goal!==''? String(c0.goal) : ''), goal:(c0.goal!=null&&c0.goal!==''&&isFinite(Number(c0.goal)))? Number(c0.goal) : null, start:goal.start||'', sfrom:c0.sfrom==='date'?'date':'', due:goal.due||'', ownerId:goal.ownerId||'', why:goal.why||'', basis:c0.basis||'', dept:c0.dept||'', mode:'value', chg:'', chgU:'pct'}
+    : {metricId:'', goalText:'', goal:null, start:today, sfrom:'', due:'', ownerId:me||'', why:'', basis:'', dept:'', mode:'value', chg:'', chgU:'pct'});
+  const up=(k,v)=>setF(s=>Object.assign({},s,{[k]:v}));
+  const [newM,setNewM]=useState(false);
+  const m=f.metricId? W.metricMap[f.metricId] : null;
+  const wins=m? goalWindows(m) : []; const basisAuto=m? goalBasisAuto(m) : 't90', basis=m? goalBasisOf({basis:f.basis},m) : basisAuto;
+  const tr=useMemo(()=>m? goalSeries(W,m,basis) : {pts:[],last:null},[m,basis,W.timeline,W.resolver,W.periods]);
+  const pts=tr.pts; const cur=tr.last? tr.last.pace : null;
+  const deptAuto=m? goalDeptOf(null,m,W) : ''; const depts=goalDepts(W,goalsOf(okrs)); const deptVal=f.dept||deptAuto;
+  const own={basis:(m&&basis!==basisAuto)? basis : '', dept:(f.dept&&f.dept!==deptAuto)? f.dept : ''};   /* kept on the goal only where it differs from what the metric says */
+  /* where it starts: the first project's start unless a day was chosen; the starting value keeps the window it was given */
+  const pStart=goal? goalStartOf({id:goal.id,start:'',c:{}},projects) : {from:'date',date:''}; const byProj=f.sfrom!=='date';
+  const startEff=(byProj&&pStart.from==='proj')? pStart.date : (f.start||today);
+  const sbKeep=(goal&&c0.metricId===f.metricId)? (c0.sbasis||'') : ''; const swin=m? goalStartBasisOf({basis:f.basis,sbasis:sbKeep},m) : basis;
+  const ptsS=useMemo(()=>(m&&swin!==basis)? goalSeries(W,m,swin).pts : null,[m,swin,basis,W.timeline,W.resolver,W.periods]);
+  const base=pts.length? goalBaseAt(ptsS||pts,startEff) : null;
+  /* "improve by": the change is read off where the metric stood at the start, in the direction that is good for it */
+  const chg=impParse(f.chg, m? Object.assign({},m,{fmt:m.fmt}) : null, f.chgU);
+  const fromChg=(m&&base!=null&&chg.v!=null)? impApply(base,{v:chg.v,u:chg.u}) : null;
+  const target= f.mode==='change'? fromChg : f.goal;
+  const badVal= f.mode==='value'? (String(f.goalText).trim()!==''&&f.goal==null) : (String(f.chg).trim()!==''&&chg.v==null);
+  const used=goalsOf(okrs).filter(g=>!goal||g.id!==goal.id).filter(g=>g.status==='active').map(g=>g.metricId).filter(Boolean);
+  const valid=!!m && target!=null && isFinite(target) && !(startEff&&f.due&&f.due<=startEff);
+  const pickMetric=(id)=>{ const mm=W.metricMap[id]||(W.metrics||[]).find(x=>x.id===id)||{}; setF(s=>Object.assign({},s,{metricId:id,basis:'',dept:''}, (s.goal==null&&s.mode==='value'&&mm.goalDefault!=null)? {goal:Number(mm.goalDefault),goalText:String(mm.goalDefault)} : {})); };
+  const save=()=>{ if(!valid) return; const t= f.mode==='change'? (Math.abs(target)>=1000? Math.round(target) : Math.round(target*100)/100) : Math.round(target*1e6)/1e6; const gt= f.mode==='change'? String(t) : f.goalText;
+    if(!goal){ const crit={id:uid('sc'),text:'',metricId:f.metricId,goal:t,goalText:gt,start:f.start||today,sfrom:f.sfrom==='date'?'date':'',basis:own.basis,dept:own.dept};
+      onCreate({mg:true,theme:m.name,objective:f.why.trim(),baseline:'',ownerId:f.ownerId||'',timeframe:f.due||'',successCriteria:[crit],num:(okrs.length? Math.max.apply(null,okrs.map(x=>Number(x.num)||0))+1 : 1)}); }
+    else { const o=goal.o; const oldName=SCM_NAME[c0.metricId]||'';
+      const crit=(o.successCriteria||[]).map(c=> (c&&c.id===goal.id)? Object.assign({},c,{metricId:f.metricId,goal:t,goalText:gt,start:f.start||'',sfrom:f.sfrom==='date'?'date':'',sbasis:sbKeep,basis:own.basis,dept:own.dept},
+        goal.solo? {} : {due:(f.due&&f.due!==okrDueISO(o.timeframe))? f.due : '', ownerId:(f.ownerId&&f.ownerId!==o.ownerId)? f.ownerId : '', why:f.why.trim()}) : c);
+      const patch=goal.solo? {theme:(o.theme&&o.theme!==oldName)? o.theme : m.name, objective:f.why.trim(), ownerId:f.ownerId||'', timeframe:f.due||''} : {};
+      A.saveOkr(Object.assign({},o,patch,{successCriteria:crit})); goalViewSet(goal.id,''); }
+    onClose(); };
+  const dirWord= m? (m.dir==='down'?'At most' : m.dir==='target'?'Target' : 'At least') : 'Target';
+  const fmt=m? m.fmt : 'num';
+  const read=(m&&target!=null&&isFinite(target))? (function(){ const from= base!=null? base : cur; if(from==null) return null; const d=target-from; const rel= from? d/Math.abs(from)*100 : null;
+      return React.createElement('div',{className:'gf-read'}, React.createElement('span',null,wbrFmtV(from,fmt), React.createElement('i',null, base!=null&&startEff&&startEff<today? ' at the start' : ' now')),
+        React.createElement(Icon,{name:'arrow-right',size:13}), React.createElement('b',null,wbrFmtV(target,fmt)),
+        d? React.createElement('span',{className:'gf-delta'}, impText({v:d,u:'abs'},fmt)+((rel!=null&&fmt!=='pct'&&isFinite(rel))? ' \u00b7 '+(rel>0?'+':'\u2212')+wbrTrim(Math.abs(rel),1)+'%' : (rel!=null&&isFinite(rel)? ' \u00b7 '+(rel>0?'+':'\u2212')+wbrTrim(Math.abs(rel),1)+'% relative' : ''))) : null); })() : null;
+  return React.createElement(Modal,{title:goal?'Edit goal':'New goal',onClose,wide:true,
+    footer:[React.createElement('button',{key:'c',className:'btn',onClick:onClose},'Cancel'), React.createElement('button',{key:'s',className:'btn primary',disabled:!valid,onClick:save}, goal?'Save changes':'Create goal')]},
+    newM? React.createElement(WbrNewMetricModal,{W,onClose:()=>setNewM(false),onCreated:(id)=>{ pickMetric(id); setNewM(false); }}) : null,
+    (goal&&!goal.solo)? React.createElement('div',{className:'gf-from',title:goal.o.theme}, React.createElement('span',{className:'pill-s s-navy'},'O'+goal.o.num), React.createElement('span',null,goal.o.theme)) : null,
+    (goal&&!m&&scRaw(c0))? React.createElement('div',{className:'sce-old',title:scRaw(c0),style:{marginBottom:10}},React.createElement('span',{className:'klabel'},'Written before metrics'),' ',scRaw(c0)) : null,
+    React.createElement(Field,{label:'Metric'},
+      m? React.createElement('div',{className:'sce-top'},
+          React.createElement('span',{className:'sce-chip',title:m.name+' \u00b7 '+((W.secMap[m.sec]||{}).label||m.sec)}, React.createElement(Icon,{name:'trending-up',size:13}), React.createElement('span',{className:'sce-chip-n'},m.name),
+            React.createElement('span',{className:'sce-chip-s'},((W.secMap[m.sec]||{}).label||m.sec)+(cur!=null? ' \u00b7 now '+wbrFmtV(cur,fmt) : ' \u00b7 no readings yet'))),
+          React.createElement('button',{type:'button',className:'btn sm ghost',style:{flexShrink:0,whiteSpace:'nowrap'},onClick:()=>up('metricId','')},'Change'))
+        : React.createElement('div',{className:'sce-top'},
+          React.createElement('div',{className:'sce-pick'},React.createElement(MetricPick,{onPick:pickMetric,exclude:used})),
+          canNew? React.createElement('button',{type:'button',className:'btn sm',style:{flexShrink:0,whiteSpace:'nowrap'},onClick:()=>setNewM(true)},'+ New metric') : null)),
+    (m&&(wins.length>1||depts.length))? React.createElement('div',{className:'f-row gf-how'},
+      wins.length>1? React.createElement(Field,{label:'Measured as'}, React.createElement('div',{className:'seg'}, wins.map(k=>React.createElement('button',{key:k,type:'button',className:basis===k?'on':'',title:GOAL_WIN[k].full,onClick:()=>up('basis',k)},GOAL_WIN[k].label)))) : null,
+      depts.length? React.createElement(Field,{label:'Department'}, React.createElement('select',{className:'inp',value:deptVal,onChange:e=>up('dept',e.target.value)}, ((deptVal&&depts.indexOf(deptVal)<0)? [deptVal] : []).concat(depts).map(d=>React.createElement('option',{key:d,value:d},d)))) : null) : null,
+    React.createElement(Field,{label:'Target'},
+      React.createElement('div',{className:'gf-target'},
+        React.createElement('div',{className:'seg'}, React.createElement('button',{type:'button',className:f.mode==='value'?'on':'',onClick:()=>up('mode','value')},'Reach a value'), React.createElement('button',{type:'button',className:f.mode==='change'?'on':'',onClick:()=>up('mode','change')},'Improve by')),
+        f.mode==='value'
+          ? React.createElement('label',{className:'gf-val'}, React.createElement('span',null,dirWord), React.createElement('input',{className:'inp'+(badVal?' bad':''),value:f.goalText,placeholder:(m&&m.goalDefault!=null)? wbrFmtV(m.goalDefault,fmt) : 'value','aria-label':'Target value',
+              onChange:e=>{ const raw=e.target.value; const v=raw.trim()===''? null : wbrParseVal(raw); setF(s=>Object.assign({},s,{goalText:raw,goal:(v!=null&&isFinite(v))? v : null})); }}))
+          : React.createElement('span',{className:'gf-val'}, React.createElement('input',{className:'inp'+(badVal?' bad':''),value:f.chg,placeholder:'10','aria-label':'Improve by',onChange:e=>{ const raw=e.target.value; const r=impParse(raw,m,f.chgU); setF(s=>Object.assign({},s,{chg:raw,chgU:r.u})); }}),
+              React.createElement('span',{className:'seg sm',role:'group','aria-label':'Unit'},
+                React.createElement('button',{type:'button',className:f.chgU==='pct'?'on':'',onClick:()=>up('chgU','pct')},'%'),
+                React.createElement('button',{type:'button',className:f.chgU==='abs'?'on':'',onClick:()=>up('chgU','abs')},impUnitLabel(fmt)))),
+        read)),
+    React.createElement('div',{className:'f-row'},
+      React.createElement(Field,{label:'Due'}, React.createElement('input',{type:'date',className:'inp'+((startEff&&f.due&&f.due<=startEff)?' bad':''),value:f.due||'',onChange:e=>up('due',e.target.value)})),
+      React.createElement('div',{style:{flex:1.6,minWidth:0}}, React.createElement(Field,{label:'Owner'}, React.createElement(SearchSelect,{options:peopleOptions(people),value:f.ownerId,onChange:v=>up('ownerId',v),placeholder:'Search people\u2026'})))),
+    React.createElement(Field,{label:'Why it matters (optional)'}, React.createElement('input',{className:'inp',value:f.why,onChange:e=>up('why',e.target.value)})));
+}
+/* closing a goal out: achieved or dropped, with a note */
+function GoalCloseModal({goal, T, onClose}){
+  const { A } = useGtm(); const [status,setStatus]=useState('done'); const [note,setNote]=useState('');
+  const save=()=>{ const o=goal.o; const now=nowISO();
+    if(goal.solo) A.saveOkr(Object.assign({},o,{status,completionNote:note.trim(),doneAt:now}));
+    else A.saveOkr(Object.assign({},o,{successCriteria:(o.successCriteria||[]).map(c=>(c&&c.id===goal.id)? Object.assign({},c,{st:status,doneAt:now,note:note.trim(),now:(T&&T.cur!=null)? wbrFmtV(T.cur,T.m.fmt) : (c.now||'')}) : c)}));
+    onClose(); };
+  return React.createElement(Modal,{title:'Close goal',onClose,
+    footer:[React.createElement('button',{key:'c',className:'btn',onClick:onClose},'Cancel'), React.createElement('button',{key:'s',className:'btn primary',onClick:save}, status==='done'?'Mark complete':'Mark dropped')]},
+    React.createElement('div',{style:{fontWeight:700,marginBottom:4}}, goalName(goal)),
+    (T&&T.cur!=null&&T.hasT)? React.createElement('div',{className:'tiny muted',style:{marginBottom:12}}, 'Stands at '+wbrFmtV(T.cur,T.m.fmt)+' against '+scGoalText(goal.c)) : React.createElement('div',{style:{height:8}}),
+    React.createElement(Field,{label:'Outcome'}, React.createElement('div',{className:'seg'}, React.createElement('button',{className:status==='done'?'on':'',onClick:()=>setStatus('done')},'Achieved'), React.createElement('button',{className:status==='abandoned'?'on':'',onClick:()=>setStatus('abandoned')},'Dropped'))),
+    React.createElement(Field,{label:'Note (optional)'}, React.createElement('textarea',{className:'inp',rows:3,value:note,onChange:e=>setNote(e.target.value)})));
+}
+function goalReopen(goal, A){ const o=goal.o; if(goal.c.st) A.saveOkr(Object.assign({},o,{successCriteria:(o.successCriteria||[]).map(c=>(c&&c.id===goal.id)? Object.assign({},c,{st:'',doneAt:'',note:''}) : c)})); else A.saveOkr(Object.assign({},o,{status:'active',doneAt:null})); }
+/* removing a goal: the objective itself when the goal is all it holds, otherwise just this criterion */
+function goalRemove(goal, g){ const { A, projects, writeMany } = g; const o=goal.o;
+  const fix=projects.filter(p=>(p.scIds||[]).indexOf(goal.id)>=0).map(p=>Object.assign({},p,{scIds:p.scIds.filter(x=>x!==goal.id)}));
+  if(goal.solo){ if(fix.length) writeMany(fix.map(obj=>({coll:'projects',obj}))); A.deleteOkr(o.id); }
+  else { A.saveOkr(Object.assign({},o,{successCriteria:(o.successCriteria||[]).filter(c=>!(c&&c.id===goal.id))})); if(fix.length) writeMany(fix.map(obj=>({coll:'projects',obj}))); } }
+/* ---------------- the goals a project is aimed at, on the project form ---------------- */
+function GoalPick({scIds, okrIds, onChange, scImpact, onImpact}){
+  const goals=useGoals(); const T=useGoalTracks(goals); const W=useWbr(); const cur=scIds||[];
+  const list=goals.filter(g=>g.status==='active'||cur.indexOf(g.id)>=0);
+  const live=list.filter(g=>T[g.id]&&T[g.id].m).sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9'))||goalName(a).localeCompare(goalName(b)));
+  const needs=list.filter(g=>!(T[g.id]&&T[g.id].m));
+  const toggle=(g)=>{ const on=cur.indexOf(g.id)>=0; const next=on? cur.filter(x=>x!==g.id) : cur.concat([g.id]); onChange(next, goalLinkOkrs(okrIds,cur,next,goals)); };
+  const row=(g)=>{ const on=cur.indexOf(g.id)>=0; const P=scParts(g.c); const t=T[g.id];
+    return React.createElement('div',{key:g.id,className:'sc-item'+(on?' on':'')},
+      React.createElement('label',{className:'sc-row'+(on?' on':''),title:scText(g.c)},
+        React.createElement('input',{type:'checkbox',checked:on,onChange:()=>toggle(g)}),
+        React.createElement(Icon,{name:'check',size:12,className:'sc-tick'}),
+        React.createElement('span',{className:'gp-n'},P.name, (t&&t.seg)? React.createElement('span',{className:'sc-sec'},t.seg) : null),
+        React.createElement('span',{className:'gp-t'}, (t&&t.m)? ((t.hasT? scGoalText(g.c) : 'no target')+(g.due? ' by '+fmtDateShort(g.due) : '')) : 'needs a metric')),
+      (on&&onImpact&&t&&t.m)? React.createElement(ScImpactEdit,{c:g.c, value:(scImpact||[]).find(x=>x&&x.sc===g.id), onChange:(x)=>onImpact([...(scImpact||[]).filter(y=>y&&y.sc!==g.id), x])}) : null); };
+  if(!list.length) return React.createElement('div',{className:'tiny muted'},'No goals yet.');
+  const groups=goalByDept(live,T,goalDepts(W,goals)); const named=groups.some(x=>x.dept);
+  return React.createElement('div',null,
+    groups.map((grp,i)=>React.createElement('div',{key:grp.dept||'none'}, named? React.createElement('div',{className:'align-sub gp-dept',style:{marginTop:i?12:0}},grp.dept||'No department') : null, grp.goals.map(row))),
+    needs.length? React.createElement('div',{className:'align-sub gp-dept',style:{marginTop:12}},'Needs a metric') : null, needs.map(row));
+}
+/* ---------------- the goal's chart: readings against the pace line, in time ---------------- */
+function goalNiceCeil(v){ if(!(v>0)) return 1; const e=Math.pow(10,Math.floor(Math.log10(v))), n=v/e; const s= n<=1?1 : n<=1.2?1.2 : n<=1.5?1.5 : n<=2?2 : n<=2.5?2.5 : n<=3?3 : n<=4?4 : n<=5?5 : n<=6?6 : n<=8?8 : 10; return s*e; }
+function GoalChart({T, marks, height}){
+  const nav=useNav(); const H=height||300; const f=T.m.fmt; const today=todayStr();
+  const first=T.start||(T.pts[0]? String(T.pts[0].date) : today);
+  const PL=(T.plan&&T.plan.to!=null&&T.cur!=null&&T.state!=='done'&&T.state!=='abandoned')? T.plan : null;
+  const lastD=[T.due, today, T.pts.length? String(T.pts[T.pts.length-1].date) : '', PL? PL.at : ''].filter(Boolean).sort().pop();
+  const a=dParse(first)||dParse(today), b=dParse(lastD)||dParse(today);
+  const spanD=Math.max(30,Math.round((b-a)/86400000));
+  const t0=new Date(a); t0.setDate(t0.getDate()-Math.max(21,Math.round(spanD*0.18)));
+  const t1=new Date(b); t1.setDate(t1.getDate()+Math.max(7,Math.round(spanD*0.05)));
+  const T0=+t0, T1=+t1; const X=(ds)=>{ const d=dParse(ds); return d? (+d-T0)/(T1-T0)*100 : null; };
+  const xNow=X(today);
+  const all=T.pts.map(p=>({x:X(p.date),v:p.pace,r:p.raw,p})).filter(q=>q.x!=null).map(q=>(q.x>xNow)? Object.assign({},q,{x:xNow}) : q);
+  const vis=[]; all.forEach((q,i)=>{ if(q.x<0){ const nx=all[i+1]; if(nx&&nx.x>=0) vis.push({x:0,v:q.v+(nx.v-q.v)*(0-q.x)/((nx.x-q.x)||1)}); } else if(q.x<=100) vis.push(q); });
+  const vals=vis.map(q=>q.v); if(T.smooth) vis.forEach(q=>{ if(q.p&&q.r!=null) vals.push(q.r); }); if(T.base!=null) vals.push(T.base); if(T.target!=null) vals.push(T.target); if(PL) PL.steps.forEach(z=>{ if(z.to!=null) vals.push(z.to); }); if(!vals.length) vals.push(0,1);
+  let lo=Math.min.apply(null,vals), hi=Math.max.apply(null,vals);
+  if(lo>=0){ lo=0; hi=goalNiceCeil(hi*1.06); } else { const s=(hi-lo)||Math.abs(hi)||1; lo-=s*0.12; hi+=s*0.12; }
+  const Y=(v)=>(1-(v-lo)/(hi-lo))*100;
+  const ticks=[0,1,2,3,4].map(i=>lo+(hi-lo)*i/4);
+  const months=[]; { const d=new Date(t0.getFullYear(),t0.getMonth()+1,1); while(+d<T1){ months.push({x:(+d-T0)/(T1-T0)*100,label:d.toLocaleDateString(undefined,{month:'short'}),year:d.getFullYear(),jan:d.getMonth()===0}); d.setMonth(d.getMonth()+1); } }
+  const every=months.length>18? 3 : months.length>9? 2 : 1;
+  const xs=X(T.start), xd=X(T.due); const pace=(xs!=null&&xd!=null&&T.base!=null&&T.target!=null&&xd>xs);
+  const path=(arr)=>arr.map((q,i)=>(i?'L':'M')+q.x.toFixed(2)+' '+Y(q.v).toFixed(2)).join(' ');
+  const last=vis.length? vis[vis.length-1] : null;
+  const inWin=(marks||[]).map(k=>Object.assign({},k,{x:X(k.date)})).filter(k=>k.x!=null&&k.x>=0&&k.x<=100);
+  return React.createElement('div',{className:'gc',style:{height:H}},
+    React.createElement('div',{className:'gc-y'}, ticks.map((v,i)=>React.createElement('span',{key:i,style:{top:Y(v)+'%'}},wbrFmtV(v,f)))),
+    React.createElement('div',{className:'gc-plot'},
+      React.createElement('svg',{className:'gc-svg',viewBox:'0 0 100 100',preserveAspectRatio:'none','aria-hidden':true},
+        ticks.map((v,i)=>React.createElement('path',{key:'g'+i,className:'gc-grid',d:'M0 '+Y(v).toFixed(2)+' L100 '+Y(v).toFixed(2)})),
+        T.target!=null? React.createElement('path',{className:'gc-tgt',d:'M0 '+Y(T.target).toFixed(2)+' L100 '+Y(T.target).toFixed(2)}) : null,
+        pace? React.createElement('path',{className:'gc-pace',d:'M'+xs.toFixed(2)+' '+Y(T.base).toFixed(2)+' L'+xd.toFixed(2)+' '+Y(T.target).toFixed(2)}) : null,
+        vis.length>1? React.createElement('path',{className:'gc-act',d:path(vis)}) : null,
+        (function(){ if(!PL||xNow==null) return null; let d='M'+xNow.toFixed(2)+' '+Y(T.cur).toFixed(2); let xe=xNow; PL.steps.forEach(z=>{ if(!z.date) return; const x=Math.max(xNow,Math.min(100,X(z.date))); d+=' L'+x.toFixed(2)+' '+Y(z.from).toFixed(2)+' L'+x.toFixed(2)+' '+Y(z.to).toFixed(2); xe=x; }); const xr=Math.max(xe,Math.min(100,(xd!=null? xd : 100))); d+=' L'+xr.toFixed(2)+' '+Y(PL.steps.filter(z=>z.date).length? PL.steps.filter(z=>z.date).slice(-1)[0].to : T.cur).toFixed(2); return React.createElement('path',{className:'gc-plan',d}); })()),
+      months.map((mo,i)=>React.createElement('span',{key:'v'+i,className:'gc-vl',style:{left:mo.x+'%'}})),
+      (xNow!=null&&xNow>=0&&xNow<=100)? React.createElement('span',{className:'gc-now',style:{left:xNow+'%'}},React.createElement('i',null,'Today')) : null,
+      (xd!=null&&xd>=0&&xd<=100)? React.createElement('span',{className:'gc-due',style:{left:xd+'%'}},React.createElement('i',null,'Due '+fmtDateShort(T.due))) : null,
+      T.target!=null? React.createElement('span',{className:'gc-tl',style:{top:Y(T.target)+'%'}},'Target '+wbrFmtV(T.target,f)) : null,
+      pace? React.createElement('span',{className:'gc-start',style:{left:xs+'%',top:Y(T.base)+'%'},title:'Started '+fmtDate(T.start)+' at '+wbrFmtV(T.base,f)}) : null,
+      pace? React.createElement('span',{className:'gc-end',style:{left:xd+'%',top:Y(T.target)+'%'},title:'Target '+wbrFmtV(T.target,f)+' by '+fmtDate(T.due)}) : null,
+      T.smooth? vis.filter(q=>q.p&&q.r!=null).map((q,i)=>React.createElement('span',{key:'r'+i,className:'gc-raw',style:{left:q.x+'%',top:Y(q.r)+'%'},title:fmtDate(q.p.date)+': '+wbrFmtV(q.r,f)+'\n'+GOAL_WIN[T.win].full+' '+wbrFmtV(q.v,f)+(q.p.note? '\n'+q.p.note : '')})) : null,
+      vis.filter(q=>q.p&&(!T.smooth||q===last)).map((q,i)=>React.createElement('span',{key:'p'+i,className:'gc-pt'+(q===last?' last':''),style:{left:q.x+'%',top:Y(q.v)+'%'},title:fmtDate(q.p.date)+': '+wbrFmtV(q.v,f)+(T.smooth? ' ('+GOAL_WIN[T.win].full.toLowerCase()+')' : '')+(q.p.note? '\n'+q.p.note : '')})),
+      last? React.createElement('span',{className:'gc-nowv'+(last.x>88?' l':''),style:{left:last.x+'%',top:Y(last.v)+'%'}},wbrFmtV(last.v,f)) : null,
+      inWin.map((k,i)=>React.createElement('span',{key:'k'+i,className:'gc-mk',style:{left:k.x+'%'},title:k.label,onClick:()=>nav.openProject(k.pid)},React.createElement('span',{className:'sct-mk '+k.kind})))),
+    React.createElement('div',{className:'gc-x'}, months.map((mo,i)=> (i%every===0)? React.createElement('span',{key:i,style:{left:mo.x+'%'}}, mo.label, (mo.jan||i===0)? React.createElement('small',null,' '+mo.year) : null) : null)));
+}
+/* project starts and finishes for a goal's chart */
+function goalMarks(goal, projects){ const out=[]; goalProjects(goal,projects).forEach(p=>{
+    if(p.startedAt) out.push({date:p.startedAt,kind:'start',pid:p.id,name:p.name,label:'Started: '+p.name+'\n'+fmtDate(p.startedAt)});
+    if(isClosedStatus(p.status)&&p.doneAt){ const d=String(p.doneAt).slice(0,10); out.push({date:d,kind:p.status==='abandoned'?'stopped':'end',pid:p.id,name:p.name,label:(p.status==='abandoned'?'Abandoned: ':'Finished: ')+p.name+'\n'+fmtDate(d)}); } });
+  return out.sort((a,b)=>String(a.date).localeCompare(String(b.date))); }
+/* ---------------- one goal, as a card ---------------- */
+function GoalCard({goal, T}){
+  const haloMeta=useGtm().state.meta;
+  const g=useGtm(); const { projects, maps, people, okrs, A } = g; const nav=useNav(); const PM=usePerms(); const cc=useContext(CollapseCtx);
+  const mayEd=PM.mayEdit('objective',goal.o).ok, canDel=PM.mayDelete('objective',goal.o).allow;
+  const GCP=useGuardedCreate('project','project.create',A.saveProject);
+  const [edit,setEdit]=useState(false); const [del,setDel]=useState(false); const [close,setClose]=useState(false); const [addProj,setAddProj]=useState(false); const [open,setOpen]=useState(false);
+  useEffect(()=>{ if(cc.n>0) setOpen(cc.expand); },[cc.n]);
+  const ps=goalProjects(goal,projects); const openPs=ps.filter(p=>!isClosedStatus(p.status)); const nAct=openPs.filter(isActiveProj).length, nQ=openPs.length-nAct, nDone=ps.length-openPs.length;
+  const owner=maps.person[goal.ownerId]; const P=scParts(goal.c); const f=T.m? T.m.fmt : 'num'; const closed=goal.status!=='active';
+  const counts=[nAct? nAct+' active' : '', nQ? nQ+' queued' : '', nDone? nDone+' done' : ''].filter(Boolean).join(' \u00b7 ');
+  const halo=closed? '' : goalHaloOf(haloMeta,T.dept);
+  return React.createElement('div',{className:'card gcard'+(closed?' closed':' okr-halo')+(halo?' dhalo':'')+(T.m?'':' needs'),style:halo? {'--halo':halo} : undefined},
+    React.createElement('div',{className:'okr-hd'},
+      React.createElement('div',{className:'okr-hd-l'}, React.createElement(GoalPill,{T,goal})),
+      React.createElement('div',{className:'okr-hd-r'},
+        !closed&&!GCP.hidden&&React.createElement('button',{className:'btn sm',title:'Add a project aimed at this goal',onClick:()=>setAddProj(true)},'+ Project'),
+        mayEd&&React.createElement('button',{className:'btn sm icon',title:'Edit goal',onClick:()=>setEdit(true)},React.createElement(Icon,{name:'pencil',size:13})),
+        React.createElement('button',{className:'btn sm icon',title:'Open goal',onClick:()=>nav.openGoal(goal.id)},React.createElement(Icon,{name:'arrow-up-right',size:13})),
+        mayEd&&!closed&&React.createElement('button',{className:'btn sm icon',title:'Complete: close this goal out',onClick:()=>setClose(true)},React.createElement(Icon,{name:'check',size:13})),
+        mayEd&&closed&&React.createElement('button',{className:'btn sm',title:'Reopen this goal',onClick:()=>goalReopen(goal,A)},'Reopen'),
+        canDel&&React.createElement('button',{className:'btn sm icon danger',title:'Delete goal',onClick:()=>setDel(true)},React.createElement(Icon,{name:'trash',size:14})))),
+    React.createElement('div',{className:'tlink okr-title gcard-title',title:scText(goal.c),onClick:()=>nav.openGoal(goal.id)}, P.name),
+    (T.m? !!T.seg : !goal.solo)? React.createElement('div',{className:'gcard-tags'},
+      T.m? React.createElement('span',{className:'sc-sec',style:{marginLeft:0}},T.seg) : React.createElement('span',{className:'gcard-from',title:goal.o.theme},'O'+goal.o.num+' '+goal.o.theme)) : null,
+    closed? React.createElement('div',{className:'proj-done',style:{marginTop:10}}, React.createElement('span',{className:'done-check'+(goal.status==='done'?'':' abd')},React.createElement(Icon,{name:goal.status==='done'?'check':'x',size:13,strokeWidth:3})), React.createElement('div',null, React.createElement('b',null,(goal.status==='done'?'Completed ':'Dropped ')+(goal.doneAt? fmtDate(goal.doneAt) : '')), goal.note? React.createElement('div',{className:'done-note'},goal.note) : null)) : null,
+    T.m? React.createElement(React.Fragment,null,
+        React.createElement('div',{className:'gcard-nums'},
+          React.createElement('span',{className:'gcard-now',title:T.tr&&T.tr.last? ((T.smooth? GOAL_WIN[T.win].full+', as of ' : 'As of ')+fmtDate(T.tr.last.date)+(T.smooth&&T.tr.last.raw!=null? '\nLatest reading '+wbrFmtV(T.tr.last.raw,f) : '')) : ''}, T.cur!=null? wbrFmtV(T.cur,f) : '\u2014'),
+          T.cur!=null? React.createElement(GoalWin,{goal,T}) : null,
+          T.hasT? React.createElement(Icon,{name:'arrow-right',size:16}) : null,
+          T.hasT? React.createElement('span',{className:'gcard-tgt'},wbrFmtV(T.target,f)) : ((mayEd&&!closed)? React.createElement('button',{className:'btn sm',style:{alignSelf:'center'},onClick:()=>setEdit(true)},'Set a target') : null),
+          goal.due? React.createElement('span',{className:'gcard-by'},'by '+fmtDate(goal.due)) : null),
+        React.createElement(GoalBullet,{T,ends:true,goal}))
+      : ((mayEd&&!closed)? React.createElement('div',{style:{marginTop:12}}, React.createElement('button',{className:'btn sm',onClick:()=>setEdit(true)},iLabel('trending-up','Pick a metric',12))) : null),
+    React.createElement('div',{className:'gcard-foot'},
+      owner? React.createElement('span',{className:'gcard-own'},React.createElement(Avatar,{person:owner,size:'sm'}),owner.name) : React.createElement('span',{className:'muted'},'No owner'),
+      React.createElement('span',{className:'gcard-ps'+(ps.length?' click':''),onClick:ps.length? ()=>setOpen(o=>!o) : undefined}, ps.length? React.createElement(Icon,{name:open?'chevron-down':'chevron-right',size:12}) : null, ps.length? (ps.length+' project'+(ps.length===1?'':'s')+(counts? ' \u00b7 '+counts : '')) : 'No projects yet')),
+    (open&&ps.length)? React.createElement('div',{className:'gcard-list'}, React.createElement(OkrProjectList,{ps})) : null,
+    edit? React.createElement(GoalForm,{goal,onClose:()=>setEdit(false)}) : null,
+    close? React.createElement(GoalCloseModal,{goal,T,onClose:()=>setClose(false)}) : null,
+    addProj? React.createElement(ProjectForm,{people,okrs,initial:{scIds:[goal.id],okrIds:[goal.o.id]},onClose:()=>setAddProj(false),onSave:(p)=>{ GCP.save(p); setOpen(true); }}) : null,
+    GCP.notice,
+    del? React.createElement(Confirm,{text:'Delete the goal "'+P.name+'"?'+(ps.length? ' Its '+ps.length+' project'+(ps.length===1?' stays, no longer aimed at it.':'s stay, no longer aimed at it.') : '')+(goal.solo?'':' It is also removed from objective O'+goal.o.num+'.')+' This cannot be undone.',danger:true,onClose:()=>setDel(false),onConfirm:()=>{ goalRemove(goal,g); setDel(false); }}) : null);
+}
+/* ---------------- Goals: the home page of the metric model ---------------- */
+function GoalsView(){
+  const haloMeta=useGtm().state.meta;
+  const g=useGtm(); const { A } = g; const goals=useGoals(); const T=useGoalTracks(goals); const W=useWbr();
+  const GCO=useGuardedCreate('objective','objective.create',(o)=>A.saveOkr(o));
+  const [add,setAdd]=useState(false); const [showClosed,setShowClosed]=useState(false); const [fOwner,setFOwner]=useState('');
+  const byDue=(a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')) || goalName(a).localeCompare(goalName(b));
+  const mine=goals.filter(x=>!fOwner||x.ownerId===fOwner);
+  const active=mine.filter(x=>x.status==='active'); const live=active.filter(x=>T[x.id].m).sort(byDue), needs=active.filter(x=>!T[x.id].m);
+  const closed=mine.filter(x=>x.status!=='active').sort((a,b)=>String(b.doneAt||'').localeCompare(String(a.doneAt||'')));
+  const n=(st)=>live.filter(x=>st.indexOf(T[x.id].state)>=0).length;
+  const owners=useMemo(()=>{ const ids={}; goals.forEach(x=>{ if(x.ownerId) ids[x.ownerId]=1; }); return Object.keys(ids).map(id=>g.maps.person[id]).filter(Boolean).sort((a,b)=>String(a.name).localeCompare(String(b.name))); },[goals,g.maps.person]);
+  return React.createElement('div',{className:'goals'},
+    React.createElement('div',{className:'rm-stats'},
+      React.createElement(PStat,{label:'On pace',val:n(['on'])}),
+      React.createElement(PStat,{label:'Behind pace',val:n(['behind','missed']),color:n(['behind','missed'])? 'var(--amber)' : undefined}),
+      React.createElement(PStat,{label:'Reached',val:n(['reached'])}),
+      React.createElement(PStat,{label:'Needs a metric',val:needs.length})),
+    React.createElement('div',{className:'spread',style:{marginBottom:14}},
+      owners.length>1? React.createElement('select',{className:'inp',style:{width:'auto'},value:fOwner,'aria-label':'Owner',onChange:e=>setFOwner(e.target.value)}, React.createElement('option',{value:''},'All owners'), owners.map(p=>React.createElement('option',{key:p.id,value:p.id},p.name))) : React.createElement('span',null),
+      !GCO.hidden&&React.createElement('button',{className:'btn primary','data-tip':GCO.tip,onClick:()=>setAdd(true)},'+ New goal')),
+    live.length? (function(){ const groups=goalByDept(live,T,goalDepts(W,goals)); const named=groups.some(x=>x.dept);
+        return groups.map(grp=>{ const on=grp.goals.filter(x=>['on','reached'].indexOf(T[x.id].state)>=0).length, beh=grp.goals.filter(x=>['behind','missed'].indexOf(T[x.id].state)>=0).length;
+          return React.createElement('div',{key:grp.dept||'none',className:'dept'},
+            named? React.createElement('div',{className:'dept-h'}, React.createElement('span',{className:'dept-n'},(function(){ const h=goalHaloOf(haloMeta,grp.dept); return h? React.createElement('i',{className:'dept-dot',style:{'--halo':h}}) : null; })(),grp.dept||'No department'), React.createElement('span',{className:'dept-c'},grp.goals.length+' goal'+(grp.goals.length===1?'':'s')),
+              React.createElement('span',{className:'dept-r'}, on? React.createElement('span',null,React.createElement('i',null),on+' on pace') : null, beh? React.createElement('span',null,React.createElement('i',{className:'b'}),beh+' behind') : null)) : null,
+            React.createElement('div',{className:'okr-grid goal-grid'}, grp.goals.map(x=>React.createElement(GoalCard,{key:x.id,goal:x,T:T[x.id]})))); }); })()
+      : (!needs.length&&!closed.length? React.createElement('div',{className:'empty card',style:{padding:40}}, React.createElement('div',{className:'big',style:{color:'var(--muted)'}},React.createElement(Icon,{name:'target',size:30,strokeWidth:1.5})), 'No goals yet.') : null),
+    needs.length? React.createElement('div',{className:'dept',style:{marginTop:live.length?26:0}},
+      React.createElement('div',{className:'dept-h'}, React.createElement('span',{className:'dept-n'},'Needs a metric'), React.createElement('span',{className:'dept-c'},needs.length+' goal'+(needs.length===1?'':'s'))),
+      React.createElement('div',{className:'okr-grid goal-grid'}, needs.map(x=>React.createElement(GoalCard,{key:x.id,goal:x,T:T[x.id]})))) : null,
+    closed.length? React.createElement('div',{style:{marginTop:22}},
+      React.createElement('div',{className:'section-title done-band',style:{marginBottom:10,cursor:'pointer'},onClick:()=>setShowClosed(v=>!v)}, React.createElement('span',{style:{display:'flex',alignItems:'center',gap:8}}, React.createElement(Icon,{name:showClosed?'chevron-down':'chevron-right',size:13}),'Closed ('+closed.length+')')),
+      showClosed? React.createElement('div',{className:'okr-grid goal-grid'}, closed.map(x=>React.createElement(GoalCard,{key:x.id,goal:x,T:T[x.id]}))) : null) : null,
+    add? React.createElement(GoalForm,{onClose:()=>setAdd(false),onCreate:GCO.save}) : null,
+    GCO.notice);
+}
+/* ---------------- one goal, opened ---------------- */
+function GoalDrawer({goal}){
+  const g=useGtm(); const { projects, maps, people, okrs, A } = g; const nav=useNav(); const ro=useContext(ReadOnlyCtx); const PM=usePerms(); const W=useWbr();
+  const view=useGoalView(); const T=useMemo(()=>goalTrack(goal,W,undefined,view[goal.id],projects),[goal.c,goal.o,view[goal.id],projects,W.metricMap,W.timeline,W.resolver,W.periods,W.secMap]);
+  const [restart,setRestart]=useState(false); const [gview,setGview]=useState('trend'); const mayEd=!ro && PM.mayEdit('objective',goal.o).ok;
+  const goals=useGoals();
+  const GCP=useGuardedCreate('project','project.create',A.saveProject);
+  const canDel=PM.mayDelete('objective',goal.o).allow;
+  const [edit,setEdit]=useState(false); const [close,setClose]=useState(false); const [addProj,setAddProj]=useState(false); const [del,setDel]=useState(false); const [pick,setPick]=useState(false);
+  const ps=goalProjects(goal,projects); const P=scParts(goal.c); const f=T.m? T.m.fmt : 'num'; const owner=maps.person[goal.ownerId]; const closed=goal.status!=='active';
+  const order={active:0,queued:1,done:2,abandoned:3}; const rows=ps.map(p=>({p,pl:projPlan(p)})).sort((a,b)=>(order[a.pl.stage]-order[b.pl.stage]) || String(a.pl.start||a.pl.end||'9').localeCompare(String(b.pl.start||b.pl.end||'9')) || String(a.p.name).localeCompare(String(b.p.name)));
+  const aim=(p,on)=>{ const before=p.scIds||[]; const after=on? before.concat([goal.id]) : before.filter(x=>x!==goal.id); A.saveProject(Object.assign({},p,{scIds:after,okrIds:goalLinkOkrs(p.okrIds,before,after,goals)})); };
+  const others=projects.filter(p=>!isClosedStatus(p.status)&&(p.scIds||[]).indexOf(goal.id)<0).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  const stat=(k,big,sub)=>React.createElement('div',{className:'scx-stat'}, React.createElement('div',{className:'klabel'},k), React.createElement('div',{className:'scx-big'},big), React.createElement('div',{className:'tiny muted gd-sub'},sub));
+  return React.createElement('div',{className:'drawer gdrawer'},
+    React.createElement('div',{className:'dh'},
+      React.createElement('div',{style:{flex:1,minWidth:0}},
+        React.createElement('div',{className:'crumb'}, React.createElement('a',{onClick:()=>{ nav.closeDrawer(); nav.go('okrs'); }},'Goals'), (T.dept||P.sec)? React.createElement('span',null,React.createElement(Icon,{name:'chevron-right',size:12})) : null, (T.dept||P.sec)? React.createElement('span',null,T.dept||P.sec) : null),
+        React.createElement('h1',{style:{fontSize:19,margin:'2px 0 8px',letterSpacing:'-.3px',overflowWrap:'anywhere'}},P.name),
+        React.createElement('div',{style:{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}, React.createElement(GoalPill,{T}),
+          T.seg? React.createElement('span',{className:'sc-sec',style:{marginLeft:0}},T.seg) : null,
+          owner? React.createElement('span',{className:'gcard-own'},React.createElement(Avatar,{person:owner,size:'sm'}),owner.name) : null,
+          !goal.solo? React.createElement('span',{className:'gcard-from',title:goal.o.theme},'O'+goal.o.num+' '+goal.o.theme) : null)),
+      (!ro&&!closed)? React.createElement('button',{className:'btn sm primary',onClick:()=>setClose(true)},iLabel('check','Complete',13)) : null,
+      (!ro&&closed)? React.createElement('button',{className:'btn sm',onClick:()=>goalReopen(goal,A)},'Reopen') : null,
+      ro? React.createElement('span',{className:'pill-s s-grey','data-tip':ro},React.createElement(Icon,{name:'lock',size:11}),' Read only') : React.createElement('button',{className:'btn sm',onClick:()=>setEdit(true)},'Edit'),
+      (!ro&&canDel)? React.createElement('button',{className:'btn sm icon danger','aria-label':'Delete goal',onClick:()=>setDel(true)},React.createElement(Icon,{name:'trash',size:14})) : null,
+      React.createElement('button',{className:'x',onClick:nav.closeDrawer},'\u00d7')),
+    React.createElement('div',{className:'db'},
+      closed? React.createElement('div',{className:'note',style:{marginBottom:16}}, React.createElement('b',null,(goal.status==='done'?'\u2713 Completed ':'Dropped ')+(goal.doneAt? fmtDate(goal.doneAt) : '')), goal.note? ': '+goal.note : '') : null,
+      goal.why? React.createElement('div',{className:'succ-if',style:{marginBottom:14}}, React.createElement('span',{className:'klabel'},'Why it matters'), React.createElement('div',null,goal.why)) : null,
+      !T.m? React.createElement('div',{className:'gd-needs'}, scRaw(goal.c)? React.createElement('div',{className:'sce-old',title:scRaw(goal.c)},React.createElement('span',{className:'klabel'},'Written before metrics'),' ',scRaw(goal.c)) : null,
+          !ro? React.createElement('button',{className:'btn primary',onClick:()=>setEdit(true)},iLabel('trending-up','Pick a metric',13)) : null)
+      : React.createElement(React.Fragment,null,
+        React.createElement('div',{className:'scx-stats'},
+          React.createElement('div',{className:'scx-stat gd-start'}, React.createElement('div',{className:'klabel'},'Start'),
+            (mayEd&&!closed)? React.createElement('button',{className:'btn sm icon ghost gd-restart',title:'Starting point','aria-label':'Starting point',onClick:()=>setRestart(true)},React.createElement(Icon,{name:'pencil',size:12})) : null,
+            React.createElement('div',{className:'scx-big'}, T.base!=null? wbrFmtV(T.base,f) : '\u2014'),
+            React.createElement('div',{className:'tiny muted gd-sub',title:T.startProject? 'Starts when '+T.startProject.name+' started, '+fmtDate(T.start) : (T.start? 'Starts '+fmtDate(T.start) : undefined)}, T.base!=null? goalStartText(T) : 'No readings yet')),
+          stat('Now', T.cur!=null? wbrFmtV(T.cur,f) : '\u2014', T.tr.last? (T.smooth? React.createElement('span',{title:'As of '+fmtDate(T.tr.last.date)},GOAL_WIN[T.win].label+' \u00b7 latest '+wbrFmtV(T.tr.last.raw,f)) : 'as of '+fmtDate(T.tr.last.date)) : 'No readings yet'),
+          stat('Target', T.hasT? wbrFmtV(T.target,f) : '\u2014', T.hasT? (goal.due? 'by '+fmtDate(goal.due)+((T.left!=null&&!closed)? ' \u00b7 '+goalDaysLeft(T) : '') : 'no due date') : 'Not set'),
+          stat('Pace today', T.paceNow!=null? wbrFmtV(goalRound(T.paceNow,f),f) : '\u2014', goalLine(T)),
+          (function(){ const B=goalPlanBits(T,goal); return stat('Projects reach', (T.plan&&T.plan.to!=null)? wbrFmtV(T.plan.to,f) : '\u2014', B? (B.main.indexOf('Projects reach')===0? [T.plan.at? 'by '+fmtDate(T.plan.at) : ''].concat(B.bits).filter(Boolean).join(' \u00b7 ') : B.main) : ((T.left!=null&&!closed)? goalDaysLeft(T) : '')); })()),
+        React.createElement('div',{className:'gd-chart-h'}, React.createElement('div',{className:'gd-view'}, React.createElement('div',{className:'seg sm',role:'group','aria-label':'View'}, [['trend','Trend'],['road','Roadmap']].map(o=>React.createElement('button',{key:o[0],type:'button',className:gview===o[0]?'on':'','aria-pressed':gview===o[0],onClick:()=>setGview(o[0])},o[1]))), React.createElement(GoalWinSeg,{goal,T})), React.createElement('span',{className:'tlink',onClick:()=>{ nav.openMetric(T.m.id); }},iLabel('trending-up','Open in the Business Review',12))),
+        gview==='road'? React.createElement(GoalRoadmapView,{only:goal.id}) : null,
+        gview==='road'? null : React.createElement('div',{className:'scx-chart gd-chart'}, T.pts.length||T.hasT? React.createElement(GoalChart,{T,marks:goalMarks(goal,projects),height:300}) : React.createElement('div',{className:'wbr-nochart',style:{padding:'46px 0'}},'No readings yet.')),
+        gview==='road'? null : React.createElement('div',{className:'scx-key'},
+          React.createElement('span',null,React.createElement('i',{className:'scx-k line'}),T.smooth? GOAL_WIN[T.win].full : 'Measured'),
+          T.smooth? React.createElement('span',null,React.createElement('i',{className:'scx-k rawdot'}),'Each reading') : null,
+          (T.plan&&T.plan.to!=null&&!closed)? React.createElement('span',null,React.createElement('i',{className:'scx-k plan'}),'Where the projects get it') : null,
+          React.createElement('span',null,React.createElement('i',{className:'scx-k pace'}),'Pace to the target'),
+          React.createElement('span',null,React.createElement('i',{className:'scx-k dash'}),'Target'),
+          ps.some(p=>p.startedAt)? React.createElement('span',null,React.createElement('i',{className:'sct-mk start'}),'Project started') : null,
+          ps.some(p=>isClosedStatus(p.status)&&p.doneAt)? React.createElement('span',null,React.createElement('i',{className:'sct-mk end'}),'Project finished') : null)),
+      React.createElement('div',{className:'spread',style:{marginTop:18}},
+        React.createElement('div',{className:'section-title'},'Projects ('+ps.length+')'),
+        !ro? React.createElement('span',{style:{display:'inline-flex',gap:6}},
+          React.createElement('button',{className:'btn sm',onClick:()=>setPick(v=>!v)},pick?'Done':'Add existing'),
+          !GCP.hidden? React.createElement('button',{className:'btn sm primary',onClick:()=>setAddProj(true)},'+ New project') : null) : null),
+      pick? React.createElement('div',{style:{margin:'0 0 10px'}}, React.createElement(SearchSelect,{options:others.map(p=>({id:p.id,label:p.name,sub:isActiveProj(p)?'Active':'Queued'})),value:'',placeholder:'Search projects to aim at this goal\u2026',onChange:(v)=>{ const p=maps.project[v]; if(p) aim(p,true); }})) : null,
+      rows.length? React.createElement('div',{className:'gd-ps'}, rows.map(({p,pl})=>{ const ow=maps.person[p.ownerId];
+          return React.createElement('div',{key:p.id,className:'gd-p',onClick:()=>nav.openProject(p.id)},
+            pl.stage==='active'? React.createElement('span',{className:'rm-st',title:'Active'},React.createElement(Bolt,{size:12})) : React.createElement('span',{className:'stg '+(pl.stage==='done'?'st-done':'st-not_started'),title:PROJ_STAGE[pl.stage]}),
+            React.createElement('span',{className:'gd-pn'},p.name),
+            !isClosedStatus(p.status)? React.createElement(HealthDot,{value:p.health,status:p.status}) : null,
+            T.m? React.createElement(GoalLift,{goal,project:p,T,step:(T.plan? T.plan.steps.find(z=>z.p.id===p.id) : null)}) : null,
+            React.createElement('span',{className:'gd-pd'},rmDates(pl)),
+            ow? React.createElement(Avatar,{person:ow,size:'sm',noProfile:true}) : React.createElement('span',{style:{width:21}}),
+            !ro? React.createElement('button',{className:'btn sm icon ghost gd-x',title:'No longer aimed at this goal',onClick:(e)=>{ e.stopPropagation(); aim(p,false); }},'\u00d7') : null); }))
+        : React.createElement('div',{className:'muted tiny',style:{padding:'4px 2px'}},'No projects aimed at this goal yet.')),
+    edit? React.createElement(GoalForm,{goal,onClose:()=>setEdit(false)}) : null,
+    restart? React.createElement(GoalStartModal,{goal,onClose:()=>setRestart(false)}) : null,
+    close? React.createElement(GoalCloseModal,{goal,T,onClose:()=>setClose(false)}) : null,
+    addProj? React.createElement(ProjectForm,{people,okrs,initial:{scIds:[goal.id],okrIds:[goal.o.id]},onClose:()=>setAddProj(false),onSave:GCP.save}) : null,
+    GCP.notice,
+    del? React.createElement(Confirm,{text:'Delete the goal "'+P.name+'"?'+(ps.length? ' Its '+ps.length+' project'+(ps.length===1?' stays, no longer aimed at it.':'s stay, no longer aimed at it.') : '')+(goal.solo?'':' It is also removed from objective O'+goal.o.num+'.')+' This cannot be undone.',danger:true,onClose:()=>setDel(false),onConfirm:()=>{ setDel(false); nav.closeDrawer(); goalRemove(goal,g); }}) : null);
+}
+/* ============================================================
+   ROADMAP, METRIC MODEL
+   ------------------------------------------------------------
+   Each goal is a block: its lane (the readings so far, the pace line from where it started to its target on
+   the due date, the target itself) and, underneath, every project aimed at it, drawn in time. A project
+   aimed at two goals sits under both. Projects aimed at nothing are listed last, where one click aims them.
+   ============================================================ */
+function GoalAimModal({project, onClose}){
+  const { A } = useGtm(); const goals=useGoals();
+  const [sc,setSc]=useState(project.scIds||[]); const [ok,setOk]=useState(project.okrIds||[]);
+  return React.createElement(Modal,{title:project.name,onClose,
+    footer:[React.createElement('button',{key:'c',className:'btn',onClick:onClose},'Cancel'), React.createElement('button',{key:'s',className:'btn primary',onClick:()=>{ A.saveProject(Object.assign({},project,{scIds:sc,okrIds:ok})); onClose(); }},'Save')]},
+    React.createElement('div',{className:'align-sub'},'Goals this project is aimed at'),
+    React.createElement(GoalPick,{scIds:sc,okrIds:ok,onChange:(s,o)=>{ setSc(s); setOk(o); }}));
+}
+function GoalRoadmapView({only}){
+  const { projects, maps, A } = useGtm(); const nav=useNav(); const W=useWbr(); const PM=usePerms();
+  const goals=useGoals(); const TR=useGoalTracks(goals);
+  const today=todayStr();
+  const [span,setSpanRaw]=useState(()=>{ const n=Number(rmLs('cirri_rm_span',6)); return [3,6,12].indexOf(n)>=0? n : 6; });
+  const setSpan=(n)=>{ setSpanRaw(n); rmLsSet('cirri_rm_span',n); };
+  const [off,setOff]=useState(0);
+  const [fDept,setFDept]=useState(''); const [fOwner,setFOwner]=useState('');
+  const [showDone,setShowDone]=useState(true);
+  const [unOpen,setUnOpen]=useState({});
+  const [aim,setAim]=useState(null);
+  const boardRef=useRef(null);
+  useEffect(()=>{ const top=document.querySelector('.top'), el=boardRef.current; if(!top||!el) return;
+    const set=()=>{ el.style.setProperty('--rm-top',((parseFloat(getComputedStyle(top).top)||0)+top.offsetHeight)+'px'); };
+    set(); let ro=null; try{ ro=new ResizeObserver(set); ro.observe(top); }catch(e){} window.addEventListener('resize',set);
+    return ()=>{ if(ro) ro.disconnect(); window.removeEventListener('resize',set); }; },[]);
+
+  /* ---- the window of time on screen ---- */
+  const lead= span===12? 2 : 1;
+  const t0d=(function(){ const d=dParse(today); d.setDate(1); d.setMonth(d.getMonth()-lead+off); return d; })();
+  const t1d=new Date(t0d.getFullYear(), t0d.getMonth()+span, 1);
+  const T0=+t0d, T1=+t1d, t0s=dISO(t0d), t1s=dISO(t1d);
+  const xOf=(ds)=>{ const d=dParse(ds); return d? (+d-T0)/(T1-T0)*100 : null; };
+  const months=[]; for(let i=0;i<span;i++){ const a=new Date(t0d.getFullYear(),t0d.getMonth()+i,1), b=new Date(t0d.getFullYear(),t0d.getMonth()+i+1,1);
+    months.push({x:(+a-T0)/(T1-T0)*100, w:(+b-+a)/(T1-T0)*100, label:a.toLocaleDateString(undefined,{month:'short'}), year:a.getFullYear(), showYear:i===0||a.getMonth()===0, cur:dISO(a).slice(0,7)===today.slice(0,7)}); }
+  const weeks=[]; if(span<=6){ const d=new Date(t0d); d.setDate(d.getDate()+((8-d.getDay())%7)); while(+d<T1){ if(d.getDate()!==1) weeks.push((+d-T0)/(T1-T0)*100); d.setDate(d.getDate()+7); } }
+  const xNow=xOf(today); const nowIn= xNow!=null && xNow>=0 && xNow<=100;
+  const dayPct=86400000/(T1-T0)*100;
+
+  /* ---- the goals, and the projects under each ---- */
+  const active=goals.filter(g=>g.status==='active' && (!only||g.id===only));
+  const live=active.filter(g=>TR[g.id].m).sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9'))||goalName(a).localeCompare(goalName(b)));
+  const needs=active.filter(g=>!TR[g.id].m);
+  const openIds={}; active.forEach(g=>{ openIds[g.id]=1; });
+  const rowOf=(p)=>{ const pl=projPlan(p,today); return {p, pl, scheduled: pl.stage==='done'? !!pl.end : !!pl.start}; };
+  const inView=(r)=>{ if(r.pl.stage!=='done') return true; return !!r.pl.end && r.pl.end>=t0s && (r.pl.start||r.pl.end)<t1s; };
+  const pool=projects.filter(p=>{ const st=projStage(p); if(st==='abandoned') return false; if(st==='done'&&!showDone) return false; if(fOwner&&p.ownerId!==fOwner) return false; return true; }).map(rowOf).filter(inView);
+  const byStart=(a,b)=>String(a.pl.start||a.pl.end||'9').localeCompare(String(b.pl.start||b.pl.end||'9')) || String(a.pl.end||'9').localeCompare(String(b.pl.end||'9')) || String(a.p.name||'').localeCompare(String(b.p.name||''));
+  const split=(rows)=>({sched:rows.filter(r=>r.scheduled).sort(byStart), un:rows.filter(r=>!r.scheduled).sort(byStart)});
+  /* departments, in Business Review order; under each, its goals; then the goals still waiting for a metric; then the projects aimed at nothing */
+  const deptOrder=goalDepts(W,goals); const byDept=goalByDept(live,TR,deptOrder); const named=byDept.some(x=>x.dept);
+  const deptList=byDept.map(x=>x.dept).filter(Boolean);
+  const block=(g)=>Object.assign({g}, split(pool.filter(r=>(r.p.scIds||[]).indexOf(g.id)>=0)));
+  const keep=(x)=> !fOwner || x.sched.length || x.un.length || x.g.ownerId===fOwner;
+  const groups=[];
+  byDept.filter(d=>!fDept||d.dept===fDept).forEach(d=>{ const bl=d.goals.map(block).filter(keep); if(!bl.length) return; if(named&&!only) groups.push({dept:d.dept||'No department', n:bl.length}); bl.forEach(x=>groups.push(x)); });
+  if(!fDept){ const bl=needs.map(block).filter(keep); if(bl.length){ if(!only) groups.push({dept:'Needs a metric', n:bl.length}); bl.forEach(x=>groups.push(x)); } }
+  const loose=(fDept||only)? [] : pool.filter(r=>!(r.p.scIds||[]).some(id=>openIds[id]));
+  if(loose.length) groups.push(Object.assign({g:null}, split(loose)));
+  const inDept=(g)=>!fDept||(TR[g.id]&&TR[g.id].dept)===fDept;
+
+  const deptIds={}; live.filter(inDept).forEach(g=>{ deptIds[g.id]=1; });
+  const openInScope=projects.filter(p=>!isClosedStatus(p.status) && (!fOwner||p.ownerId===fOwner) && (!fDept||(p.scIds||[]).some(id=>deptIds[id])));
+  const nActive=openInScope.filter(isActiveProj).length;
+  const nLoose=projects.filter(p=>!isClosedStatus(p.status) && (!fOwner||p.ownerId===fOwner) && !(p.scIds||[]).some(id=>openIds[id])).length;
+  const scope=live.filter(g=>inDept(g)&&(!fOwner||g.ownerId===fOwner));
+  const nOn=scope.filter(g=>['on','reached'].indexOf(TR[g.id].state)>=0).length, nBehind=scope.filter(g=>['behind','missed'].indexOf(TR[g.id].state)>=0).length;
+  const owners=useMemo(()=>{ const ids={}; projects.forEach(p=>{ if(p.ownerId&&projStage(p)!=='abandoned') ids[p.ownerId]=1; }); goals.forEach(g=>{ if(g.ownerId) ids[g.ownerId]=1; }); return Object.keys(ids).map(id=>maps.person[id]).filter(Boolean).sort((a,b)=>String(a.name).localeCompare(String(b.name))); },[projects,goals,maps.person]);
+
+  const tip=(r)=>{ const p=r.p, pl=r.pl; const L=[p.name];
+    if(pl.stage==='active'){ L.push('Active \u00b7 started '+fmtDate(pl.start)+(pl.end? (pl.endKind==='due'?' \u00b7 due ':' \u00b7 expected to finish ')+fmtDate(pl.end) : ' \u00b7 no end date yet')+(pl.late?' \u00b7 past that date':'')); if(pl.lateBy) L.push('Expected to start '+fmtDate(pl.planStart)+(pl.planEnd? ' and finish '+fmtDate(pl.planEnd) : '')+' \u00b7 started '+pl.lateBy+' day'+(pl.lateBy===1?'':'s')+' late'); }
+    else if(pl.stage==='queued') L.push(pl.start? ('Queued \u00b7 expected to start '+fmtDate(pl.start)+(pl.end? ' \u00b7 expected to finish '+fmtDate(pl.end)+' ('+projDurText(p)+')' : ' \u00b7 no time to complete yet')+(pl.slipped?' \u00b7 that start date has passed':'')) : 'Queued \u00b7 not scheduled yet');
+    else L.push('Done '+fmtDate(pl.end)+(pl.start? ' \u00b7 started '+fmtDate(pl.start) : ''));
+    return L.join('\n'); };
+  const stageMark=(pl)=> pl.stage==='active'? React.createElement('span',{className:'rm-st',title:'Active'},React.createElement(Bolt,{size:12}))
+    : pl.stage==='done'? React.createElement('span',{className:'stg st-done',title:'Done'}) : React.createElement('span',{className:'stg st-not_started',title:'Queued'});
+  const bar=(r)=>{ const pl=r.pl; const out=[];
+    if(pl.stage==='done' && !pl.start){ const x=xOf(pl.end); if(x!=null&&x>=0&&x<=100) out.push(React.createElement('span',{key:'d',className:'rm-b done dot',style:{left:'calc('+x+'% - 5px)'}})); return out; }
+    const xs=xOf(pl.start); let xe= pl.end? xOf(pl.end) : null; const open= xe==null; if(open) xe=((pl.stage==='active'&&xNow!=null)? Math.max(xs,xNow) : xs)+30*dayPct;
+    if(xe<xs) xe=xs;
+    if(xe<0){ out.push(React.createElement('span',{key:'e',className:'rm-edge l'},React.createElement(Icon,{name:'chevron-left',size:11}),open? 'No end date yet' : (pl.stage==='done'?'Done ':pl.endKind==='due'?'Due ':'Ends ')+fmtDateShort(pl.end))); return out; }
+    if(xs>100){ out.push(React.createElement('span',{key:'e',className:'rm-edge r'},(pl.stage==='active'?'Started ':'Starts ')+fmtDateShort(pl.start),React.createElement(Icon,{name:'chevron-right',size:11}))); return out; }
+    const L=Math.max(0,xs), R=Math.min(100,xe);
+    const cls='rm-b '+pl.stage+(xs<0?' cut-l':'')+(xe>100?' cut-r':'')+(open?' open':'');
+    let el=null; if(pl.stage==='active' && xNow!=null && R>L){ const f=Math.max(0,Math.min(1,(xNow-L)/(R-L))); el=React.createElement('span',{className:'el'+(f>=1?' full':''),style:{width:(f*100)+'%'}}); }
+    if(pl.lateBy){ const xp=xOf(pl.planStart); if(xp!=null && xp<xs && xs>0 && xp<100){ const a=Math.max(0,xp), b=Math.min(100,xs); out.push(React.createElement('span',{key:'p',className:'rm-plan'+(xp<0?' cut-l':''),style:{left:a+'%',width:(b-a)+'%'}})); } }
+    out.push(React.createElement('span',{key:'b',className:cls,style:{left:L+'%',width:'max(8px,'+(R-L)+'%)'}},el));
+    if(pl.stage==='active' && pl.late && xNow!=null && xNow>xe && xe<=100){ const a=Math.max(0,xe), b=Math.min(100,xNow); if(b>a) out.push(React.createElement('span',{key:'o',className:'rm-over',style:{left:a+'%',width:(b-a)+'%'}})); }
+    return out; };
+
+  const projRow=(r,gid,goal)=>{ const p=r.p, pl=r.pl; const owner=maps.person[p.ownerId]; const mayEd=PM.mayEdit('project',p).ok;
+    const also=(p.scIds||[]).filter(id=>openIds[id]).map(id=>{ const x=goals.find(q=>q.id===id); return x? goalName(x) : ''; });
+    return React.createElement('div',{key:gid+p.id,className:'rm-row proj'+(pl.stage==='done'?' isdone':''),onClick:()=>nav.openProject(p.id)},
+      React.createElement('div',{className:'rm-c l',title:tip(r)},
+        React.createElement('div',{className:'rm-pn'}, stageMark(pl), p.sensitive? React.createElement(Icon,{name:'lock',size:11,title:'Sensitive project'}) : null, React.createElement('span',{className:'n'},p.name), React.createElement(LinkMark,{names:also,noun:'goals'})),
+        React.createElement('div',{className:'rm-ps'},
+          React.createElement('span',{className:'d'}, rmDates(pl)),
+          pl.late? React.createElement('span',{className:'late'}, Math.abs(daysFromNow(pl.end))+'d late') : null,
+          pl.lateBy? React.createElement('span',{className:'slip ls'},'started '+pl.lateBy+'d late') : null,
+          pl.slipped? React.createElement('span',{className:'slip'},'start passed') : null)),
+      React.createElement('div',{className:'rm-c t',title:r.scheduled? tip(r) : undefined},
+        r.scheduled? bar(r)
+          : React.createElement('span',{className:'rm-set',onClick:e=>e.stopPropagation()},
+              mayEd? React.createElement(InlineDay,{value:'',onSave:(v)=>{ if(v) A.saveProject(Object.assign({},p,{expStart:v})); },render:()=>React.createElement('span',{className:'rm-set-b'},React.createElement(Icon,{name:'plus-circle',size:12}),'Set expected start')})
+                : React.createElement('span',{className:'muted tiny'},'No expected start yet'))),
+      React.createElement('div',{className:'rm-c r grm-r'},
+        (function(){ const T=goal? TR[goal.id] : null; const st=(T&&T.plan)? T.plan.steps.find(z=>z.p.id===p.id) : null; const done=isClosedStatus(p.status);
+          return React.createElement(React.Fragment,null,
+            goal? React.createElement('span',{className:'grm-lift'+(st?'':' none')}, st? [React.createElement('b',{key:'b'},impText(st.x,T.m.fmt)), st.to!=null? React.createElement('span',{key:'t'},'\u2192 '+wbrFmtV(st.to,T.m.fmt)) : null] : null)
+              : (mayEd&&!done? React.createElement('button',{className:'btn sm ghost rm-aim',onClick:(e)=>{ e.stopPropagation(); setAim(p); }},React.createElement(Icon,{name:'target',size:12}),' Aim at a goal') : React.createElement('span',null)),
+            React.createElement('span',{className:'grm-who'}, !done? React.createElement(HealthDot,{value:p.health,status:p.status}) : null, owner? React.createElement(Avatar,{person:owner,size:'sm',noProfile:true}) : null)); })()));
+  };
+
+  /* the goal's lane: readings so far, the pace line, the target */
+  const LH=66, LPT=20, LPB=12;
+  const laneRow=(g)=>{ const T=TR[g.id]; const m=T.m, f=m.fmt;
+    const raw=(T.pts||[]).map(p=>({x:xOf(p.date),v:p.pace})).filter(p=>p.x!=null).map(p=>(xNow!=null&&p.x>xNow)? {x:xNow,v:p.v} : p);
+    const pts=[]; raw.forEach((p,i)=>{ if(p.x<0){ const nx=raw[i+1]; if(nx&&nx.x>=0) pts.push({x:0,v:p.v+(nx.v-p.v)*(0-p.x)/((nx.x-p.x)||1)}); else if(!nx && (xNow==null||xNow>=0)) pts.push({x:0,v:p.v}); } else if(p.x<=100) pts.push(p); });
+    if(T.cur!=null && nowIn) pts.push({x:xNow,v:T.cur});
+    const xs=xOf(T.start), xd=xOf(T.due); const hasPace=(xs!=null&&xd!=null&&xd>xs&&T.base!=null&&T.target!=null);
+    const at=(x)=>T.base+(T.target-T.base)*(x-xs)/(xd-xs);
+    const pa= hasPace? Math.max(0,xs) : null, pb= hasPace? Math.min(100,xd) : null; const paceIn= hasPace && pb>pa;
+    const PL=(T.plan&&T.plan.to!=null&&T.cur!=null&&xNow!=null)? T.plan : null; const stp=PL? PL.steps.filter(z=>z.date).map(z=>Object.assign({},z,{px:Math.max(xNow,xOf(z.date))})) : [];
+    const vals=pts.map(p=>p.v); if(T.target!=null) vals.push(T.target); stp.forEach(z=>{ if(z.px<=100) vals.push(z.to); }); if(paceIn){ vals.push(at(pa)); vals.push(at(pb)); } if(!vals.length&&T.cur!=null) vals.push(T.cur);
+    let lo=vals.length? Math.min.apply(null,vals) : 0, hi=vals.length? Math.max.apply(null,vals) : 1; if(hi===lo){ const s=(Math.abs(lo)||1)*0.1; hi=lo+s; lo=lo-s; }
+    const Y=(v)=>LPT+(1-(v-lo)/(hi-lo))*(LH-LPT-LPB);
+    const path=(a)=>a.map((p,i)=>(i?'L':'M')+p.x.toFixed(2)+' '+Y(p.v).toFixed(1)).join(' ');
+    const title=goalName(g)+'\n'+(T.cur!=null? 'Now '+wbrFmtV(T.cur,f)+' (as of '+fmtDate(T.tr.last.date)+')' : 'No readings yet')+(T.smooth? '\n'+GOAL_WIN[T.win].full : '')+(T.hasT? '\nTarget '+scGoalText(g.c)+(g.due? ' by '+fmtDate(g.due) : '') : '')+(T.paceNow!=null? '\nPace today '+wbrFmtV(goalRound(T.paceNow,f),f) : '')+(T.base!=null&&T.start? '\nStarted '+fmtDate(T.start)+' at '+wbrFmtV(T.base,f)+(T.swin!=='cur'? ' ('+GOAL_WIN[T.swin].full.toLowerCase()+')' : '') : '');
+    return React.createElement('div',{key:'lane'+g.id,className:'rm-row lane glane',onClick:()=>nav.openGoal(g.id)},
+      React.createElement('div',{className:'rm-c l'},
+        React.createElement('div',{className:'glane-nums'}, React.createElement('b',null, T.cur!=null? wbrFmtV(T.cur,f) : '\u2014'), T.cur!=null? React.createElement(GoalWin,{goal:g,T}) : null, T.hasT? React.createElement(Icon,{name:'arrow-right',size:13}) : null, T.hasT? React.createElement('span',null,wbrFmtV(T.target,f)) : null)),
+      React.createElement('div',{className:'rm-c t'},
+        React.createElement('svg',{className:'rm-lane-svg',viewBox:'0 0 100 '+LH,preserveAspectRatio:'none','aria-hidden':true},
+          T.target!=null? React.createElement('path',{className:'tgt',d:'M0 '+Y(T.target).toFixed(1)+' L100 '+Y(T.target).toFixed(1)}) : null,
+          paceIn? React.createElement('path',{className:'pace',d:'M'+pa.toFixed(2)+' '+Y(at(pa)).toFixed(1)+' L'+pb.toFixed(2)+' '+Y(at(pb)).toFixed(1)}) : null,
+          pts.length>1? React.createElement('path',{className:'act',d:path(pts)}) : null,
+          (function(){ if(!stp.length||xNow>100) return null; let d='M'+Math.max(0,xNow).toFixed(2)+' '+Y(T.cur).toFixed(1), v=T.cur; stp.forEach(z=>{ if(z.px>100) return; const x=Math.max(0,z.px); d+=' L'+x.toFixed(2)+' '+Y(z.from).toFixed(1)+' L'+x.toFixed(2)+' '+Y(z.to).toFixed(1); v=z.to; }); d+=' L'+Math.min(100,Math.max(xd!=null? xd : 100, 0)).toFixed(2)+' '+Y(v).toFixed(1); return React.createElement('path',{className:'plan',d}); })()),
+        stp.filter(z=>z.px>=0&&z.px<=100).map((z,i)=>React.createElement('span',{key:'s'+i,className:'rm-step plan'+(z.px>90?' e':z.px<8?' s':''),style:{left:z.px+'%',top:Y(z.to)},title:z.p.name+': '+impText(z.x,f)+', to '+wbrFmtV(z.to,f)},impText(z.x,f))),
+        (hasPace&&xs>=0&&xs<=100)? React.createElement('span',{className:'rm-dot hollow',style:{left:xs+'%',top:Y(T.base)}}) : null,
+        (hasPace&&xd>=0&&xd<=100)? React.createElement('span',{className:'rm-dot goal',style:{left:xd+'%',top:Y(T.target)}}) : null,
+        (hasPace&&xd>=0&&xd<=100)? React.createElement('span',{className:'rm-step'+(xd>90?' e':xd<8?' s':''),style:{left:xd+'%',top:Y(T.target)}},wbrFmtV(T.target,f)) : null,
+        (T.cur!=null && nowIn)? React.createElement('span',{className:'rm-dot',style:{left:xNow+'%',top:Y(T.cur)}}) : null),
+      React.createElement('div',{className:'rm-c r'},
+        React.createElement(GoalPill,{T,goal:g})));
+  };
+
+  const empty=!goals.length && !projects.filter(p=>projStage(p)!=='abandoned').length;
+  return React.createElement('div',{className:'rm grm'+(only?' one':''),ref:boardRef},
+    aim? React.createElement(GoalAimModal,{project:aim,onClose:()=>setAim(null)}) : null,
+    only? null : React.createElement('div',{className:'rm-stats'},
+      React.createElement(PStat,{label:'Goals on pace',val:scope.length? nOn+' of '+scope.length : '\u2014'}),
+      React.createElement(PStat,{label:'Goals behind pace',val:nBehind,color:nBehind? 'var(--amber)' : undefined}),
+      React.createElement(PStat,{label:[React.createElement(Bolt,{key:'b',size:13}),' Projects under way'],val:nActive,color:'var(--gold-deep)'}),
+      React.createElement(PStat,{label:'Projects aimed at no goal',val:nLoose})),
+    React.createElement('div',{className:'rm-tools'},
+      (deptList.length>1&&!only)? React.createElement('select',{className:'inp',value:fDept,'aria-label':'Department',onChange:e=>setFDept(e.target.value)}, React.createElement('option',{value:''},'All departments'), deptList.map(d=>React.createElement('option',{key:d,value:d},d))) : null,
+      only? null : React.createElement('select',{className:'inp',value:fOwner,'aria-label':'Owner',onChange:e=>setFOwner(e.target.value)}, React.createElement('option',{value:''},'All owners'), owners.map(p=>React.createElement('option',{key:p.id,value:p.id},p.name))),
+      React.createElement('label',{className:'wbr-chk rm-chk'}, React.createElement('input',{type:'checkbox',checked:showDone,onChange:e=>setShowDone(e.target.checked)}),'Show finished'),
+      React.createElement('span',{className:'rm-tools-r'},
+        React.createElement('div',{className:'seg'}, RM_SPANS.map(o=>React.createElement('button',{key:o[0],className:span===o[0]?'on':'',onClick:()=>{ setSpan(o[0]); setOff(0); }},o[1]))),
+        React.createElement('span',{className:'rm-pan'},
+          React.createElement('button',{className:'btn sm icon','aria-label':'Earlier','data-tip':'Earlier',onClick:()=>setOff(v=>v-(span===12?3:span===6?2:1))},React.createElement(Icon,{name:'chevron-left',size:14})),
+          React.createElement('button',{className:'btn sm',disabled:off===0,onClick:()=>setOff(0)},'Today'),
+          React.createElement('button',{className:'btn sm icon','aria-label':'Later','data-tip':'Later',onClick:()=>setOff(v=>v+(span===12?3:span===6?2:1))},React.createElement(Icon,{name:'chevron-right',size:14}))))),
+    empty? React.createElement('div',{className:'empty card',style:{padding:40}}, React.createElement('div',{className:'big',style:{color:'var(--muted)'}},React.createElement(Icon,{name:'chart-gantt',size:30,strokeWidth:1.5})), 'No goals or projects yet.')
+    : React.createElement('div',{className:'rm-board'},
+      React.createElement('div',{className:'rm-scroll'}, React.createElement('div',{className:'rm-inner'},
+        React.createElement('div',{className:'rm-axis'},
+          React.createElement('div',{className:'rm-c l rm-axl'},'Goals and their projects'),
+          React.createElement('div',{className:'rm-c t rm-months'},
+            months.map((mo,i)=>React.createElement('div',{key:i,className:'rm-mo'+(mo.cur?' cur':''),style:{left:mo.x+'%',width:mo.w+'%'}}, mo.label, mo.showYear? React.createElement('small',null,' '+mo.year) : null)),
+            nowIn? React.createElement('span',{className:'rm-today',style:{left:xNow+'%'}},'Today') : null),
+          React.createElement('div',{className:'rm-c r rm-axl'},'Status')),
+        React.createElement('div',{className:'rm-body'},
+          React.createElement('div',{className:'rm-grid','aria-hidden':true},
+            weeks.map((x,i)=>React.createElement('span',{key:'w'+i,className:'rm-gl wk',style:{left:x+'%'}})),
+            months.map((mo,i)=> i? React.createElement('span',{key:'m'+i,className:'rm-gl',style:{left:mo.x+'%'}}) : null),
+            nowIn? React.createElement('span',{className:'rm-now',style:{left:xNow+'%'}}) : null),
+          groups.map((x,gi)=>{ if(x.dept) return React.createElement('div',{key:'dept'+gi,className:'rm-dept'}, x.dept, React.createElement('span',null,x.n+' goal'+(x.n===1?'':'s')));
+            const g=x.g; const gid=g? g.id : 'none'; const T=g? TR[g.id] : null; const P=g? scParts(g.c) : null; const own=g? maps.person[g.ownerId] : null; const n=x.sched.length+x.un.length; const open=!!unOpen[gid];
+            const xDue=(g&&g.due)? xOf(g.due) : null;
+            return React.createElement('div',{key:gid,className:'rm-group'},
+              only? null : React.createElement('div',{className:'rm-obj'+(g?'':' loose')},
+                g? React.createElement('span',{className:'rm-obj-ic'},React.createElement(Icon,{name:T.m?'trending-up':'target',size:14})) : null,
+                React.createElement('span',{className:'rm-obj-t'+(g?' click':''),title:g? scText(g.c) : '',onClick:g? ()=>nav.openGoal(g.id) : undefined}, g? P.name : 'Aimed at no goal'),
+                (g&&T.seg)? React.createElement('span',{className:'sc-sec',style:{marginLeft:0,flexShrink:0}},T.seg) : null,
+                React.createElement('span',{className:'rm-obj-m'}, (g&&g.due)? React.createElement('span',{className:'rm-obj-d'},React.createElement(Icon,{name:'flag',size:12}),'Due '+fmtDate(g.due)) : null, own? React.createElement('span',{className:'rm-obj-o'},React.createElement(Avatar,{person:own,size:'sm',noProfile:true}),own.name) : null, React.createElement('span',null,n+' project'+(n===1?'':'s')))),
+              (xDue!=null&&xDue>=0&&xDue<=100)? React.createElement('span',{className:'rm-due noflag','aria-hidden':true,style:{left:'calc(var(--rm-l) + (100% - var(--rm-l) - var(--rm-r)) * '+(xDue/100).toFixed(4)+')'}}) : null,
+              (g&&T.m)? laneRow(g) : null,
+              x.sched.map(r=>projRow(r,gid,g)),
+              (g&&!n)? React.createElement('div',{className:'rm-none'}, fOwner? 'Nothing here for this owner.' : 'No projects are aimed at this goal yet.') : null,
+              x.un.length? React.createElement('div',{className:'rm-un',onClick:()=>setUnOpen(s=>Object.assign({},s,{[gid]:!s[gid]}))},
+                React.createElement(Icon,{name:open?'chevron-down':'chevron-right',size:13}), x.un.length+' queued project'+(x.un.length===1?'':'s')+' not scheduled yet',
+                React.createElement('span',{className:'rm-un-h'}, open? 'Hide' : 'Show')) : null,
+              (x.un.length&&open)? x.un.map(r=>projRow(r,gid,g)) : null); }),
+          (!groups.length)? React.createElement('div',{className:'rm-none',style:{padding:'34px 16px'}},'Nothing matches these filters.') : null))),
+      only? null : React.createElement('div',{className:'rm-legend'},
+        React.createElement('span',null,React.createElement('i',{className:'rm-k ln'}),'Measured'),
+        React.createElement('span',null,React.createElement('i',{className:'rm-k pace'}),'Pace to the target'),
+        React.createElement('span',null,React.createElement('i',{className:'rm-k plan'}),'Where the projects get it'),
+        React.createElement('span',null,React.createElement('i',{className:'rm-k tg'}),'Target'),
+        React.createElement('span',null,React.createElement('i',{className:'rm-k due'}),'Goal due'),
+        React.createElement('span',null,React.createElement('i',{className:'rm-k act'}),'Active: time gone, time left'),
+        React.createElement('span',null,React.createElement('i',{className:'rm-k que'}),'Queued: planned dates'),
+        React.createElement('span',null,React.createElement('i',{className:'rm-k dn'}),'Finished'),
+        React.createElement('span',null,React.createElement('i',{className:'rm-k late'}),'Past its due date'))));
+}
+/* the goals a project is aimed at, edited in place on the project drawer */
+function ProjGoalsInline({project}){
+  const { A } = useGtm(); const nav=useNav(); const goals=useGoals(); const T=useGoalTracks(goals);
+  const mine=project.scIds||[];
+  const opts=goals.filter(g=>g.status==='active'||mine.indexOf(g.id)>=0).map(g=>({id:g.id,label:goalName(g),sub:T[g.id].m? ((T[g.id].hasT? scGoalText(g.c) : 'no target')+(g.due? ' by '+fmtDateShort(g.due) : '')) : 'needs a metric'}));
+  const ids=mine.filter(id=>opts.some(o=>o.id===id));
+  return React.createElement(InlineLinks,{ids, options:opts, empty:'Aimed at no goal',
+    onSave:(v)=>{ const keep=mine.filter(id=>!opts.some(o=>o.id===id)); const after=keep.concat(v||[]); A.saveProject(Object.assign({},project,{scIds:after,okrIds:goalLinkOkrs(project.okrIds,mine,after,goals)})); },
+    renderOne:(o)=>{ const t=T[o.id];
+      return React.createElement('span',{key:o.id,className:'chip-goal',title:o.label+(t? ' \u00b7 '+t.label : '')},
+        React.createElement('span',{className:'cg-dot '+(t? t.cls : '')}), React.createElement('span',{className:'cg-n'},o.label),
+        React.createElement('span',{className:'jump',title:'Open this goal',onClick:(e)=>{ e.stopPropagation(); nav.openGoal(o.id); }},React.createElement(Icon,{name:'arrow-up-right',size:11}))); }});
+}
+/* the same, as quiet chips in the projects table */
+function ProjGoalChips({project, goals, tracks}){
+  const mine=(project.scIds||[]).map(id=>goals.find(g=>g.id===id)).filter(g=>g&&g.status==='active');
+  if(!mine.length) return React.createElement('span',{className:'muted tiny'},'\u2014');
+  return React.createElement(React.Fragment,null, mine.map(g=>{ const t=tracks[g.id]; return React.createElement('span',{key:g.id,className:'chip-goal',title:goalName(g)+(t? ' \u00b7 '+t.label : '')}, React.createElement('span',{className:'cg-dot '+(t? t.cls : '')}), React.createElement('span',{className:'cg-n'},goalName(g))); }));
 }
 function OkrCard({okr}){
   const { projectsForOkr, maps, okrConfidence, people, okrs, A } = useGtm();
@@ -5303,8 +6452,8 @@ function AuditView(){
     React.createElement(AuditList,{title:'Blocked work',items:[...blockedP.map(p=>({x:p,t:false})),...blockedT.map(t=>({x:t,t:true}))],render:(o)=>blockedRow(o.x,o.t),tone:'s-red'}),
     React.createElement(AuditList,{title:'Stale - no update in 7+ days',items:[...staleP.map(p=>({x:p,t:false})),...staleT.map(t=>({x:t,t:true}))],render:(o)=>staleRow(o.x,o.t),tone:'s-amber'}),
     React.createElement(AuditList,{title:'Active projects with no check-in this week',items:noCheckin.map(p=>({x:p,t:false})),render:(o)=>staleRow(o.x,o.t),tone:'s-amber'}),
-    React.createElement(AuditList,{title:'Success criteria with no work driving them',items:uncovered,tone:'s-amber',render:(r)=>React.createElement('div',{key:r.c.id,style:{display:'flex',gap:10,alignItems:'center',padding:'8px 0',borderBottom:'1px dashed var(--line)',cursor:'pointer'},onClick:()=>nav.openOkr(r.o.id)},
-      React.createElement('span',{className:'chip-obj',style:{flexShrink:0}},React.createElement('span',{className:'n'},'O'+r.o.num)),
+    React.createElement(AuditList,{title:planMetric()?'Goals with no work aimed at them':'Success criteria with no work driving them',items:uncovered,tone:'s-amber',render:(r)=>React.createElement('div',{key:r.c.id,style:{display:'flex',gap:10,alignItems:'center',padding:'8px 0',borderBottom:'1px dashed var(--line)',cursor:'pointer'},onClick:()=>planMetric()? nav.openGoal(r.c.id) : nav.openOkr(r.o.id)},
+      planMetric()? null : React.createElement('span',{className:'chip-obj',style:{flexShrink:0}},React.createElement('span',{className:'n'},'O'+r.o.num)),
       React.createElement('span',{className:'tlink',style:{flex:1,fontWeight:550}}, scText(r.c)),
       React.createElement('span',{className:'tiny muted',style:{flexShrink:0}}, r.o.theme))}));
 }
@@ -6501,6 +7650,7 @@ function DrawerHost({drawer}){
   const gate=(kind,ent)=>{ const m=PM.mayEdit(kind,ent); ro=m.ok? false : (m.reason||'Read only'); };
   if(drawer.type==='project'){ const p=maps.project[drawer.id]; if(p){ gate('project',p); content=React.createElement(ProjectDrawer,{project:p}); } }
   else if(drawer.type==='task'){ const t=maps.task[drawer.id]; if(t){ const m=PM.mayEdit('task',t,{projects:(t.projectIds||[]).map(id=>maps.project[id]).filter(Boolean)}); ro=m.ok? false : (m.reason||'Read only'); content=React.createElement(TaskDrawer,{task:t}); } }
+  else if(drawer.type==='goal' || (drawer.type==='okr' && planMetric() && maps.okr[drawer.id] && maps.okr[drawer.id].mg)){ const all=goalsOf(Object.keys(maps.okr).map(k=>maps.okr[k])); const goal= drawer.type==='goal'? all.find(x=>x.id===drawer.id) : all.find(x=>x.o.id===drawer.id); if(goal){ gate('objective',goal.o); content=React.createElement(GoalDrawer,{goal}); } }
   else if(drawer.type==='okr'){ const o=maps.okr[drawer.id]; if(o){ gate('objective',o); content=React.createElement(OkrDrawer,{okr:o}); } }
   else if(drawer.type==='metric'){ content=React.createElement(WbrMetricDrawerHost,{id:drawer.id}); }
   if(!content){ if(!hidden.has(drawer.id)) return null;
@@ -9311,7 +10461,7 @@ const HEADER_EXTRA_WBR={
 
 const NAV_OKR=[
   {id:'mywork',label:'My Work',ic:'circle-check'},
-  {id:'okrs',label:'Objectives',ic:'target'},
+  {id:'okrs',get label(){ return planMetric()?'Goals':'Objectives'; },ic:'target'},
   {id:'projects',label:'Projects',ic:'layout-list'},
   {id:'roadmap',label:'Roadmap',ic:'chart-gantt'},
   {id:'scoreboard',label:'Scoreboard',ic:'gauge'},
@@ -9322,7 +10472,7 @@ const NAV_OKR=[
   {id:'team',label:'Team',ic:'users'},
   {id:'requests',label:'Requests',ic:'lightbulb'},
 ];
-const TITLES_OKR={scoreboard:['Scoreboard','Team workload and delivery - projects carried and what is shipped'],okrs:['Objectives','Your goals, success criteria, and the work beneath them'],projects:['Projects','Every project, filterable and sortable'],roadmap:['Roadmap','What is under way, what starts next, and what each project is expected to move'],mywork:['My Work','What you own, and your next moves'],inbox:['Inbox','Comments that @mention you'],approvals:['Approvals','Requests waiting on you, and the ones you have made'],audit:['Audit','What needs your attention, by exception'],activity:['Activity','Every change made in the tool - who did what, and when'],team:['Team','Who is on the GTM team'],requests:['Feature Requests','Ideas and enhancement requests from the team']};
+const TITLES_OKR={scoreboard:['Scoreboard','Team workload and delivery - projects carried and what is shipped'],get okrs(){ return planMetric()? ['Goals','Each metric, the value it has to reach and by when, and the projects aimed at it'] : ['Objectives','Your goals, success criteria, and the work beneath them']; },projects:['Projects','Every project, filterable and sortable'],roadmap:planMetric()? ['Roadmap','Each goal against its pace, and the projects aimed at it, in time'] : ['Roadmap','What is under way, what starts next, and what each project is expected to move'],mywork:['My Work','What you own, and your next moves'],inbox:['Inbox','Comments that @mention you'],approvals:['Approvals','Requests waiting on you, and the ones you have made'],audit:['Audit','What needs your attention, by exception'],activity:['Activity','Every change made in the tool - who did what, and when'],team:['Team','Who is on the GTM team'],requests:['Feature Requests','Ideas and enhancement requests from the team']};
 
 const HC_DEFAULT_VIEW='hc_orgchart';
 /* ============================================================
@@ -10905,7 +12055,7 @@ function hcTitle(view,leaders){
   if(l) return [l.label,'Roster, cost allocation, and open reqs'];
   return ['Headcount & Cost',''];
 }
-const APPS=[{id:'okr',label:'OKRs',sub:'Objectives & accountability'},{id:'wbr',label:'Business Review',sub:'Weekly metrics & pacing'},{id:'hc',label:'People',sub:'Org chart, rosters & reqs'},{id:'cost',label:'Cost',sub:'Spend, CAC & payback'},{id:'admin',label:'Settings',sub:'Workspace, people, cost & more'}];
+const APPS=[{id:'okr',get label(){ return planMetric()?'Goals':'OKRs'; },get sub(){ return planMetric()?'Goals & accountability':'Objectives & accountability'; }},{id:'wbr',label:'Business Review',sub:'Weekly metrics & pacing'},{id:'hc',label:'People',sub:'Org chart, rosters & reqs'},{id:'cost',label:'Cost',sub:'Spend, CAC & payback'},{id:'admin',label:'Settings',sub:'Workspace, people, cost & more'}];
 /* Settings: General for what touches the whole tool, then one tab per section. Inside
    General a left list, Apple-style, so it can grow without becoming a wall. */
 const NAV_ADMIN=[{id:'admin_general',label:'General',ic:'settings'},{id:'admin_agent',label:'Ask Cirri',ic:'sparkles'},{id:'admin_okrs',label:'OKRs',ic:'target'},{id:'admin_wbr',label:'Business Review',ic:'trending-up'},{id:'admin_people',label:'People',ic:'users'},{id:'admin_cost',label:'Cost',ic:'dollar'}];
@@ -10932,17 +12082,23 @@ function GlobalSearch({nav,setView}){
   const res=useMemo(()=>{
     if(!ql) return null;
     const inc=(s)=>String(s||'').toLowerCase().includes(ql);
-    const oo=okrs.filter(o=>!o.archived).filter(o=>inc(o.theme)||inc(o.objective)||(o.successCriteria||[]).some(c=>inc(scText(c)))).slice(0,6);
+    const gg=planMetric()? goalsOf(okrs).filter(x=>x.status==='active'&&(inc(scText(x.c))||inc(x.why))).slice(0,6) : [];
+    const oo=planMetric()? [] : okrs.filter(o=>!o.archived).filter(o=>inc(o.theme)||inc(o.objective)||(o.successCriteria||[]).some(c=>inc(scText(c)))).slice(0,6);
     const pp=projects.filter(p=>inc(p.name)||inc(p.details)).slice(0,8);
     const tt=tasks.filter(t=>inc(t.title)).slice(0,8);
-    return {oo,pp,tt,total:oo.length+pp.length+tt.length};
+    return {oo,gg,pp,tt,total:oo.length+gg.length+pp.length+tt.length};
   },[ql,okrs,projects,tasks]);
   const go=(fn)=>{ fn(); setQ(''); setFocus(false); };
   return React.createElement('div',{className:'search-wrap'},
     React.createElement('span',{className:'search-ic'},React.createElement(Icon,{name:'search',size:15})),
-    React.createElement('input',{className:'search-inp',placeholder:'Search objectives, projects, tasks\u2026',value:q,onChange:e=>setQ(e.target.value),onFocus:()=>setFocus(true),onBlur:()=>setTimeout(()=>setFocus(false),160),onKeyDown:e=>{if(e.key==='Escape'){setQ('');e.target.blur();}}}),
+    React.createElement('input',{className:'search-inp',placeholder:planMetric()?'Search goals, projects, tasks\u2026':'Search objectives, projects, tasks\u2026',value:q,onChange:e=>setQ(e.target.value),onFocus:()=>setFocus(true),onBlur:()=>setTimeout(()=>setFocus(false),160),onKeyDown:e=>{if(e.key==='Escape'){setQ('');e.target.blur();}}}),
     focus && ql && res && React.createElement('div',{className:'search-pop'},
       res.total===0 && React.createElement('div',{className:'search-empty'},'No matches for \u201c'+q+'\u201d'),
+      res.gg.length>0 && React.createElement('div',null, React.createElement('div',{className:'search-grp'},'Goals'),
+        res.gg.map(x=>React.createElement('div',{key:x.id,className:'search-item',onMouseDown:()=>go(()=>nav.openGoal(x.id))},
+          React.createElement('span',{style:{display:'inline-flex',color:'var(--accent-700)'}},React.createElement(Icon,{name:'trending-up',size:14})),
+          React.createElement('span',{className:'si-t'}, goalName(x)),
+          React.createElement('span',{className:'si-k'},'Goal')))),
       res.oo.length>0 && React.createElement('div',null, React.createElement('div',{className:'search-grp'},'Objectives'),
         res.oo.map(o=>React.createElement('div',{key:o.id,className:'search-item',onMouseDown:()=>go(()=>nav.openOkr(o.id))},
           React.createElement('span',{className:'pill-s s-navy'},'O'+o.num),
@@ -13781,7 +14937,7 @@ function SettingsWbr(){
 /* ---- OKRs ---- */
 function SettingsOkrs(){
   const g=useGtm(); const meta=g.state.meta||{}; const cur=wsEff(meta);
-  const [page,setPage]=useState('attention'); const [msg,setMsg]=useState('');
+  const [page,setPage]=useState('model'); const [msg,setMsg]=useState('');
   const write=(patch)=>{ g.writeMeta({workspace:Object.assign({}, meta.workspace||{}, patch)}); setMsg('Saved.'); setTimeout(()=>setMsg(''),1500); };
   const [stale,setStale]=useState(cur.staleDays);
   const attention=React.createElement('div',{className:'spage'},
@@ -13812,7 +14968,7 @@ function SettingsOkrs(){
       React.createElement(SettingRow,{label:'Description required',hint:'Every task must say what it is and what done looks like.'}, seg(cur.taskDesc.required,()=>write({taskDesc:Object.assign({},cur.taskDesc,{required:true})}),()=>write({taskDesc:Object.assign({},cur.taskDesc,{required:false})}))),
       React.createElement(SettingRow,{label:'Minimum length',hint:'Characters. Twenty is a sentence; a hundred is a paragraph.'}, React.createElement('input',{className:'inp',type:'number',min:'1',style:{width:110},value:cur.taskDesc.minChars,onChange:e=>write({taskDesc:Object.assign({},cur.taskDesc,{minChars:Math.max(1,Number(e.target.value)||20)})})})),
       msg? React.createElement('div',{className:'tiny',style:{color:'var(--green)',fontWeight:600,marginTop:8}},msg) : null));
-  return React.createElement(SettingsSplit,{page,setPage,pages:[{id:'attention',label:'Attention',ic:'alert-triangle',body:attention},{id:'tasks',label:'Tasks',ic:'layout-list',body:tasksPage},{id:'checkins',label:'Check-ins',ic:'circle-check',body:checkins},{id:'conversations',label:'Conversations',ic:'message-circle',body:conversations},{id:'approvals',label:'Approvals',ic:'circle-check',body:approvals}]});
+  return React.createElement(SettingsSplit,{page,setPage,pages:[...(typeof planModelSync==='function'? [{id:'model',label:'Planning model',ic:'target',body:React.createElement(PlanModelSetting)}] : []),{id:'attention',label:'Attention',ic:'alert-triangle',body:attention},...(planMetric()? [{id:'depts',label:'Departments',ic:'building',body:React.createElement(GoalDeptSettings)}] : []),{id:'tasks',label:'Tasks',ic:'layout-list',body:tasksPage},{id:'checkins',label:'Check-ins',ic:'circle-check',body:checkins},{id:'conversations',label:'Conversations',ic:'message-circle',body:conversations},{id:'approvals',label:'Approvals',ic:'circle-check',body:approvals}]});
 }
 function SettingsSplit({pages, page, setPage}){
   const cur=pages.find(p=>p.id===page)||pages[0];
@@ -14105,8 +15261,8 @@ function SettingsNames(){
 /* Names. Every app and tab label can be renamed under Admin > Workspace > Names.
    meta.labels holds the overrides keyed by app or tab id; blank means the default. */
 const NAME_DEFAULTS=[
-  {id:'app:okr',desc:'The section for objectives, projects, tasks and the conversations on them.',label:'OKRs',grp:'Sections'},{id:'app:wbr',desc:'The section for weekly metrics, goals, pacing and the plan.',label:'Business Review',grp:'Sections'},{id:'app:hc',desc:'The section for the org chart, rosters, attrition and open reqs.',label:'People',grp:'Sections'},{id:'app:cost',desc:'The section for spend, CAC, payback and headcount cost. Usually for leaders only.',label:'Cost',grp:'Sections'},{id:'app:admin',desc:'The section for settings: workspace, permissions, notifications, and each section\u2019s own settings.',label:'Settings',grp:'Sections'},
-  {id:'scoreboard',desc:'One page per person: what they own, what is late, how they are doing.',label:'Scoreboard',grp:'OKRs'},{id:'okrs',desc:'The objectives, each with its success criteria and the projects driving them.',label:'Objectives',grp:'OKRs'},{id:'projects',desc:'Every project, queued or active, with its tasks.',label:'Projects',grp:'OKRs'},{id:'roadmap',desc:'Projects over time: what is under way, what starts next, and what each is expected to move.',label:'Roadmap',grp:'OKRs'},{id:'mywork',desc:'Where each person starts: what they own, what needs attention, what is coming up.',label:'My Work',grp:'OKRs'},{id:'inbox',desc:'Mentions and replies addressed to you.',label:'Inbox',grp:'OKRs'},{id:'approvals',desc:'Requests waiting for a decision, and the ones you have made.',label:'Approvals',grp:'OKRs'},{id:'audit',desc:'Lenses on what is late, stale, blocked, unchecked or uncovered.',label:'Audit',grp:'OKRs'},{id:'activity',desc:'The log of who changed what, and when.',label:'Activity',grp:'OKRs'},{id:'team',desc:'A lookup over the roster: your team, your reports, your org, everyone.',label:'Team',grp:'OKRs'},{id:'requests',desc:'Ideas and feature requests for the tool itself.',label:'Requests',grp:'OKRs'},
+  {id:'app:okr',get desc(){ return planMetric()?'The section for goals, projects, tasks and the conversations on them.':'The section for objectives, projects, tasks and the conversations on them.'; },get label(){ return planMetric()?'Goals':'OKRs'; },grp:'Sections'},{id:'app:wbr',desc:'The section for weekly metrics, goals, pacing and the plan.',label:'Business Review',grp:'Sections'},{id:'app:hc',desc:'The section for the org chart, rosters, attrition and open reqs.',label:'People',grp:'Sections'},{id:'app:cost',desc:'The section for spend, CAC, payback and headcount cost. Usually for leaders only.',label:'Cost',grp:'Sections'},{id:'app:admin',desc:'The section for settings: workspace, permissions, notifications, and each section\u2019s own settings.',label:'Settings',grp:'Sections'},
+  {id:'scoreboard',desc:'One page per person: what they own, what is late, how they are doing.',label:'Scoreboard',grp:'OKRs'},{id:'okrs',get desc(){ return planMetric()?'The goals: each a metric, its target and its due date, with the projects aimed at it.':'The objectives, each with its success criteria and the projects driving them.'; },get label(){ return planMetric()?'Goals':'Objectives'; },grp:'OKRs'},{id:'projects',desc:'Every project, queued or active, with its tasks.',label:'Projects',grp:'OKRs'},{id:'roadmap',desc:'Projects over time: what is under way, what starts next, and what each is expected to move.',label:'Roadmap',grp:'OKRs'},{id:'mywork',desc:'Where each person starts: what they own, what needs attention, what is coming up.',label:'My Work',grp:'OKRs'},{id:'inbox',desc:'Mentions and replies addressed to you.',label:'Inbox',grp:'OKRs'},{id:'approvals',desc:'Requests waiting for a decision, and the ones you have made.',label:'Approvals',grp:'OKRs'},{id:'audit',desc:'Lenses on what is late, stale, blocked, unchecked or uncovered.',label:'Audit',grp:'OKRs'},{id:'activity',desc:'The log of who changed what, and when.',label:'Activity',grp:'OKRs'},{id:'team',desc:'A lookup over the roster: your team, your reports, your org, everyone.',label:'Team',grp:'OKRs'},{id:'requests',desc:'Ideas and feature requests for the tool itself.',label:'Requests',grp:'OKRs'},
   {id:'wbr_review',desc:'The weekly review: readings against goals, week by week.',label:'Review',grp:'Business Review'},{id:'wbr_scorecard',desc:'One screen of every metric and its status.',label:'Scorecard',grp:'Business Review'},{id:'wbr_trends',desc:'Charts over time for the metrics that matter.',label:'Dashboard',grp:'Business Review'},{id:'wbr_plan',desc:'The annual plan the goals are pacing against.',label:'Plan',grp:'Business Review'},{id:'wbr_metrics',desc:'The list of metrics, their owners and cadence.',label:'Metrics',grp:'Business Review'},
   {id:'hc_orgchart',desc:'Who reports to whom, centred on you.',label:'Org chart',grp:'People'},{id:'hc_people_report',desc:'Headcount, hiring, attrition and tenure.',label:'Reporting',grp:'People'},{id:'hc_attrition',desc:'Attrition flags and the departure log.',label:'Attrition',grp:'People'},{id:'hc_requests',desc:'Open reqs, and who is hiring for them.',label:'Requests',grp:'People'},
   {id:'hc_finance',desc:'Costs, CAC, payback and gross margin.',label:'Finance',grp:'Cost'},{id:'hc_split',desc:'How each person\u2019s cost is allocated across buckets.',label:'Cost split',grp:'Cost'},{id:'hc_reporting',desc:'Headcount and cost by org, level, country and tenure.',label:'Headcount',grp:'Cost'},
@@ -14294,7 +15450,7 @@ function App(){
     return ()=>window.removeEventListener('hashchange',applyHash);
   },[]);
 
-  const nav={ drawerFrom:(drawer&&drawer.from)||'', openProject:(id,from)=>setDrawer({type:'project',id,from}), openTask:(id,from)=>setDrawer({type:'task',id,from}), openOkr:(id)=>setDrawer({type:'okr',id}), openMetric:(id)=>setDrawer({type:'metric',id}), closeDrawer:()=>setDrawer(null), go:(v)=>{setView(v);setSideOpen(false);}, drawer };
+  const nav={ drawerFrom:(drawer&&drawer.from)||'', openProject:(id,from)=>setDrawer({type:'project',id,from}), openTask:(id,from)=>setDrawer({type:'task',id,from}), openOkr:(id)=>setDrawer({type:'okr',id}), openGoal:(id)=>setDrawer({type:'goal',id}), openMetric:(id)=>setDrawer({type:'metric',id}), closeDrawer:()=>setDrawer(null), go:(v)=>{setView(v);setSideOpen(false);}, drawer };
 
   if(mode==='boot') return React.createElement('div',{style:{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center'}}, React.createElement('div',{className:'muted'},'Loading\u2026'));
   if(mode==='auth') return React.createElement(AuthScreen);
@@ -14397,9 +15553,9 @@ function App(){
           : appMode==='okr'
             ? React.createElement(React.Fragment,null,
                 view==='scoreboard'&&React.createElement(Scoreboard),
-                view==='okrs'&&React.createElement(OkrsView),
+                view==='okrs'&&React.createElement(planMetric()? GoalsView : OkrsView),
                 view==='projects'&&React.createElement(ProjectsView),
-                view==='roadmap'&&React.createElement(RoadmapView),
+                view==='roadmap'&&React.createElement(planMetric()? GoalRoadmapView : RoadmapView),
                 view==='mywork'&&React.createElement(MyWorkView),
                 view==='inbox'&&React.createElement(InboxView),
                 view==='approvals'&&React.createElement(ApprovalsView),
