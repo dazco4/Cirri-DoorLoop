@@ -1414,7 +1414,7 @@ input.inp.perm-until{width:150px;flex:0 0 auto;padding:4px 8px;font-size:12.5px}
 .gc-x span{position:absolute;top:6px;padding-left:5px;font-size:11px;font-weight:650;color:var(--ink-2);white-space:nowrap}
 .gc-x small{font-size:10.5px;color:var(--muted-2);font-weight:650}
 .rm-lane-svg .pace{stroke:var(--accent-700);stroke-width:2;stroke-dasharray:6 4}
-.rm-row.glane .rm-c.t{height:66px}
+.rm-row.glane .rm-c.t{height:92px}
 .glane-nums{display:flex;align-items:center;gap:7px;min-width:0;font-variant-numeric:tabular-nums;white-space:nowrap}
 .glane-nums b{font-size:16px;font-weight:800;color:var(--deep);letter-spacing:-.2px}
 .glane-nums>span:not(.gwin){font-size:13.5px;font-weight:700;color:var(--ink-2)}
@@ -1553,6 +1553,16 @@ span.glift.ro.none{display:none}
 .pm-d{font-size:13px;line-height:1.5;color:var(--ink-2)}
 .pm-steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
 .pm-steps span{padding:3px 9px;border-radius:7px;background:var(--panel-2);border:1px solid var(--line);font-size:11.5px;font-weight:650;color:var(--ink-2)}
+
+.gb-back{position:absolute;top:0;bottom:0;border-radius:5px 0 0 5px;background:var(--red);opacity:.78}
+.gb-zero{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--deep)}
+.gb.back .gb-ends{justify-content:space-between}
+.rm-row.glane.flat .rm-c.t{height:38px}
+.glane-bar{position:absolute;top:50%;margin-top:-5px;min-width:24px}
+.glane-bar .gb{margin:0}
+.rm-step.plan.u{transform:translate(-50%,0);margin-top:7px}
+.rm-step.plan.u.e{transform:translate(-100%,0)}
+.rm-step.plan.u.s{transform:translate(0,0)}
 .sce-segs{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .ssel-menu.has-head{padding-top:0;width:min(460px,92vw);max-height:360px}
 .ssel-head{position:sticky;top:0;z-index:1;background:var(--panel);margin:0 -4px 4px;padding:9px 10px 8px;border-bottom:1px solid var(--line)}
@@ -1628,7 +1638,7 @@ window.addEventListener('appinstalled', ()=>{ window.__installed=true; window.__
 if('serviceWorker' in navigator && location.protocol==='https:' && !/localhost|127\.0\.0\.1/.test(location.hostname)){ window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 /* Local storage keys are namespaced by Firebase project, so two editions on one domain (live and demo) never share a cache. */
 const LS_NS=(typeof FIREBASE_CONFIG==='object'&&FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId)? FIREBASE_CONFIG.projectId : 'local';
-const BUILD='2026-12-08-1620';
+const BUILD='2026-12-10-1725';
 const WS_DEFAULTS={
   name:'', owners:[], allowedDomain:'', idleHours:8,
   checkins:{enabled:true, stalled:true},       /* weekly check-ins on active projects; a missing one counts as stalled */
@@ -1966,7 +1976,8 @@ function goalPlan(g, T, projects, today){ today=today||todayStr(); const fmt=T.m
   const open=goalProjects(g,projects).filter(p=>!isClosedStatus(p.status)); const steps=[]; let nolift=0, lastEnd='';
   open.forEach(p=>{ const pl=projPlan(p,today); if(pl.end && pl.end>lastEnd) lastEnd=pl.end; const x=projImpacts(p).find(i=>i.sc===g.id); if(!x){ nolift++; return; } steps.push({p, x, date:projLands(p,today)||''}); });
   steps.sort((a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999')));
-  let v=T.cur, at=''; if(v!=null) steps.forEach(s=>{ s.from=v; v=impApply(v,s.x); s.to=goalRound(v,fmt); if(s.date) at=s.date; });
+  let v=T.cur, at=''; if(v!=null) steps.forEach(s=>{ s.from=v; v=v+(impApply(T.cur,s.x)-T.cur);   /* every lift is measured against today's value, so the total is the sum of the lifts whatever order they land in */
+    s.to=goalRound(v,fmt); if(s.date) at=s.date; });
   const to=(steps.length&&T.cur!=null)? goalRound(v,fmt) : null; const due=g.due||'';
   const meets= (to!=null&&T.hasT)? !!scMet(g.c,to) : null;
   return {n:open.length, steps, nolift, undated:steps.filter(s=>!s.date).length, to, at, lastEnd, meets, short:(to!=null&&T.hasT&&!meets)? Math.abs(T.target-to) : 0,
@@ -5212,7 +5223,7 @@ function RoadmapView(){
     const hits=[]; let unsched=0;
     projects.forEach(p=>{ if(isClosedStatus(p.status)) return; projImpacts(p).forEach(x=>{ if(x.sc!==c.id) return; const d=projLands(p,today); if(d) hits.push({p,x,date:d}); else unsched++; }); });
     hits.sort((a,b)=>a.date.localeCompare(b.date));
-    let v=cur; const steps=hits.map(h=>{ const from=v; if(v!=null) v=impApply(v,h.x); return {p:h.p,x:h.x,date:h.date,from,to:v}; });
+    let v=cur; const steps=hits.map(h=>{ const from=v; if(v!=null) v=v+(impApply(cur,h.x)-cur); return {p:h.p,x:h.x,date:h.date,from,to:v}; });
     return {c, m, tr, cur, steps, exp:v, unsched}; };
   const lanes=useMemo(()=>{ const out={}; okrs.forEach(o=>(o.successCriteria||[]).forEach(c=>{ if(c&&c.id&&c.metricId){ const L=laneOf(c); if(L) out[c.id]=L; } })); return out; },[okrs,projects,W.metricMap,W.timeline,W.resolver,W.periods,today]);
 
@@ -5555,14 +5566,20 @@ function GoalPill({T, style, goal}){
       facts.map(r=>React.createElement('div',{key:r.k,className:'gpop-r'}, React.createElement('span',{className:'gpop-k'},r.k), React.createElement('span',{className:'gpop-v'}, React.createElement('b',null,r.v), r.s? React.createElement('i',{className:r.tone},r.s) : null)))), document.body) : null); }
 /* THE PROGRESS BAR. The fill is how far the metric has come from where it started to its target. The
    tick is where the pace line says it should be today: fill short of the tick is behind pace. */
-function GoalBullet({T, ends, goal}){ const planAt=(T&&T.plan&&T.plan.to!=null&&T.span&&goal&&goal.status==='active')? Math.max(0,Math.min(100,(T.plan.to-T.base)/T.span*100)) : null; const ok=!!(T&&T.base!=null&&T.target!=null&&T.cur!=null); const f=(T&&T.m)? T.m.fmt : 'num';
-  const p=ok? Math.max(0,Math.min(1,T.prog||0)) : 0; const tick=(ok&&T.tf!=null&&(T.state==='on'||T.state==='behind'))? T.tf : null;
-  return React.createElement('div',{className:'gb'+(ok?'':' off')},
-    React.createElement('div',{className:'gb-track',title: ok? (wbrTrim(Math.max(0,T.prog||0)*100,0)+'% of the way from '+wbrFmtV(T.base,f)+' to '+wbrFmtV(T.target,f)) : undefined},
-      React.createElement('span',{className:'gb-fill'+((T&&(T.state==='reached'||T.met))?' done':''),style:{width:(p*100)+'%'}}),
-      (ok&&planAt!=null&&planAt>p*100)? React.createElement('span',{className:'gb-plan',style:{left:(p*100)+'%',width:(planAt-p*100)+'%'},title:'Where the projects get it to: '+wbrFmtV(T.plan.to,f)}) : null,
-      tick!=null? React.createElement('span',{className:'gb-tick',style:{left:(tick*100)+'%'},title:'The pace line today: '+wbrFmtV(goalRound(T.paceNow,f),f)}) : null),
-    (ends&&ok)? React.createElement('div',{className:'gb-ends'}, React.createElement('span',{className:'gb-start',title:goalStartText(T)+'\nStarted '+fmtDate(T.start)+(T.startProject? ', when '+T.startProject.name+' started' : '')}, wbrFmtV(T.base,f)+' at the start'), React.createElement('span',null,wbrFmtV(T.target,f))) : null); }
+function GoalBullet({T, ends, goal}){ const ok=!!(T&&T.base!=null&&T.target!=null&&T.cur!=null); const f=(T&&T.m)? T.m.fmt : 'num';
+  const p=ok? Math.max(0,Math.min(1,T.prog||0)) : 0;
+  /* below where it started: the bar grows a stretch to the left of the start, so the slide back is drawn rather than lost */
+  const back=(ok&&!T.met&&T.span&&(T.prog||0)<0)? -(T.prog||0) : 0; const r=back? Math.max(0.07,Math.min(back,0.6)) : 0;
+  const X=(q)=>(Math.max(-r,Math.min(1,q))+r)/(1+r)*100;
+  const planQ=(T&&T.plan&&T.plan.to!=null&&T.span&&goal&&goal.status==='active')? Math.max(-r,Math.min(1,(T.plan.to-T.base)/T.span)) : null; const from=r? 0 : p;
+  const tick=(ok&&T.tf!=null&&(T.state==='on'||T.state==='behind'))? T.tf : null;
+  return React.createElement('div',{className:'gb'+(ok?'':' off')+(r?' back':'')},
+    React.createElement('div',{className:'gb-track',title: ok? (r? (wbrFmtV(goalRound(Math.abs(T.cur-T.base),f),f)+' the wrong side of where it started ('+wbrFmtV(T.base,f)+')') : (wbrTrim(Math.max(0,T.prog||0)*100,0)+'% of the way from '+wbrFmtV(T.base,f)+' to '+wbrFmtV(T.target,f))) : undefined},
+      r? React.createElement('span',{className:'gb-back',style:{left:0,width:X(0)+'%'}}) : React.createElement('span',{className:'gb-fill'+((T&&(T.state==='reached'||T.met))?' done':''),style:{width:X(p)+'%'}}),
+      (ok&&planQ!=null&&planQ>from)? React.createElement('span',{className:'gb-plan',style:{left:X(from)+'%',width:(X(planQ)-X(from))+'%'},title:'Where the projects get it to: '+wbrFmtV(T.plan.to,f)}) : null,
+      r? React.createElement('span',{className:'gb-zero',style:{left:X(0)+'%'}}) : null,
+      tick!=null? React.createElement('span',{className:'gb-tick',style:{left:X(tick)+'%'},title:'The pace line today: '+wbrFmtV(goalRound(T.paceNow,f),f)}) : null),
+    (ends&&ok)? React.createElement('div',{className:'gb-ends'}, React.createElement('span',{className:'gb-start',style:r? {marginLeft:X(0)+'%'} : undefined,title:goalStartText(T)+'\nStarted '+fmtDate(T.start)+(T.startProject? ', when '+T.startProject.name+' started' : '')}, wbrFmtV(T.base,f)+' at the start'), React.createElement('span',null,wbrFmtV(T.target,f))) : null); }
 /* the metric picker, with the segment filter inside the open menu - the same one the criteria editor uses */
 function MetricPick({onPick, exclude}){
   const W=useWbr();
@@ -5932,6 +5949,7 @@ function GoalRoadmapView({only}){
   const [off,setOff]=useState(0);
   const [fDept,setFDept]=useState(''); const [fOwner,setFOwner]=useState('');
   const [showDone,setShowDone]=useState(true);
+  const [lines,setLinesRaw]=useState(()=>String(rmLs('cirri_rm_lines','0'))==='1'); const setLines=(v)=>{ setLinesRaw(v); rmLsSet('cirri_rm_lines',v?'1':'0'); };
   const [unOpen,setUnOpen]=useState({});
   const [aim,setAim]=useState(null);
   const boardRef=useRef(null);
@@ -6027,7 +6045,7 @@ function GoalRoadmapView({only}){
   };
 
   /* the goal's lane: readings so far, the pace line, the target */
-  const LH=66, LPT=20, LPB=12;
+  const LH=92, LPT=22, LPB=14;
   const laneRow=(g)=>{ const T=TR[g.id]; const m=T.m, f=m.fmt;
     const raw=(T.pts||[]).map(p=>({x:xOf(p.date),v:p.pace})).filter(p=>p.x!=null).map(p=>(xNow!=null&&p.x>xNow)? {x:xNow,v:p.v} : p);
     const pts=[]; raw.forEach((p,i)=>{ if(p.x<0){ const nx=raw[i+1]; if(nx&&nx.x>=0) pts.push({x:0,v:p.v+(nx.v-p.v)*(0-p.x)/((nx.x-p.x)||1)}); else if(!nx && (xNow==null||xNow>=0)) pts.push({x:0,v:p.v}); } else if(p.x<=100) pts.push(p); });
@@ -6036,11 +6054,21 @@ function GoalRoadmapView({only}){
     const at=(x)=>T.base+(T.target-T.base)*(x-xs)/(xd-xs);
     const pa= hasPace? Math.max(0,xs) : null, pb= hasPace? Math.min(100,xd) : null; const paceIn= hasPace && pb>pa;
     const PL=(T.plan&&T.plan.to!=null&&T.cur!=null&&xNow!=null)? T.plan : null; const stp=PL? PL.steps.filter(z=>z.date).map(z=>Object.assign({},z,{px:Math.max(xNow,xOf(z.date))})) : [];
-    const vals=pts.map(p=>p.v); if(T.target!=null) vals.push(T.target); stp.forEach(z=>{ if(z.px<=100) vals.push(z.to); }); if(paceIn){ vals.push(at(pa)); vals.push(at(pb)); } if(!vals.length&&T.cur!=null) vals.push(T.cur);
+    const scaled=(T.base!=null&&T.target!=null&&T.target!==T.base);   /* scaled to the goal: start at one edge, target at the other, so a small lift on a big number still reads */
+    const vals=scaled? [T.base] : pts.map(p=>p.v); if(scaled&&T.cur!=null) vals.push(T.cur); if(T.target!=null) vals.push(T.target); stp.forEach(z=>{ if(z.px<=100) vals.push(z.to); }); if(paceIn){ vals.push(at(pa)); vals.push(at(pb)); } if(!vals.length&&T.cur!=null) vals.push(T.cur);
     let lo=vals.length? Math.min.apply(null,vals) : 0, hi=vals.length? Math.max.apply(null,vals) : 1; if(hi===lo){ const s=(Math.abs(lo)||1)*0.1; hi=lo+s; lo=lo-s; }
-    const Y=(v)=>LPT+(1-(v-lo)/(hi-lo))*(LH-LPT-LPB);
+    if(scaled){ const cap=Math.abs(T.target-T.base)*1.5; if(T.target>T.base){ lo=Math.max(lo,T.base-cap); hi=Math.min(hi,T.target+cap); } else { hi=Math.min(hi,T.base+cap); lo=Math.max(lo,T.target-cap); } }
+    const Y=(v)=>LPT+(1-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo))*(LH-LPT-LPB);
+    const drawn=(scaled&&xs!=null)? pts.filter(p=>p.x>=xs-0.01) : pts;
     const path=(a)=>a.map((p,i)=>(i?'L':'M')+p.x.toFixed(2)+' '+Y(p.v).toFixed(1)).join(' ');
     const title=goalName(g)+'\n'+(T.cur!=null? 'Now '+wbrFmtV(T.cur,f)+' (as of '+fmtDate(T.tr.last.date)+')' : 'No readings yet')+(T.smooth? '\n'+GOAL_WIN[T.win].full : '')+(T.hasT? '\nTarget '+scGoalText(g.c)+(g.due? ' by '+fmtDate(g.due) : '') : '')+(T.paceNow!=null? '\nPace today '+wbrFmtV(goalRound(T.paceNow,f),f) : '')+(T.base!=null&&T.start? '\nStarted '+fmtDate(T.start)+' at '+wbrFmtV(T.base,f)+(T.swin!=='cur'? ' ('+GOAL_WIN[T.swin].full.toLowerCase()+')' : '') : '');
+    /* without the lines: one bar from the day it started to the day it is due, as far as the window shows */
+    if(!lines) return React.createElement('div',{key:'lane'+g.id,className:'rm-row lane glane flat',title,onClick:()=>nav.openGoal(g.id)},
+      React.createElement('div',{className:'rm-c l'},
+        React.createElement('div',{className:'glane-nums'}, React.createElement('b',null, T.cur!=null? wbrFmtV(T.cur,f) : '\u2014'), T.cur!=null? React.createElement(GoalWin,{goal:g,T}) : null, T.hasT? React.createElement(Icon,{name:'arrow-right',size:13}) : null, T.hasT? React.createElement('span',null,wbrFmtV(T.target,f)) : null)),
+      React.createElement('div',{className:'rm-c t'},
+        (hasPace&&xd>0&&xs<100)? React.createElement('div',{className:'glane-bar',style:{left:Math.max(0,xs)+'%',width:(Math.min(100,xd)-Math.max(0,xs))+'%'}}, React.createElement(GoalBullet,{T,goal:g})) : null),
+      React.createElement('div',{className:'rm-c r'}, React.createElement(GoalPill,{T,goal:g})));
     return React.createElement('div',{key:'lane'+g.id,className:'rm-row lane glane',onClick:()=>nav.openGoal(g.id)},
       React.createElement('div',{className:'rm-c l'},
         React.createElement('div',{className:'glane-nums'}, React.createElement('b',null, T.cur!=null? wbrFmtV(T.cur,f) : '\u2014'), T.cur!=null? React.createElement(GoalWin,{goal:g,T}) : null, T.hasT? React.createElement(Icon,{name:'arrow-right',size:13}) : null, T.hasT? React.createElement('span',null,wbrFmtV(T.target,f)) : null)),
@@ -6048,9 +6076,9 @@ function GoalRoadmapView({only}){
         React.createElement('svg',{className:'rm-lane-svg',viewBox:'0 0 100 '+LH,preserveAspectRatio:'none','aria-hidden':true},
           T.target!=null? React.createElement('path',{className:'tgt',d:'M0 '+Y(T.target).toFixed(1)+' L100 '+Y(T.target).toFixed(1)}) : null,
           paceIn? React.createElement('path',{className:'pace',d:'M'+pa.toFixed(2)+' '+Y(at(pa)).toFixed(1)+' L'+pb.toFixed(2)+' '+Y(at(pb)).toFixed(1)}) : null,
-          pts.length>1? React.createElement('path',{className:'act',d:path(pts)}) : null,
+          drawn.length>1? React.createElement('path',{className:'act',d:path(drawn)}) : null,
           (function(){ if(!stp.length||xNow>100) return null; let d='M'+Math.max(0,xNow).toFixed(2)+' '+Y(T.cur).toFixed(1), v=T.cur; stp.forEach(z=>{ if(z.px>100) return; const x=Math.max(0,z.px); d+=' L'+x.toFixed(2)+' '+Y(z.from).toFixed(1)+' L'+x.toFixed(2)+' '+Y(z.to).toFixed(1); v=z.to; }); d+=' L'+Math.min(100,Math.max(xd!=null? xd : 100, 0)).toFixed(2)+' '+Y(v).toFixed(1); return React.createElement('path',{className:'plan',d}); })()),
-        stp.filter(z=>z.px>=0&&z.px<=100).map((z,i)=>React.createElement('span',{key:'s'+i,className:'rm-step plan'+(z.px>90?' e':z.px<8?' s':''),style:{left:z.px+'%',top:Y(z.to)},title:z.p.name+': '+impText(z.x,f)+', to '+wbrFmtV(z.to,f)},impText(z.x,f))),
+        stp.filter(z=>z.px>=0&&z.px<=100).map((z,i,arr)=>{ z.under=!!(i && Math.abs(z.px-arr[i-1].px)<9 && !arr[i-1].under); return z; }).map((z,i)=>React.createElement('span',{key:'s'+i,className:'rm-step plan'+(z.under?' u':'')+(z.px>90?' e':z.px<8?' s':''),style:{left:z.px+'%',top:Y(z.to)},title:z.p.name+': '+impText(z.x,f)+', to '+wbrFmtV(z.to,f)},impText(z.x,f))),
         (hasPace&&xs>=0&&xs<=100)? React.createElement('span',{className:'rm-dot hollow',style:{left:xs+'%',top:Y(T.base)}}) : null,
         (hasPace&&xd>=0&&xd<=100)? React.createElement('span',{className:'rm-dot goal',style:{left:xd+'%',top:Y(T.target)}}) : null,
         (hasPace&&xd>=0&&xd<=100)? React.createElement('span',{className:'rm-step'+(xd>90?' e':xd<8?' s':''),style:{left:xd+'%',top:Y(T.target)}},wbrFmtV(T.target,f)) : null,
@@ -6071,6 +6099,7 @@ function GoalRoadmapView({only}){
       (deptList.length>1&&!only)? React.createElement('select',{className:'inp',value:fDept,'aria-label':'Department',onChange:e=>setFDept(e.target.value)}, React.createElement('option',{value:''},'All departments'), deptList.map(d=>React.createElement('option',{key:d,value:d},d))) : null,
       only? null : React.createElement('select',{className:'inp',value:fOwner,'aria-label':'Owner',onChange:e=>setFOwner(e.target.value)}, React.createElement('option',{value:''},'All owners'), owners.map(p=>React.createElement('option',{key:p.id,value:p.id},p.name))),
       React.createElement('label',{className:'wbr-chk rm-chk'}, React.createElement('input',{type:'checkbox',checked:showDone,onChange:e=>setShowDone(e.target.checked)}),'Show finished'),
+      React.createElement('label',{className:'wbr-chk rm-chk'}, React.createElement('input',{type:'checkbox',checked:lines,onChange:e=>setLines(e.target.checked)}),'Trend lines'),
       React.createElement('span',{className:'rm-tools-r'},
         React.createElement('div',{className:'seg'}, RM_SPANS.map(o=>React.createElement('button',{key:o[0],className:span===o[0]?'on':'',onClick:()=>{ setSpan(o[0]); setOff(0); }},o[1]))),
         React.createElement('span',{className:'rm-pan'},
@@ -6110,10 +6139,10 @@ function GoalRoadmapView({only}){
               (x.un.length&&open)? x.un.map(r=>projRow(r,gid,g)) : null); }),
           (!groups.length)? React.createElement('div',{className:'rm-none',style:{padding:'34px 16px'}},'Nothing matches these filters.') : null))),
       only? null : React.createElement('div',{className:'rm-legend'},
-        React.createElement('span',null,React.createElement('i',{className:'rm-k ln'}),'Measured'),
-        React.createElement('span',null,React.createElement('i',{className:'rm-k pace'}),'Pace to the target'),
-        React.createElement('span',null,React.createElement('i',{className:'rm-k plan'}),'Where the projects get it'),
-        React.createElement('span',null,React.createElement('i',{className:'rm-k tg'}),'Target'),
+        lines? React.createElement('span',null,React.createElement('i',{className:'rm-k ln'}),'Measured') : null,
+        lines? React.createElement('span',null,React.createElement('i',{className:'rm-k pace'}),'Pace to the target') : null,
+        lines? React.createElement('span',null,React.createElement('i',{className:'rm-k plan'}),'Where the projects get it') : null,
+        lines? React.createElement('span',null,React.createElement('i',{className:'rm-k tg'}),'Target') : null,
         React.createElement('span',null,React.createElement('i',{className:'rm-k due'}),'Goal due'),
         React.createElement('span',null,React.createElement('i',{className:'rm-k act'}),'Active: time gone, time left'),
         React.createElement('span',null,React.createElement('i',{className:'rm-k que'}),'Queued: planned dates'),
