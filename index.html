@@ -1391,7 +1391,7 @@ input.inp.perm-until{width:150px;flex:0 0 auto;padding:4px 8px;font-size:12.5px}
 .gc-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
 .gc-svg path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
 .gc-svg .gc-grid{stroke:var(--line);stroke-width:1}
-.gc-svg .gc-tgt{stroke:var(--muted-2);stroke-width:1.4;stroke-dasharray:5 5}
+.gc-svg .gc-tgt{stroke:var(--gold-deep);stroke-width:1.5;vector-effect:non-scaling-stroke;opacity:.9}
 .gc-svg .gc-pace{stroke:var(--accent-700);stroke-width:2;stroke-dasharray:7 5}
 .gc-svg .gc-act{stroke:var(--deep);stroke-width:2.2}
 .gc-vl{position:absolute;top:0;bottom:0;width:1px;background:#f1f6f8}
@@ -1402,7 +1402,7 @@ input.inp.perm-until{width:150px;flex:0 0 auto;padding:4px 8px;font-size:12.5px}
 .gc-due i{background:#fff;color:var(--gold-deep);box-shadow:inset 0 0 0 1px var(--gold-deep)}
 .gc-due.low i{top:3px}
 .gc-due.edge i{transform:translateX(-100%)}
-.gc-tl{position:absolute;left:4px;transform:translateY(-100%);margin-top:-3px;font-size:11px;font-weight:700;color:var(--ink-2);white-space:nowrap;background:rgba(255,255,255,.88);padding:0 3px;border-radius:3px}
+.gc-tl{position:absolute;left:4px;transform:translateY(-100%);margin-top:-3px;font-size:11px;font-weight:800;color:var(--gold-deep);white-space:nowrap;background:rgba(255,255,255,.88);padding:0 3px;border-radius:3px}
 .gc-start,.gc-end{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px var(--accent-700);z-index:1}
 .gc-end{box-shadow:inset 0 0 0 2px var(--gold-deep)}
 .gc-pt{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--deep);box-shadow:0 0 0 1.5px #fff;z-index:2}
@@ -1470,8 +1470,8 @@ input.inp.perm-until{width:150px;flex:0 0 auto;padding:4px 8px;font-size:12.5px}
 .rm-dept{display:flex;align-items:center;gap:10px;height:32px;padding:0 16px;background:var(--panel);border-top:1px solid var(--line-strong);position:relative;z-index:6;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
 .rm-dept span{font-weight:700;color:var(--muted);letter-spacing:.04em}
 .rm-body>.rm-dept:first-of-type{border-top:0}
-.gc-raw{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#b7c8d3;z-index:1}
-.scx-k.rawdot{width:6px;height:6px;border:0;border-radius:50%;background:#b7c8d3}
+.gc-raw{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--accent-700);z-index:1}
+.scx-k.rawdot{width:6px;height:6px;border:0;border-radius:50%;background:var(--accent-700)}
 
 .gb-plan{position:absolute;top:0;bottom:0;border-radius:0 5px 5px 0;background:repeating-linear-gradient(135deg,rgba(11,32,54,.34) 0 4px,rgba(11,32,54,.14) 4px 8px)}
 .gplan{margin-top:7px;display:flex;align-items:center;flex-wrap:wrap;gap:2px 0;font-size:12.5px;font-weight:600;color:var(--ink-2)}
@@ -1565,6 +1565,7 @@ span.glift.ro.none{display:none}
 .rm-step.plan.u.s{transform:translate(0,0)}
 @media(max-width:700px){.gd-p{flex-wrap:wrap}.gd-pn{flex:1 1 calc(100% - 40px)}}
 .glane-win{margin-left:6px;display:inline-flex}
+.scx-k.tgt{display:inline-block;width:18px;height:0;border-top:2px solid var(--gold-deep);vertical-align:middle;margin-right:6px}
 .plan-sw button{display:inline-flex;align-items:center;gap:6px}
 .dept-new{display:flex;gap:8px;align-items:center}
 .dept-new .inp{flex:1;min-width:0}
@@ -1655,7 +1656,7 @@ window.addEventListener('appinstalled', ()=>{ window.__installed=true; window.__
 if('serviceWorker' in navigator && location.protocol==='https:' && !/localhost|127\.0\.0\.1/.test(location.hostname)){ window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 /* Local storage keys are namespaced by Firebase project, so two editions on one domain (live and demo) never share a cache. */
 const LS_NS=(typeof FIREBASE_CONFIG==='object'&&FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId)? FIREBASE_CONFIG.projectId : 'local';
-const BUILD='2026-12-16-0440';
+const BUILD='2026-12-16-0520';
 const WS_DEFAULTS={
   name:'', owners:[], allowedDomain:'', idleHours:8,
   checkins:{enabled:true, stalled:true},       /* weekly check-ins on active projects; a missing one counts as stalled */
@@ -5146,6 +5147,7 @@ function ProjectsView(){
           React.createElement('option',{value:'updated'},'Sort: Recently updated'),
           React.createElement('option',{value:'name'},'Sort: Name'))),
       React.createElement('div',{style:{display:'flex',gap:8,alignItems:'center'}},
+        React.createElement(PlanSwitch),
         !GC.hidden&&React.createElement('button',{className:'btn primary','data-tip':GC.tip,onClick:()=>setAdd(true)},'+ New project'))),
     selIds.length? React.createElement(ProjBulkBar,{ids:selIds,onClear:()=>setSel({})}):null,
     vmode==='table'
@@ -5404,6 +5406,7 @@ function RoadmapView(){
       React.createElement('select',{className:'inp',value:fOwner,'aria-label':'Owner',onChange:e=>setFOwner(e.target.value)}, React.createElement('option',{value:''},'All owners'), owners.map(p=>React.createElement('option',{key:p.id,value:p.id},p.name))),
       React.createElement('label',{className:'wbr-chk rm-chk'}, React.createElement('input',{type:'checkbox',checked:showDone,onChange:e=>setShowDone(e.target.checked)}),'Show finished'),
       React.createElement('span',{className:'rm-tools-r'},
+        React.createElement(PlanSwitch),
         React.createElement('div',{className:'seg'}, RM_SPANS.map(o=>React.createElement('button',{key:o[0],className:span===o[0]?'on':'',onClick:()=>{ setSpan(o[0]); setOff(0); }},o[1]))),
         React.createElement('span',{className:'rm-pan'},
           React.createElement('button',{className:'btn sm icon','aria-label':'Earlier','data-tip':'Earlier',onClick:()=>setOff(v=>v-(span===12?3:span===6?2:1))},React.createElement(Icon,{name:'chevron-left',size:14})),
@@ -5948,7 +5951,7 @@ function GoalDrawer({goal}){
           React.createElement('span',null,React.createElement('i',{className:'scx-k line'}),T.smooth? GOAL_WIN[T.win].full : 'Measured'),
           T.smooth? React.createElement('span',null,React.createElement('i',{className:'scx-k rawdot'}),'Weekly reading') : null,
           (T.plan&&T.plan.to!=null&&!closed)? React.createElement('span',null,React.createElement('i',{className:'scx-k plan'}),'Where the projects get it') : null,
-          T.hasT? React.createElement('span',null,React.createElement('i',{className:'scx-k dash'}),'Target') : null,
+          T.hasT? React.createElement('span',null,React.createElement('i',{className:'scx-k tgt'}),'Target') : null,
           ps.some(p=>p.startedAt)? React.createElement('span',null,React.createElement('i',{className:'sct-mk start'}),'Project started') : null,
           ps.some(p=>isClosedStatus(p.status)&&p.doneAt)? React.createElement('span',null,React.createElement('i',{className:'sct-mk end'}),'Project finished') : null)),
       React.createElement('div',{className:'spread',style:{marginTop:18}},
@@ -6150,6 +6153,7 @@ function GoalRoadmapView({only}){
       React.createElement('label',{className:'wbr-chk rm-chk'}, React.createElement('input',{type:'checkbox',checked:showDone,onChange:e=>setShowDone(e.target.checked)}),'Show finished'),
       React.createElement('label',{className:'wbr-chk rm-chk'}, React.createElement('input',{type:'checkbox',checked:lines,onChange:e=>setLines(e.target.checked)}),'Trend lines'),
       React.createElement('span',{className:'rm-tools-r'},
+        only? null : React.createElement(PlanSwitch),
         React.createElement('div',{className:'seg'}, RM_SPANS.map(o=>React.createElement('button',{key:o[0],className:span===o[0]?'on':'',onClick:()=>{ setSpan(o[0]); setOff(0); }},o[1]))),
         React.createElement('span',{className:'rm-pan'},
           React.createElement('button',{className:'btn sm icon','aria-label':'Earlier','data-tip':'Earlier',onClick:()=>setOff(v=>v-(span===12?3:span===6?2:1))},React.createElement(Icon,{name:'chevron-left',size:14})),
