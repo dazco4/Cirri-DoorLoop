@@ -1564,6 +1564,7 @@ span.glift.ro.none{display:none}
 .rm-step.plan.u.e{transform:translate(-100%,0)}
 .rm-step.plan.u.s{transform:translate(0,0)}
 @media(max-width:700px){.gd-p{flex-wrap:wrap}.gd-pn{flex:1 1 calc(100% - 40px)}}
+.glane-win{margin-left:6px;display:inline-flex}
 .plan-sw button{display:inline-flex;align-items:center;gap:6px}
 .dept-new{display:flex;gap:8px;align-items:center}
 .dept-new .inp{flex:1;min-width:0}
@@ -1654,7 +1655,7 @@ window.addEventListener('appinstalled', ()=>{ window.__installed=true; window.__
 if('serviceWorker' in navigator && location.protocol==='https:' && !/localhost|127\.0\.0\.1/.test(location.hostname)){ window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 /* Local storage keys are namespaced by Firebase project, so two editions on one domain (live and demo) never share a cache. */
 const LS_NS=(typeof FIREBASE_CONFIG==='object'&&FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId)? FIREBASE_CONFIG.projectId : 'local';
-const BUILD='2026-12-16-0400';
+const BUILD='2026-12-16-0440';
 const WS_DEFAULTS={
   name:'', owners:[], allowedDomain:'', idleHours:8,
   checkins:{enabled:true, stalled:true},       /* weekly check-ins on active projects; a missing one counts as stalled */
@@ -2039,7 +2040,7 @@ function goalTrack(g, W, today, view, projects){ today=today||todayStr(); const 
   const own=goalBasisOf(c,m); const basis=(view && goalWindows(m).indexOf(view)>=0)? view : own; const tr=goalSeries(W,m,basis), pts=tr.pts, cur=tr.last? tr.last.pace : null;
   let hasT=scHasGoal(c), target=hasT? Number(c.goal) : null; let cc=c;
   const S0=goalStartOf(g,projects), swin=basis;   /* the start is read the same way as now: T90 against T90 as it stood that day */
-  const start=S0.date||(pts.length? String(pts[0].date) : ''), due=g.due||'';
+  const start=S0.date||(g.virtual? today : (pts.length? String(pts[0].date) : '')), due=g.due||'';   /* nothing under way yet: the start is today's value, not the first reading ever taken */
   const baseRow=goalBaseRow(swin===basis? pts : goalSeries(W,m,swin).pts, start), base=baseRow? baseRow.pace : null;
   /* THE TARGET IS NOT TYPED: it is where the metric started, read through the same window, plus what every project aimed at it says it will add */
   if(g.virtual){ let sum=0, any=false; if(base!=null) goalProjects(g,projects||[]).forEach(p=>{ if(projStage(p)==='abandoned') return; const x=projImpacts(p).find(i=>i.sc===g.id); if(!x) return; any=true; sum+=impApply(base,x)-base; });
@@ -5779,7 +5780,7 @@ function GoalChart({T, marks, height}){
   const xNow=X(today);
   const all=T.pts.map(p=>({x:X(p.date),v:p.pace,r:p.raw,p})).filter(q=>q.x!=null).map(q=>(q.x>xNow)? Object.assign({},q,{x:xNow}) : q);
   const vis=[]; all.forEach((q,i)=>{ if(q.x<0){ const nx=all[i+1]; if(nx&&nx.x>=0) vis.push({x:0,v:q.v+(nx.v-q.v)*(0-q.x)/((nx.x-q.x)||1)}); } else if(q.x<=100) vis.push(q); });
-  const vals=vis.map(q=>q.v); if(T.smooth) vis.forEach(q=>{ if(q.p&&q.r!=null) vals.push(q.r); }); if(PL) PL.steps.forEach(z=>{ if(z.to!=null) vals.push(z.to); }); if(!vals.length) vals.push(0,1);
+  const vals=vis.map(q=>q.v); if(T.smooth) vis.forEach(q=>{ if(q.p&&q.r!=null) vals.push(q.r); }); if(PL) PL.steps.forEach(z=>{ if(z.to!=null) vals.push(z.to); }); if(T.target!=null) vals.push(T.target); if(T.base!=null) vals.push(T.base); if(!vals.length) vals.push(0,1);
   let lo=Math.min.apply(null,vals), hi=Math.max.apply(null,vals);
   const ticks=[]; { const pos=lo>=0; const s=(hi-lo)||Math.abs(hi)*0.2||1; lo-=s*0.12; hi+=s*0.12; if(pos&&lo<0) lo=0;
     const raw=(hi-lo)/4, e=Math.pow(10,Math.floor(Math.log10(raw))), n=raw/e, step=(n<=1? 1 : n<=2? 2 : n<=2.5? 2.5 : n<=5? 5 : 10)*e;
@@ -5797,11 +5798,13 @@ function GoalChart({T, marks, height}){
     React.createElement('div',{className:'gc-plot'},
       React.createElement('svg',{className:'gc-svg',viewBox:'0 0 100 100',preserveAspectRatio:'none','aria-hidden':true},
         ticks.map((v,i)=>React.createElement('path',{key:'g'+i,className:'gc-grid',d:'M0 '+Y(v).toFixed(2)+' L100 '+Y(v).toFixed(2)})),
+        T.target!=null? React.createElement('path',{className:'gc-tgt',d:'M0 '+Y(T.target).toFixed(2)+' L100 '+Y(T.target).toFixed(2)}) : null,
         vis.length>1? React.createElement('path',{className:'gc-act',d:path(vis)}) : null,
         (function(){ if(!PL||xNow==null) return null; let d='M'+xNow.toFixed(2)+' '+Y(T.cur).toFixed(2); let xe=xNow; PL.steps.forEach(z=>{ if(!z.date) return; const x=Math.max(xNow,Math.min(100,X(z.date))); d+=' L'+x.toFixed(2)+' '+Y(z.from).toFixed(2)+' L'+x.toFixed(2)+' '+Y(z.to).toFixed(2); xe=x; }); const xr=Math.max(xe,Math.min(100,(xd!=null? xd : 100))); d+=' L'+xr.toFixed(2)+' '+Y(PL.steps.filter(z=>z.date).length? PL.steps.filter(z=>z.date).slice(-1)[0].to : T.cur).toFixed(2); return React.createElement('path',{className:'gc-plan',d}); })()),
       months.map((mo,i)=>React.createElement('span',{key:'v'+i,className:'gc-vl',style:{left:mo.x+'%'}})),
       (xNow!=null&&xNow>=0&&xNow<=100)? React.createElement('span',{className:'gc-now',style:{left:xNow+'%'}},React.createElement('i',null,'Today')) : null,
       (xd!=null&&xd>=0&&xd<=100)? React.createElement('span',{className:'gc-due',style:{left:xd+'%'}},React.createElement('i',null,'Projects done '+fmtDateShort(T.due))) : null,
+      T.target!=null? React.createElement('span',{className:'gc-tl',style:{top:Y(T.target)+'%'}},'Target '+wbrFmtV(T.target,f)) : null,
       T.smooth? vis.filter(q=>q.p&&q.r!=null).map((q,i)=>React.createElement('span',{key:'r'+i,className:'gc-raw',style:{left:q.x+'%',top:Y(q.r)+'%'},title:fmtDate(q.p.date)+': '+wbrFmtV(q.r,f)+'\n'+GOAL_WIN[T.win].full+' '+wbrFmtV(q.v,f)+(q.p.note? '\n'+q.p.note : '')})) : null,
       vis.filter(q=>q.p&&(!T.smooth||q===last)).map((q,i)=>React.createElement('span',{key:'p'+i,className:'gc-pt'+(q===last?' last':''),style:{left:q.x+'%',top:Y(q.v)+'%'},title:fmtDate(q.p.date)+': '+wbrFmtV(q.v,f)+(T.smooth? ' ('+GOAL_WIN[T.win].full.toLowerCase()+')' : '')+(q.p.note? '\n'+q.p.note : '')})),
       last? React.createElement('span',{className:'gc-nowv'+(last.x>88?' l':''),style:{left:last.x+'%',top:Y(last.v)+'%'}},wbrFmtV(last.v,f)) : null,
@@ -5945,6 +5948,7 @@ function GoalDrawer({goal}){
           React.createElement('span',null,React.createElement('i',{className:'scx-k line'}),T.smooth? GOAL_WIN[T.win].full : 'Measured'),
           T.smooth? React.createElement('span',null,React.createElement('i',{className:'scx-k rawdot'}),'Weekly reading') : null,
           (T.plan&&T.plan.to!=null&&!closed)? React.createElement('span',null,React.createElement('i',{className:'scx-k plan'}),'Where the projects get it') : null,
+          T.hasT? React.createElement('span',null,React.createElement('i',{className:'scx-k dash'}),'Target') : null,
           ps.some(p=>p.startedAt)? React.createElement('span',null,React.createElement('i',{className:'sct-mk start'}),'Project started') : null,
           ps.some(p=>isClosedStatus(p.status)&&p.doneAt)? React.createElement('span',null,React.createElement('i',{className:'sct-mk end'}),'Project finished') : null)),
       React.createElement('div',{className:'spread',style:{marginTop:18}},
@@ -6110,13 +6114,13 @@ function GoalRoadmapView({only}){
     /* without the lines: one bar from the day it started to the day it is due, as far as the window shows */
     if(!lines) return React.createElement('div',{key:'lane'+g.id,className:'rm-row lane glane flat',title,onClick:()=>nav.openGoal(g.id)},
       React.createElement('div',{className:'rm-c l'},
-        React.createElement('div',{className:'glane-nums'}, React.createElement('b',null, T.cur!=null? wbrFmtV(T.cur,f) : '\u2014'), T.cur!=null? React.createElement(GoalWin,{goal:g,T}) : null, T.hasT? React.createElement(Icon,{name:'arrow-right',size:13}) : null, T.hasT? React.createElement('span',null,wbrFmtV(T.target,f)) : null)),
+        React.createElement('div',{className:'glane-nums'}, React.createElement('b',null, T.cur!=null? wbrFmtV(T.cur,f) : '\u2014'), T.hasT? React.createElement(Icon,{name:'arrow-right',size:13}) : null, T.hasT? React.createElement('span',null,wbrFmtV(T.target,f)) : null, T.cur!=null? React.createElement('span',{className:'glane-win'},React.createElement(GoalWin,{goal:g,T})) : null)),
       React.createElement('div',{className:'rm-c t'},
         (hasPace&&xd>0&&xs<100)? React.createElement('div',{className:'glane-bar',style:{left:Math.max(0,xs)+'%',width:(Math.min(100,xd)-Math.max(0,xs))+'%'}}, React.createElement(GoalBullet,{T,goal:g})) : null),
       React.createElement('div',{className:'rm-c r'}, React.createElement(GoalPill,{T,goal:g})));
     return React.createElement('div',{key:'lane'+g.id,className:'rm-row lane glane',onClick:()=>nav.openGoal(g.id)},
       React.createElement('div',{className:'rm-c l'},
-        React.createElement('div',{className:'glane-nums'}, React.createElement('b',null, T.cur!=null? wbrFmtV(T.cur,f) : '\u2014'), T.cur!=null? React.createElement(GoalWin,{goal:g,T}) : null, T.hasT? React.createElement(Icon,{name:'arrow-right',size:13}) : null, T.hasT? React.createElement('span',null,wbrFmtV(T.target,f)) : null)),
+        React.createElement('div',{className:'glane-nums'}, React.createElement('b',null, T.cur!=null? wbrFmtV(T.cur,f) : '\u2014'), T.hasT? React.createElement(Icon,{name:'arrow-right',size:13}) : null, T.hasT? React.createElement('span',null,wbrFmtV(T.target,f)) : null, T.cur!=null? React.createElement('span',{className:'glane-win'},React.createElement(GoalWin,{goal:g,T})) : null)),
       React.createElement('div',{className:'rm-c t'},
         React.createElement('svg',{className:'rm-lane-svg',viewBox:'0 0 100 '+LH,preserveAspectRatio:'none','aria-hidden':true},
           T.target!=null? React.createElement('path',{className:'tgt',d:'M0 '+Y(T.target).toFixed(1)+' L100 '+Y(T.target).toFixed(1)}) : null,
