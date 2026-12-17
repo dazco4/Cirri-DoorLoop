@@ -1581,6 +1581,27 @@ span.glift.ro.none{display:none}
 .dept-add{display:flex;gap:8px;margin-top:12px}
 .dept-add .inp{flex:1;min-width:0}
 @media(max-width:700px){.dept-block{padding:12px 10px 14px}}
+/* the roadmap's group header: the thing the rows beneath belong to */
+.rm-obj{background:var(--deep);border-top-color:var(--deep)}
+.rm-obj .rm-obj-t{color:#fff}
+.rm-obj .rm-obj-m{color:rgba(255,255,255,.78)}
+.rm-obj .rm-obj-ic{color:var(--accent)}
+.rm-obj .rm-obj-d>svg{color:var(--gold)}
+.rm-obj .rm-obj-t.click:hover{text-decoration-color:var(--accent)}
+.rm-obj.loose{background:#eef2f6;border-top-color:var(--line-strong)}
+.rm-obj.loose .rm-obj-t{color:var(--ink-2)}
+.rm-obj.loose .rm-obj-m{color:var(--ink-2)}
+.hdot.idle{background:transparent!important;box-shadow:none}
+.tabord-row.hid .tabord-l,.tabord-row.hid>svg,.tabord-row.hid .tabord-n{opacity:.42}
+.tabord-eye{color:var(--ink-2)}
+.sec-sw{position:relative;width:38px;height:22px;border-radius:999px;border:0;background:var(--line-strong);cursor:pointer;transition:background .15s;flex:0 0 auto;padding:0}
+.sec-sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,22,40,.25);transition:transform .15s}
+.sec-sw.on{background:var(--accent-700)}
+.sec-sw.on::after{transform:translateX(16px)}
+.sec-sw:disabled{opacity:.5;cursor:default}
+.sec-sw.sm{width:30px;height:18px}
+.sec-sw.sm::after{width:12px;height:12px}
+.sec-sw.sm.on::after{transform:translateX(12px)}
 .sce-segs{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .ssel-menu.has-head{padding-top:0;width:min(460px,92vw);max-height:360px}
 .ssel-head{position:sticky;top:0;z-index:1;background:var(--panel);margin:0 -4px 4px;padding:9px 10px 8px;border-bottom:1px solid var(--line)}
@@ -1656,7 +1677,7 @@ window.addEventListener('appinstalled', ()=>{ window.__installed=true; window.__
 if('serviceWorker' in navigator && location.protocol==='https:' && !/localhost|127\.0\.0\.1/.test(location.hostname)){ window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 /* Local storage keys are namespaced by Firebase project, so two editions on one domain (live and demo) never share a cache. */
 const LS_NS=(typeof FIREBASE_CONFIG==='object'&&FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId)? FIREBASE_CONFIG.projectId : 'local';
-const BUILD='2026-12-16-0520';
+const BUILD='2026-12-17-0100';
 const WS_DEFAULTS={
   name:'', owners:[], allowedDomain:'', idleHours:8,
   checkins:{enabled:true, stalled:true},       /* weekly check-ins on active projects; a missing one counts as stalled */
@@ -3688,7 +3709,8 @@ function Pill({kind, value}){
   if(kind==='status') return React.createElement('span',{className:'pill-s has-dot '+def.cls}, React.createElement('span',{className:'stg st-'+value}), def.label);
   return React.createElement('span',{className:'pill-s '+def.cls}, def.label);
 }
-function HealthDot({value, status}){
+function HealthDot({value, status, idle}){
+  if(idle&&!(status&&isClosedStatus(status))) return React.createElement('span',{className:'hdot idle','aria-hidden':true});
   if(status&&isClosedStatus(status)){
     if(status==='done') return React.createElement('span',{title:'Complete',style:{display:'inline-flex',alignItems:'center',justifyContent:'center',width:15,height:15,borderRadius:5,background:'var(--accent)',color:'#001628',fontSize:10,fontWeight:900,lineHeight:1,flex:'0 0 auto',boxShadow:'0 0 0 2px var(--accent-bg)'}},'\u2713');
     return React.createElement('span',{className:'hdot',style:{background:'var(--line-strong)'},title:'Abandoned'});
@@ -5455,7 +5477,7 @@ function OkrProjectList({ps}){
   const { maps } = useGtm(); const nav=useNav();
   if(!ps.length) return React.createElement('div',{className:'muted tiny',style:{padding:'2px 0'}},'No projects linked yet.');
   return sortByDue(ps).map((p,i)=>React.createElement('div',{key:p.id,style:{display:'flex',gap:11,alignItems:'center',padding:'10px 0',cursor:'pointer',borderTop:i?'1px solid var(--line)':'none'},onClick:()=>nav.openProject(p.id)},
-    React.createElement(HealthDot,{value:p.health,status:p.status}),
+    React.createElement(HealthDot,{value:p.health,status:p.status,idle:!isActiveProj(p)}),
     React.createElement('span',{className:'tlink',style:{flex:1,fontSize:13.5,fontWeight:550,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}, p.name),
     isActiveProj(p)&&React.createElement('span',{className:'bolt',style:{fontSize:9.5,padding:'1px 7px',flexShrink:0}},React.createElement('span',{className:'z'},React.createElement(Icon,{name:'zap',size:9,fill:'currentColor'})),'Active'),
     isOverdue(p.dueDate,p.status)&&React.createElement('span',{className:'pill-s s-red'},'overdue'),
@@ -5964,7 +5986,7 @@ function GoalDrawer({goal}){
           return React.createElement('div',{key:p.id,className:'gd-p',onClick:()=>nav.openProject(p.id)},
             pl.stage==='active'? React.createElement('span',{className:'rm-st',title:'Active'},React.createElement(Bolt,{size:12})) : React.createElement('span',{className:'stg '+(pl.stage==='done'?'st-done':'st-not_started'),title:PROJ_STAGE[pl.stage]}),
             React.createElement('span',{className:'gd-pn'},p.name),
-            !isClosedStatus(p.status)? React.createElement(HealthDot,{value:p.health,status:p.status}) : null,
+            !isClosedStatus(p.status)? React.createElement(HealthDot,{value:p.health,status:p.status,idle:!isActiveProj(p)}) : null,
             T.m? React.createElement(GoalLift,{goal,project:p,T,step:(T.plan? T.plan.steps.find(z=>z.p.id===p.id) : null)}) : null,
             React.createElement('span',{className:'gd-pd'},rmDates(pl)),
             ow? React.createElement(Avatar,{person:ow,size:'sm',noProfile:true}) : React.createElement('span',{style:{width:21}}),
@@ -6093,7 +6115,7 @@ function GoalRoadmapView({only}){
           return React.createElement(React.Fragment,null,
             goal? React.createElement('span',{className:'grm-lift'+(st?'':' none')}, st? [React.createElement('b',{key:'b'},impText(st.x,T.m.fmt)), st.to!=null? React.createElement('span',{key:'t'},'\u2192 '+wbrFmtV(st.to,T.m.fmt)) : null] : null)
               : (mayEd&&!done? React.createElement('button',{className:'btn sm ghost rm-aim',onClick:(e)=>{ e.stopPropagation(); setAim(p); }},React.createElement(Icon,{name:'target',size:12}),' Aim at a goal') : React.createElement('span',null)),
-            React.createElement('span',{className:'grm-who'}, !done? React.createElement(HealthDot,{value:p.health,status:p.status}) : null, owner? React.createElement(Avatar,{person:owner,size:'sm',noProfile:true}) : null)); })()));
+            React.createElement('span',{className:'grm-who'}, !done? React.createElement(HealthDot,{value:p.health,status:p.status,idle:!isActiveProj(p)}) : null, owner? React.createElement(Avatar,{person:owner,size:'sm',noProfile:true}) : null)); })()));
   };
 
   /* the goal's lane: readings so far, the pace line, the target */
@@ -6143,10 +6165,10 @@ function GoalRoadmapView({only}){
   return React.createElement('div',{className:'rm grm'+(only?' one':''),ref:boardRef},
     aim? React.createElement(GoalAimModal,{project:aim,onClose:()=>setAim(null)}) : null,
     only? null : React.createElement('div',{className:'rm-stats'},
-      React.createElement(PStat,{label:'Goals on pace',val:scope.length? nOn+' of '+scope.length : '\u2014'}),
-      React.createElement(PStat,{label:'Goals behind pace',val:nBehind,color:nBehind? 'var(--amber)' : undefined}),
+      React.createElement(PStat,{label:'Metrics on pace',val:scope.length? nOn+' of '+scope.length : '\u2014'}),
+      React.createElement(PStat,{label:'Metrics behind pace',val:nBehind,color:nBehind? 'var(--amber)' : undefined}),
       React.createElement(PStat,{label:[React.createElement(Bolt,{key:'b',size:13}),' Projects under way'],val:nActive,color:'var(--gold-deep)'}),
-      React.createElement(PStat,{label:'Projects aimed at no goal',val:nLoose})),
+      React.createElement(PStat,{label:'Projects with no metric',val:nLoose})),
     React.createElement('div',{className:'rm-tools'},
       (deptList.length>1&&!only)? React.createElement('select',{className:'inp',value:fDept,'aria-label':'Department',onChange:e=>setFDept(e.target.value)}, React.createElement('option',{value:''},'All departments'), deptList.map(d=>React.createElement('option',{key:d,value:d},d))) : null,
       only? null : React.createElement('select',{className:'inp',value:fOwner,'aria-label':'Owner',onChange:e=>setFOwner(e.target.value)}, React.createElement('option',{value:''},'All owners'), owners.map(p=>React.createElement('option',{key:p.id,value:p.id},p.name))),
@@ -6163,7 +6185,7 @@ function GoalRoadmapView({only}){
     : React.createElement('div',{className:'rm-board'},
       React.createElement('div',{className:'rm-scroll'}, React.createElement('div',{className:'rm-inner'},
         React.createElement('div',{className:'rm-axis'},
-          React.createElement('div',{className:'rm-c l rm-axl'},'Goals and their projects'),
+          React.createElement('div',{className:'rm-c l rm-axl'},'Metrics and their projects'),
           React.createElement('div',{className:'rm-c t rm-months'},
             months.map((mo,i)=>React.createElement('div',{key:i,className:'rm-mo'+(mo.cur?' cur':''),style:{left:mo.x+'%',width:mo.w+'%'}}, mo.label, mo.showYear? React.createElement('small',null,' '+mo.year) : null)),
             nowIn? React.createElement('span',{className:'rm-today',style:{left:xNow+'%'}},'Today') : null),
@@ -6173,13 +6195,13 @@ function GoalRoadmapView({only}){
             weeks.map((x,i)=>React.createElement('span',{key:'w'+i,className:'rm-gl wk',style:{left:x+'%'}})),
             months.map((mo,i)=> i? React.createElement('span',{key:'m'+i,className:'rm-gl',style:{left:mo.x+'%'}}) : null),
             nowIn? React.createElement('span',{className:'rm-now',style:{left:xNow+'%'}}) : null),
-          groups.map((x,gi)=>{ if(x.dept) return React.createElement('div',{key:'dept'+gi,className:'rm-dept'}, x.dept, React.createElement('span',null,x.n+' goal'+(x.n===1?'':'s')));
+          groups.map((x,gi)=>{ if(x.dept) return React.createElement('div',{key:'dept'+gi,className:'rm-dept'}, x.dept, React.createElement('span',null,x.n+' metric'+(x.n===1?'':'s')));
             const g=x.g; const gid=g? g.id : 'none'; const T=g? TR[g.id] : null; const P=g? scParts(g.c) : null; const own=g? maps.person[g.ownerId] : null; const n=x.sched.length+x.un.length; const open=!!unOpen[gid];
             const xDue=(g&&g.due)? xOf(g.due) : null;
             return React.createElement('div',{key:gid,className:'rm-group'},
               only? null : React.createElement('div',{className:'rm-obj'+(g?'':' loose')},
                 g? React.createElement('span',{className:'rm-obj-ic'},React.createElement(Icon,{name:T.m?'trending-up':'target',size:14})) : null,
-                React.createElement('span',{className:'rm-obj-t'+(g?' click':''),title:g? scText(g.c) : '',onClick:g? ()=>nav.openGoal(g.id) : undefined}, g? P.name : 'Aimed at no goal'),
+                React.createElement('span',{className:'rm-obj-t'+(g?' click':''),title:g? scText(g.c) : '',onClick:g? ()=>nav.openGoal(g.id) : undefined}, g? P.name : 'No metric yet'),
                 (g&&T.seg)? React.createElement('span',{className:'sc-sec',style:{marginLeft:0,flexShrink:0}},T.seg) : null,
                 React.createElement('span',{className:'rm-obj-m'}, (g&&g.due)? React.createElement('span',{className:'rm-obj-d'},React.createElement(Icon,{name:'flag',size:12}),'Projects done '+fmtDate(g.due)) : null, own? React.createElement('span',{className:'rm-obj-o'},React.createElement(Avatar,{person:own,size:'sm',noProfile:true}),own.name) : null, React.createElement('span',null,n+' project'+(n===1?'':'s')))),
               (xDue!=null&&xDue>=0&&xDue<=100)? React.createElement('span',{className:'rm-due noflag','aria-hidden':true,style:{left:'calc(var(--rm-l) + (100% - var(--rm-l) - var(--rm-r)) * '+(xDue/100).toFixed(4)+')'}}) : null,
@@ -6553,7 +6575,7 @@ function AuditView(){
   const blockedT=tasks.filter(t=>t.status==='blocked'&&taskInScope(t));
   const hc={on_track:0,at_risk:0,off_track:0}; activeP.forEach(p=>{hc[p.health]=(hc[p.health]||0)+1;});
   const projRow=(p)=>React.createElement('div',{key:p.id,style:{display:'flex',gap:10,alignItems:'center',padding:'8px 0',borderBottom:'1px dashed var(--line)',cursor:'pointer'},onClick:()=>nav.openProject(p.id)},
-    React.createElement(HealthDot,{value:p.health,status:p.status}), React.createElement('span',{className:'tlink',style:{flex:1,fontWeight:550}}, p.name),
+    React.createElement(HealthDot,{value:p.health,status:p.status,idle:!isActiveProj(p)}), React.createElement('span',{className:'tlink',style:{flex:1,fontWeight:550}}, p.name),
     React.createElement('span',{className:'tiny muted'}, maps.person[p.ownerId]?maps.person[p.ownerId].name.split(' ')[0]:'\u2014'),
     React.createElement(DueTag,{date:p.dueDate,status:p.status}));
   const taskRow=(t)=>React.createElement('div',{key:t.id,style:{display:'flex',gap:10,alignItems:'center',padding:'8px 0',borderBottom:'1px dashed var(--line)',cursor:'pointer'},onClick:()=>nav.openTask(t.id)},
@@ -12192,7 +12214,7 @@ function hcTitle(view,leaders){
   if(l) return [l.label,'Roster, cost allocation, and open reqs'];
   return ['Headcount & Cost',''];
 }
-const APPS=[{id:'okr',get label(){ return planMetric()?'Goals':'OKRs'; },get sub(){ return planMetric()?'Goals & accountability':'Objectives & accountability'; }},{id:'wbr',label:'Business Review',sub:'Weekly metrics & pacing'},{id:'hc',label:'People',sub:'Org chart, rosters & reqs'},{id:'cost',label:'Cost',sub:'Spend, CAC & payback'},{id:'admin',label:'Settings',sub:'Workspace, people, cost & more'}];
+const APPS=[{id:'okr',label:'OKRs',sub:'Objectives, metrics & accountability'},{id:'wbr',label:'Business Review',sub:'Weekly metrics & pacing'},{id:'hc',label:'People',sub:'Org chart, rosters & reqs'},{id:'cost',label:'Cost',sub:'Spend, CAC & payback'},{id:'admin',label:'Settings',sub:'Workspace, people, cost & more'}];
 /* Settings: General for what touches the whole tool, then one tab per section. Inside
    General a left list, Apple-style, so it can grow without becoming a wall. */
 const NAV_ADMIN=[{id:'admin_general',label:'General',ic:'settings'},{id:'admin_agent',label:'Ask Cirri',ic:'sparkles'},{id:'admin_okrs',label:'OKRs',ic:'target'},{id:'admin_wbr',label:'Business Review',ic:'trending-up'},{id:'admin_people',label:'People',ic:'users'},{id:'admin_cost',label:'Cost',ic:'dollar'}];
@@ -12243,7 +12265,7 @@ function GlobalSearch({nav,setView}){
           React.createElement('span',{className:'si-k'},'Objective')))),
       res.pp.length>0 && React.createElement('div',null, React.createElement('div',{className:'search-grp'},'Projects'),
         res.pp.map(p=>React.createElement('div',{key:p.id,className:'search-item',onMouseDown:()=>go(()=>nav.openProject(p.id))},
-          React.createElement(HealthDot,{value:p.health,status:p.status}),
+          React.createElement(HealthDot,{value:p.health,status:p.status,idle:!isActiveProj(p)}),
           React.createElement('span',{className:'si-t'}, p.name),
           React.createElement('span',{className:'si-k'},'Project')))),
       res.tt.length>0 && React.createElement('div',null, React.createElement('div',{className:'search-grp'},'Tasks'),
@@ -15389,9 +15411,17 @@ function SettingsSignins(){
         React.createElement('tbody',null, sessions.slice(0,500).map(x=>React.createElement('tr',{key:x.id}, React.createElement('td',{'data-tip':x.at},relTime(x.at)), React.createElement('td',null,nameOfEmail(String(x.email||'').toLowerCase())), React.createElement('td',{className:'muted'},x.email), React.createElement('td',{className:'muted tiny'},x.build||'\u2014'), React.createElement('td',{className:'muted tiny'},x.ua||'\u2014'))))))) : null));
 }
 /* ---- Names & tabs ---- */
+/* which sections this workspace uses at all: off, and it leaves everyone's menu */
+function SectionsCard(){ const g=useGtm(); const meta=g.state.meta||{}; const ws=meta.workspace||{}; const off=ws.appsOff||[];
+  const set=(id,on)=>g.writeMeta({workspace:Object.assign({},ws,{appsOff: on? off.filter(x=>x!==id) : off.concat([id])})});
+  const list=APPS.filter(a=>a.id!=='admin'); const onN=list.filter(a=>off.indexOf(a.id)<0).length;
+  return React.createElement(AdminCard,{title:'Sections',desc:'The sections this workspace uses.'},
+    list.map(a=>{ const on=off.indexOf(a.id)<0; const nm=((meta.labels||{})['app:'+a.id])||a.label;
+      return React.createElement(SettingRow,{key:a.id,label:nm,hint:a.sub}, React.createElement('button',{type:'button',role:'switch','aria-checked':on,'aria-label':nm,className:'sec-sw'+(on?' on':''),disabled:on&&onN<=1,onClick:()=>set(a.id,!on)})); })); }
 function SettingsNames(){
   return React.createElement('div',{className:'spage'},
     React.createElement(AdminNamesCard,null),
+    React.createElement(SectionsCard),
     React.createElement(AdminCard,{title:'Tab order',desc:'Each person arranges their own tabs with the button at the end of any tab strip; owners can save an order as the default for everyone from the same place.'}));
 }
 
@@ -15439,27 +15469,31 @@ function orderNav(list, order){
 function TabOrderModal({app, base, nameOf, isAdmin, onClose}){
   const g=useGtm(); const meta=g.state.meta||{}; const em=String((g.user&&g.user.email)||'').toLowerCase(); const key=emailKey(em);
   const mine=(((meta.prefs||{})[key]||{}).tabOrder||{})[app]; const dflt=(meta.tabOrder||{})[app];
+  const mineH=(((meta.prefs||{})[key]||{}).tabHide||{})[app]; const dfltH=(meta.tabHide||{})[app]||[];
+  const [hid,setHid]=useState(()=>(mineH||dfltH).slice()); const flip=(id)=>{ setHid(h=>{ const on=h.indexOf(id)>=0; if(!on && ids.filter(x=>h.indexOf(x)<0).length<=1) return h; return on? h.filter(x=>x!==id) : h.concat([id]); }); setMsg(''); };
   const [ids,setIds]=useState(()=>orderNav(base, mine||dflt).map(n=>n.id)); const [drag,setDrag]=useState(null); const [msg,setMsg]=useState('');
   const move=(from,to)=>{ if(to<0||to>=ids.length||from===to) return; const n=ids.slice(); const [x]=n.splice(from,1); n.splice(to,0,x); setIds(n); setMsg(''); };
-  const saveMine=()=>{ const prefs=Object.assign({}, meta.prefs||{}); const p=Object.assign({}, prefs[key]||{}); p.tabOrder=Object.assign({}, p.tabOrder||{}, {[app]:ids}); prefs[key]=p; g.writeMeta({prefs}); setMsg('Saved for you.'); };
-  const saveAll=()=>{ g.writeMeta({tabOrder:Object.assign({}, meta.tabOrder||{}, {[app]:ids})}); setMsg('Saved as the default for everyone. People who set their own order keep it.'); };
-  const resetMine=()=>{ const prefs=Object.assign({}, meta.prefs||{}); const p=Object.assign({}, prefs[key]||{}); const t=Object.assign({}, p.tabOrder||{}); delete t[app]; p.tabOrder=t; prefs[key]=p; g.writeMeta({prefs}); setIds(orderNav(base, dflt).map(n=>n.id)); setMsg('Back to the workspace default.'); };
+  const saveMine=()=>{ const prefs=Object.assign({}, meta.prefs||{}); const p=Object.assign({}, prefs[key]||{}); p.tabOrder=Object.assign({}, p.tabOrder||{}, {[app]:ids}); p.tabHide=Object.assign({}, p.tabHide||{}, {[app]:hid}); prefs[key]=p; g.writeMeta({prefs}); setMsg('Saved for you.'); };
+  const saveAll=()=>{ g.writeMeta({tabOrder:Object.assign({}, meta.tabOrder||{}, {[app]:ids}), tabHide:Object.assign({}, meta.tabHide||{}, {[app]:hid})}); setMsg('Saved as the default for everyone. People who set their own order keep it.'); };
+  const resetMine=()=>{ const prefs=Object.assign({}, meta.prefs||{}); const p=Object.assign({}, prefs[key]||{}); const t=Object.assign({}, p.tabOrder||{}); delete t[app]; p.tabOrder=t; const th=Object.assign({}, p.tabHide||{}); delete th[app]; p.tabHide=th; prefs[key]=p; g.writeMeta({prefs}); setHid(dfltH.slice()); setIds(orderNav(base, dflt).map(n=>n.id)); setMsg('Back to the workspace default.'); };
   const byId={}; base.forEach(n=>{ byId[n.id]=n; });
   return React.createElement(Modal,{title:'Arrange tabs \u00b7 '+(TAB_ORDER_APPS[app]||app),onClose,
     footer:[React.createElement('button',{key:'c',className:'btn',onClick:onClose},'Close'),
-      mine? React.createElement('button',{key:'r',className:'btn ghost',onClick:resetMine},'Use the default') : null,
+      (mine||mineH)? React.createElement('button',{key:'r',className:'btn ghost',onClick:resetMine},'Use the default') : null,
       isAdmin? React.createElement('button',{key:'a',className:'btn secondary',onClick:saveAll},'Save as default for everyone') : null,
       React.createElement('button',{key:'m',className:'btn primary',onClick:saveMine},'Save for me')]},
     React.createElement('div',{className:'tiny muted',style:{marginBottom:10}},'Drag a tab, or use the arrows. The first tab is where this app opens.'+(isAdmin?' Saving for everyone sets the workspace default; anyone who has arranged their own keeps theirs.':'')),
     React.createElement('div',{className:'tabord'}, ids.map((id,i)=>{ const n=byId[id]; if(!n) return null;
-      return React.createElement('div',{key:id,className:'tabord-row'+(drag===i?' dragging':''),draggable:true,
+      const off=hid.indexOf(id)>=0; const firstOn=ids.find(x=>hid.indexOf(x)<0&&byId[x]);
+      return React.createElement('div',{key:id,className:'tabord-row'+(drag===i?' dragging':'')+(off?' hid':''),draggable:true,
         onDragStart:()=>setDrag(i), onDragOver:(e)=>e.preventDefault(), onDrop:()=>{ if(drag!=null) move(drag,i); setDrag(null); }, onDragEnd:()=>setDrag(null)},
         React.createElement('span',{className:'tabord-grip'},'\u2807'),
         React.createElement('span',{className:'tabord-n'},i+1),
         React.createElement(Icon,{name:n.ic,size:14,strokeWidth:1.75}),
         React.createElement('span',{className:'tabord-l'},nameOf(n.id,n.label)),
-        i===0? React.createElement('span',{className:'pill-s s-grey',style:{fontSize:10}},'opens here') : null,
+        id===firstOn? React.createElement('span',{className:'pill-s s-grey',style:{fontSize:10}},'opens here') : null,
         React.createElement('span',{style:{marginLeft:'auto',display:'inline-flex',gap:4}},
+          React.createElement('button',{type:'button',role:'switch','aria-checked':!off,className:'sec-sw sm'+(off?'':' on'),'aria-label':'Show '+nameOf(n.id,n.label),title:off?'Hidden':'Shown',style:{marginRight:6,alignSelf:'center'},onClick:()=>flip(id)}),
           React.createElement('button',{className:'btn sm ghost icon',disabled:i===0,'aria-label':'Move up',onClick:()=>move(i,i-1)},React.createElement(Icon,{name:'chevron-up',size:13})),
           React.createElement('button',{className:'btn sm ghost icon',disabled:i===ids.length-1,'aria-label':'Move down',onClick:()=>move(i,i+1)},React.createElement(Icon,{name:'chevron-down',size:13})))); })),
     msg? React.createElement('div',{className:'tiny',style:{marginTop:10,color:'var(--green)',fontWeight:600}},msg) : null);
@@ -15509,7 +15543,9 @@ function App(){
     if(n.grp==='Orgs'){ const v=PM.can('roster.view'); if(!v.allow) return false; return permDeptAllows(v,PM.me,PM.world,n.id); }
     return true; };
   const tabOrderOf=(m)=>{ const meta=g.state.meta||{}; const key=emailKey(String((g.user&&g.user.email)||'').toLowerCase()); return (((meta.prefs||{})[key]||{}).tabOrder||{})[m] || (meta.tabOrder||{})[m] || null; };
-  const baseNav=(m)=> m==='hc'? hcNav(hcLeadersList) : m==='cost'? orderNav(NAV_COST,tabOrderOf('cost')) : m==='wbr'? orderNav(NAV_WBR,tabOrderOf('wbr')) : m==='admin'? orderNav(NAV_ADMIN,tabOrderOf('admin')) : orderNav(NAV_OKR,tabOrderOf('okr'));
+  const tabHideOf=(m)=>{ const meta=g.state.meta||{}; const key=emailKey(String((g.user&&g.user.email)||'').toLowerCase()); const mine=(((meta.prefs||{})[key]||{}).tabHide||{})[m]; return mine || (meta.tabHide||{})[m] || []; };
+  const baseNav=(m)=>{ const l=baseNav0(m), h=tabHideOf(m); if(!h.length) return l; const f=l.filter(n=>h.indexOf(n.id)<0 || n.action==='settings'); return f.some(n=>n.action!=='settings')? f : l; };
+  const baseNav0=(m)=> m==='hc'? hcNav(hcLeadersList) : m==='cost'? orderNav(NAV_COST,tabOrderOf('cost')) : m==='wbr'? orderNav(NAV_WBR,tabOrderOf('wbr')) : m==='admin'? orderNav(NAV_ADMIN,tabOrderOf('admin')) : orderNav(NAV_OKR,tabOrderOf('okr'));
   const firstTab=(m)=>{ const f=baseNav(m).filter(n=>n.action!=='settings').find(n=> m==='admin'? adminTabOk(n.id) : seeTab(n)); return f? f.id : (m==='okr'?'mywork':''); };
   const [arrange,setArrange]=useState(null);
   const landed=useRef(false);
@@ -15607,7 +15643,8 @@ function App(){
   const isAdmin = mode!=='cloud' || (g.user && isOwnerEmail(g.user.email)) || PM.can('access.manage').allow;
   const adminTabOk=(id)=> isAdmin || id==='admin_general' || (id==='admin_agent'&&PM.can('agent.ask').allow) || (id==='admin_people'&&PM.can('hc.settings').allow) || (id==='admin_cost'&&PM.can('hc.settings').allow) || (id==='admin_wbr'&&PM.can('period.manage').allow);
   const appOpen=(id)=> id==='admin'? NAV_ADMIN.some(n=>adminTabOk(n.id)) : id==='okr'? true : (id==='hc'?hcNav(hcLeadersList):id==='cost'?NAV_COST:NAV_WBR).filter(n=>n.action!=='settings').some(seeTab);
-  const visibleApps = APPS.filter(a=>appOpen(a.id));
+  const appsOff=(((g.state.meta||{}).workspace||{}).appsOff)||[];
+  const visibleApps = APPS.filter(a=>appOpen(a.id) && (a.id==='admin' || appsOff.indexOf(a.id)<0));
   const pendingForMe = (g.state.approvals||[]).filter(a=>a.status==='pending' && PM.me && a.approverEmail===PM.me.email).length;
   let navList = baseNav(appMode).filter(seeTab);
   if(appMode==='hc' && !hcData.canViewAllComp) navList = navList.filter(n=>n.id!=='hc_attrition');
@@ -15648,7 +15685,7 @@ function App(){
           (appMode==='okr'||appMode==='admin'||appMode==='wbr'||appMode==='cost')
             ? navList.map(n=>tbTab(n, n.action==='settings'? ()=>goHcView(n) : null)).concat([React.createElement('button',{key:'arr',className:'tb-arrange','data-tip':'Arrange tabs','aria-label':'Arrange tabs',onClick:()=>setArrange(appMode)},React.createElement(Icon,{name:'menu',size:14}))])
             : React.createElement(React.Fragment,null,
-                orderNav(NAV_HC_FIXED,tabOrderOf('hc')).map(item=> item.id==='hc_orgs'
+                orderNav(NAV_HC_FIXED,tabOrderOf('hc')).filter(item=>tabHideOf('hc').indexOf(item.id)<0).map(item=> item.id==='hc_orgs'
                   ? (navList.some(n=>n.grp==='Orgs')? React.createElement('div',{key:'orgs',className:'tb-orgs',style:{position:'relative',flex:'0 0 auto'}},
                   React.createElement('a',{ref:orgsBtnRef,className:'tb-tab'+(curOrgTab?' on':''),onClick:()=>{ const r=orgsBtnRef.current&&orgsBtnRef.current.getBoundingClientRect(); if(r) setOrgsPos({left:Math.min(r.left,window.innerWidth-266),top:r.bottom+6}); setOrgsOpen(o=>!o); }},
                     React.createElement(Icon,{name:'building',size:14,strokeWidth:1.75}),
