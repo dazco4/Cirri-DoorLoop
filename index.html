@@ -1615,6 +1615,33 @@ span.glift.ro.none{display:none}
 .rm-obj{height:auto;min-height:40px;padding-top:8px;padding-bottom:8px}
 .rm-obj .rm-obj-t{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.25}
 @media(max-width:700px){.rm-obj{flex-wrap:wrap;row-gap:4px}.rm-obj .rm-obj-m{margin-left:0;flex-wrap:wrap;white-space:normal;row-gap:2px}}
+/* the segment control: one look everywhere */
+.segp{position:relative;display:inline-flex;flex:0 0 auto}
+.segp-b{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 11px;border:1px solid var(--line-strong);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:650;cursor:pointer;white-space:nowrap}
+.segp-b:hover{background:var(--sky-100)}
+.segp-b.on{border-color:var(--accent-700);background:var(--accent-bg)}
+.segp-b svg{color:var(--accent-700);flex:0 0 auto}
+.segp-b:disabled{cursor:default}
+.segp.sm .segp-b{height:26px;padding:0 8px;font-size:11.5px;border-radius:8px}
+.segp-m{position:absolute;top:calc(100% + 6px);right:0;z-index:60;min-width:190px;padding:6px;border:1px solid var(--line-strong);border-radius:12px;background:#fff;box-shadow:0 12px 32px rgba(0,22,40,.16);display:flex;flex-direction:column;gap:2px}
+.segp-i{display:flex;align-items:center;gap:9px;padding:8px 10px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer;white-space:nowrap}
+.segp-i:hover{background:var(--sky-100)}
+.segp-i i{width:15px;height:15px;border-radius:5px;border:1.5px solid var(--line-strong);flex:0 0 auto;position:relative}
+.segp-i.on i{background:var(--accent-700);border-color:var(--accent-700)}
+.segp-i.on i::after{content:'';position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.segc{display:inline-flex;flex-wrap:wrap;gap:5px}
+.segc-i{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:#fff;font:inherit;font-size:11px;font-weight:700;color:var(--muted-2);white-space:nowrap;opacity:.6}
+button.segc-i{cursor:pointer}
+.segc-i.on{border-color:var(--accent-700);background:var(--accent-bg);color:var(--ink);opacity:1}
+.md-segs{padding:2px 12px 10px}
+.segs-l{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.segs-i{display:inline-flex;align-items:center;gap:2px;padding:4px 4px 4px 12px;border-radius:999px;border:1px solid var(--line-strong);font-size:13px;font-weight:650;background:#fff}
+.segs-f{display:flex;flex-direction:column;margin-top:10px}
+.segs-fr{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.segs-fr b{font-weight:700;overflow-wrap:anywhere}
+.segs-fr .btn{margin-left:auto}
+.segs-d{font-size:11.5px;font-weight:600;color:var(--muted)}
+@media(max-width:700px){.segp-m{right:auto;left:0}}
 .sce-segs{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .ssel-menu.has-head{padding-top:0;width:min(460px,92vw);max-height:360px}
 .ssel-head{position:sticky;top:0;z-index:1;background:var(--panel);margin:0 -4px 4px;padding:9px 10px 8px;border-bottom:1px solid var(--line)}
@@ -1690,7 +1717,7 @@ window.addEventListener('appinstalled', ()=>{ window.__installed=true; window.__
 if('serviceWorker' in navigator && location.protocol==='https:' && !/localhost|127\.0\.0\.1/.test(location.hostname)){ window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 /* Local storage keys are namespaced by Firebase project, so two editions on one domain (live and demo) never share a cache. */
 const LS_NS=(typeof FIREBASE_CONFIG==='object'&&FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId)? FIREBASE_CONFIG.projectId : 'local';
-const BUILD='2026-12-17-0230';
+const BUILD='2026-12-17-0500';
 const WS_DEFAULTS={
   name:'', owners:[], allowedDomain:'', idleHours:8,
   checkins:{enabled:true, stalled:true},       /* weekly check-ins on active projects; a missing one counts as stalled */
@@ -1978,15 +2005,19 @@ function goalDoneBy(g, projects, today){ let last=''; goalProjects(g,projects).f
    up. Nothing else is stored for the metrics view: a metric's goal exists because a project drives it.
    Projects written before this pointed at an objective's success criteria; they are read as the metric the
    criterion tracked (projNorm), and saved that way the next time they are saved. */
-const PROJ_NORM={okrs:null, map:{}};
-function projNorm(p, okrs){ if(!p) return p;
+const PROJ_NORM={okrs:null, map:{}, wm:null, kid:{}};
+function projNorm(p, okrs, wm){ if(!p) return p;
+  if(PROJ_NORM.wm!==wm){ PROJ_NORM.wm=wm; const k={}; (wm||[]).forEach(h=>{ if(h&&h.fam&&!h.archived) h.fam.forEach(x=>{ k[x.mid]={head:h.id,segs:x.segs||[]}; }); }); PROJ_NORM.kid=k; }
+  const KID=PROJ_NORM.kid; const isKid=(id)=>{ id=String(id||''); return id.indexOf('m:')===0 && !!KID[id.slice(2)]; };
   if(PROJ_NORM.okrs!==okrs){ PROJ_NORM.okrs=okrs; const m={}; (okrs||[]).forEach(o=>((o&&o.successCriteria)||[]).forEach(c=>{ if(c&&typeof c==='object'&&c.id) m[c.id]=c.metricId||''; })); PROJ_NORM.map=m; }
   const ids=p.scIds||[], imp=Array.isArray(p.scImpact)? p.scImpact : []; if(!ids.length&&!imp.length) return p;
-  if(ids.every(x=>String(x).indexOf('m:')===0) && imp.every(x=>!x||String(x.sc).indexOf('m:')===0)) return p;
-  const key=(id)=>{ id=String(id||''); if(id.indexOf('m:')===0) return id; const mid=PROJ_NORM.map[id]; return mid? 'm:'+mid : ''; };
+  if(ids.every(x=>String(x).indexOf('m:')===0&&!isKid(x)) && imp.every(x=>!x||(String(x.sc).indexOf('m:')===0&&!isKid(x.sc)))) return p;
+  /* a metric that has since been folded into one metric with segments: the project follows it, and keeps the segments its old metric stood for */
+  const segs=Object.assign({},p.scSegs||{});
+  const key=(id)=>{ id=String(id||''); let k= id.indexOf('m:')===0? id : (PROJ_NORM.map[id]? 'm:'+PROJ_NORM.map[id] : ''); if(k&&KID[k.slice(2)]){ const q=KID[k.slice(2)]; k='m:'+q.head; if(!segs[k]&&q.segs.length) segs[k]=q.segs.slice(); } return k; };
   const out=[]; ids.forEach(id=>{ const k=key(id); if(k&&out.indexOf(k)<0) out.push(k); });
   const seen={}; const im=[]; imp.forEach(x=>{ if(!x) return; const k=key(x.sc); if(!k||seen[k]) return; seen[k]=1; im.push(Object.assign({},x,{sc:k})); });
-  return Object.assign({},p,{scIds:out,scImpact:im}); }
+  return Object.assign({},p,{scIds:out,scImpact:im,scSegs:segs}); }
 const GOAL_SRC={projects:[]};
 function goalsOf(okrs, projects){ projects=projects||GOAL_SRC.projects||[]; const seen={}, out=[];
   projects.forEach(p=>{ if(!p) return; (p.scIds||[]).forEach(id=>{ id=String(id); if(id.indexOf('m:')!==0||seen[id]) return; seen[id]=1; const mid=id.slice(2);
@@ -2058,7 +2089,7 @@ function goalPlan(g, T, projects, today){ today=today||todayStr(); const fmt=T.m
   const open=goalProjects(g,projects).filter(p=>!isClosedStatus(p.status)); const steps=[]; let nolift=0, lastEnd='';
   open.forEach(p=>{ const pl=projPlan(p,today); if(pl.end && pl.end>lastEnd) lastEnd=pl.end; const x=projImpacts(p).find(i=>i.sc===g.id); if(!x){ nolift++; return; } steps.push({p, x, date:projLands(p,today)||''}); });
   steps.sort((a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999')));
-  let v=T.cur, at=''; if(v!=null) steps.forEach(s=>{ s.from=v; v=v+(impApply(T.cur,s.x)-T.cur);   /* every lift is measured against today's value, so the total is the sum of the lifts whatever order they land in */
+  let v=T.cur, at=''; if(v!=null) steps.forEach(s=>{ s.from=v; v=v+(impApply(T.cur,s.x)-T.cur)*(T.segF? T.segF(s.p) : 1);   /* every lift is measured against today's value, so the total is the sum of the lifts whatever order they land in */
     s.to=goalRound(v,fmt); if(s.date) at=s.date; });
   const to=(steps.length&&T.cur!=null)? goalRound(v,fmt) : null; const due=g.due||'';
   const meets= (to!=null&&T.hasT)? !!T.metOf(to) : null;
@@ -2078,11 +2109,11 @@ function goalTrack(g, W, today, view, projects){ today=today||todayStr(); const 
   const start=S0.date||(g.virtual? today : (pts.length? String(pts[0].date) : '')), due=g.due||'';   /* nothing under way yet: the start is today's value, not the first reading ever taken */
   const baseRow=goalBaseRow(swin===basis? pts : goalSeries(W,m,swin).pts, start), base=baseRow? baseRow.pace : null;
   /* THE TARGET IS NOT TYPED: it is where the metric started, read through the same window, plus what every project aimed at it says it will add */
-  if(g.virtual){ let sum=0, any=false; if(base!=null) goalProjects(g,projects||[]).forEach(p=>{ if(projStage(p)==='abandoned') return; const x=projImpacts(p).find(i=>i.sc===g.id); if(!x) return; any=true; sum+=impApply(base,x)-base; });
+  if(g.virtual){ let sum=0, any=false; if(base!=null) goalProjects(g,projects||[]).forEach(p=>{ if(projStage(p)==='abandoned') return; const x=projImpacts(p).find(i=>i.sc===g.id); if(!x) return; any=true; sum+=(impApply(base,x)-base)*segLiftShare(m,projSegsOf(p,g.id),W); });
     hasT=!!(any&&sum); target=hasT? goalRound(base+sum,m.fmt) : null; cc=Object.assign({},c,{goal:target}); }
   const sd=dParse(start), dd=dParse(due), td=dParse(today);
   const T={m, tr, pts, cur, target, hasT, start, due, base, left: dd? Math.round((dd-td)/86400000) : null, win:basis, own, smooth:basis!=='cur', swin, startFrom:S0.from, startProject:S0.project, baseAt:baseRow? String(baseRow.date) : '', dept:goalDeptOf(c,m,W), seg:goalSegTag(m,W)};
-  T.metOf=(v)=>hasT? scMet(cc,v) : null;
+  T.metOf=(v)=>hasT? scMet(cc,v) : null; T.segF=(p)=>segLiftShare(m,projSegsOf(p,g.id),W);
   if(projects) T.plan=goalPlan(g,T,projects,today);
   const fin=(state,label,cls)=>Object.assign(T,{state,label,cls});
   if(hasT && base!=null){ const span=target-base; T.span=span; T.prog= cur==null? null : (span? (cur-base)/span : 1);
@@ -3039,7 +3070,7 @@ function StoreProvider({children}){
   const [state, setState] = useState(blankState);
   const stateRef = useRef(state); stateRef.current = state;
   /* keep the runtime copies of the settings in step with the state every render */
-  wsRefresh(state.meta); hcRefresh(hcEffSettings(state.hcSettings)); scRefresh(state.wbr_metrics, wbrEffSettings(state.wbrSettings).sections);
+  wsRefresh(state.meta); segRefresh(state.meta); hcRefresh(hcEffSettings(state.hcSettings)); scRefresh(state.wbr_metrics, wbrEffSettings(state.wbrSettings).sections);
   const [me, setMe] = useState(()=>{ try{return localStorage.getItem(LS_ME)||'';}catch(e){return '';} });
   const [sync, setSync] = useState('local');     // local | live | connecting | error
   const [toast, setToast] = useState(null);
@@ -3374,7 +3405,7 @@ function useGtm(){
     const who=permWhoIs(String((s.user&&s.user.email)||'').toLowerCase(), world);
     return permWorkFilter(who,{perms:permEffSettings((state.hcSettings||{}).perms)},world,state.tasks||[]);
   },[state.hc_employees,state.hc_leaders,state.hcSettings,state.tasks,peopleAll,s.mode,s.user]);
-  const projectsAll = useMemo(()=> (state.projects||[]).map(p=>projNorm(p,state.okrs)).map(p=> (isActiveProj(p) || !p.dueDate) ? p : {...p, dueDate:'', dueDateOriginal:''}), [state.projects,state.okrs]);
+  const projectsAll = useMemo(()=> (state.projects||[]).map(p=>projNorm(p,state.okrs,state.wbr_metrics)).map(p=> (isActiveProj(p) || !p.dueDate) ? p : {...p, dueDate:'', dueDateOriginal:''}), [state.projects,state.okrs,state.wbr_metrics]);
   GOAL_SRC.projects=projectsAll;
   const projects = useMemo(()=> projectsAll.filter(vis.project), [projectsAll,vis]);
   /* who may move a start date that is already stamped (project.start) */
@@ -4017,7 +4048,7 @@ function ProjectForm({initial, onSave, onClose, people, okrs, lockOkr}){
     true? React.createElement('div',{style:{background:'var(--panel-2)',border:'1px solid var(--line)',borderRadius:10,padding:'12px 14px',margin:'4px 0 14px'}},
       React.createElement('div',{className:'section-title',style:{margin:'0 0 10px',display:'flex',alignItems:'center',gap:6}}, React.createElement(Icon,{name:'target',size:13}),'Alignment'),
       React.createElement('div',{className:'align-sub'},'Metrics it drives'),
-      React.createElement(MetricDrive,{scIds:f.scIds,scImpact:f.scImpact,onChange:(sc,im)=>setF(x=>Object.assign({},x,{scIds:sc,scImpact:im}))}),
+      React.createElement(MetricDrive,{scIds:f.scIds,scImpact:f.scImpact,scSegs:f.scSegs,onChange:(sc,im,sg)=>setF(x=>Object.assign({},x,{scIds:sc,scImpact:im,scSegs:sg}))}),
       React.createElement('div',{className:'align-sub',style:{marginTop:12}},'Objectives'),
       React.createElement(OkrCheck,{selected:f.okrIds,onChange:v=>up('okrIds',v),okrs}))
     : planMetric()? React.createElement('div',{style:{background:'var(--panel-2)',border:'1px solid var(--line)',borderRadius:10,padding:'12px 14px',margin:'4px 0 14px'}},
@@ -5595,7 +5626,7 @@ function GoalLift({goal, project, T, step}){
 function ProjImpactRow({project}){ const goals=useGoals(); const T=useGoalTracks(goals); const mine=goals.filter(g=>(project.scIds||[]).indexOf(g.id)>=0 && T[g.id] && T[g.id].m);
   if(!mine.length) return React.createElement('span',{className:'muted tiny'},'Name a metric first');
   return React.createElement('div',{className:'pimp'}, mine.map(g=>React.createElement('div',{key:g.id,className:'pimp-r'},
-    React.createElement(GoalLift,{goal:g,project,T:T[g.id],step:(T[g.id].plan? T[g.id].plan.steps.find(z=>z.p.id===project.id) : null)}), React.createElement('span',{className:'pimp-n',title:scText(g.c)},goalName(g))))); }
+    React.createElement(GoalLift,{goal:g,project,T:T[g.id],step:(T[g.id].plan? T[g.id].plan.steps.find(z=>z.p.id===project.id) : null)}), React.createElement('span',{className:'pimp-n',title:scText(g.c)},goalName(g)), (T[g.id].m.fam&&segCover(T[g.id].m).length>1)? React.createElement(SegChips,{m:T[g.id].m,value:projSegsOf(project,g.id)}) : null))); }
 /* A DEPARTMENT'S COLOUR: the halo of its goals' tiles, so who owns what reads at a glance. Chosen in Settings
    (meta.workspace.deptColors, department -> a key of GOAL_HALOS); unset, a tile keeps the house seafoam. */
 const GOAL_HALOS=[['sea','Seafoam','141,210,209'],['blue','Blue','96,165,250'],['indigo','Indigo','129,140,248'],['violet','Violet','192,132,252'],['rose','Rose','251,113,133'],['amber','Amber','245,180,60'],['green','Green','74,196,128'],['slate','Slate','148,163,184']];
@@ -5919,7 +5950,7 @@ function GoalsView(){
       React.createElement(PStat,{label:'Needs a metric',val:needs.length})),
     React.createElement('div',{className:'spread',style:{marginBottom:14}},
       owners.length>1? React.createElement('select',{className:'inp',style:{width:'auto'},value:fOwner,'aria-label':'Owner',onChange:e=>setFOwner(e.target.value)}, React.createElement('option',{value:''},'All owners'), owners.map(p=>React.createElement('option',{key:p.id,value:p.id},p.name))) : React.createElement('span',null),
-      React.createElement(PlanSwitch)),
+      React.createElement('span',{style:{display:'inline-flex',gap:8,alignItems:'center',flexWrap:'wrap',justifyContent:'flex-end'}}, React.createElement(SegPick), React.createElement(PlanSwitch))),
     live.length? (function(){ const groups=goalByDept(live,T,goalDepts(W,goals)); const named=groups.some(x=>x.dept);
         return groups.map(grp=>{ const on=grp.goals.filter(x=>['on','reached'].indexOf(T[x.id].state)>=0).length, beh=grp.goals.filter(x=>['behind','missed'].indexOf(T[x.id].state)>=0).length;
           return React.createElement('div',{key:grp.dept||'none',className:'dept'+(named?' dept-block':''),style:(named&&goalHaloOf(haloMeta,grp.dept))? {'--halo':goalHaloOf(haloMeta,grp.dept)} : undefined},
@@ -5977,7 +6008,7 @@ function GoalDrawer({goal}){
             React.createElement('div',{className:'tiny muted gd-sub',title:T.startProject? 'Starts when '+T.startProject.name+' started, '+fmtDate(T.start) : (T.start? 'Starts '+fmtDate(T.start) : undefined)}, T.base!=null? goalStartText(T) : 'No readings yet')),
           stat('Now', T.cur!=null? wbrFmtV(T.cur,f) : '\u2014', T.tr.last? (T.smooth? React.createElement('span',{title:'As of '+fmtDate(T.tr.last.date)},GOAL_WIN[T.win].label+' \u00b7 latest '+wbrFmtV(T.tr.last.raw,f)) : 'as of '+fmtDate(T.tr.last.date)) : 'No readings yet'),
           stat('Target', T.hasT? wbrFmtV(T.target,f) : '\u2014', T.hasT? (goal.due? 'projects done '+fmtDate(goal.due)+((T.left!=null&&!closed)? ' \u00b7 '+goalDaysLeft(T) : '') : (goal.np? 'projects not dated' : 'no projects yet')) : 'Not set')),
-        React.createElement('div',{className:'gd-chart-h'}, React.createElement('div',{className:'gd-view'}, React.createElement('div',{className:'seg sm',role:'group','aria-label':'View'}, [['trend','Trend'],['road','Roadmap']].map(o=>React.createElement('button',{key:o[0],type:'button',className:gview===o[0]?'on':'','aria-pressed':gview===o[0],onClick:()=>setGview(o[0])},o[1]))), React.createElement(GoalWinSeg,{goal,T})), React.createElement('span',{className:'tlink',onClick:()=>{ nav.openMetric(T.m.id); }},iLabel('trending-up','Open in the Business Review',12))),
+        React.createElement('div',{className:'gd-chart-h'}, React.createElement('div',{className:'gd-view'}, React.createElement('div',{className:'seg sm',role:'group','aria-label':'View'}, [['trend','Trend'],['road','Roadmap']].map(o=>React.createElement('button',{key:o[0],type:'button',className:gview===o[0]?'on':'','aria-pressed':gview===o[0],onClick:()=>setGview(o[0])},o[1]))), React.createElement(SegPick), React.createElement(GoalWinSeg,{goal,T})), React.createElement('span',{className:'tlink',onClick:()=>{ nav.openMetric(T.m.id); }},iLabel('trending-up','Open in the Business Review',12))),
         gview==='road'? React.createElement(GoalRoadmapView,{only:goal.id}) : null,
         gview==='road'? null : React.createElement('div',{className:'scx-chart gd-chart'}, T.pts.length||T.hasT? React.createElement(GoalChart,{T,marks:goalMarks(goal,projects),height:300}) : React.createElement('div',{className:'wbr-nochart',style:{padding:'46px 0'}},'No readings yet.')),
         gview==='road'? null : React.createElement('div',{className:'scx-key'},
@@ -6186,6 +6217,7 @@ function GoalRoadmapView({only}){
       React.createElement('label',{className:'wbr-chk rm-chk'}, React.createElement('input',{type:'checkbox',checked:showDone,onChange:e=>setShowDone(e.target.checked)}),'Show finished'),
       React.createElement('label',{className:'wbr-chk rm-chk'}, React.createElement('input',{type:'checkbox',checked:lines,onChange:e=>setLines(e.target.checked)}),'Trend lines'),
       React.createElement('span',{className:'rm-tools-r'},
+        only? null : React.createElement(SegPick),
         only? null : React.createElement(PlanSwitch),
         React.createElement('div',{className:'seg'}, RM_SPANS.map(o=>React.createElement('button',{key:o[0],className:span===o[0]?'on':'',onClick:()=>{ setSpan(o[0]); setOff(0); }},o[1]))),
         React.createElement('span',{className:'rm-pan'},
@@ -6254,6 +6286,86 @@ function ProjGoalChips({project, goals, tracks}){
   if(!mine.length) return React.createElement('span',{className:'muted tiny'},'\u2014');
   return React.createElement(React.Fragment,null, mine.map(g=>{ const t=tracks[g.id]; return React.createElement('span',{key:g.id,className:'chip-goal',title:goalName(g)+(t? ' \u00b7 '+t.label : '')}, React.createElement('span',{className:'cg-dot '+(t? t.cls : '')}), React.createElement('span',{className:'cg-n'},goalName(g))); }));
 }
+/* ============ SEGMENTS: one metric, read through the segments you choose ============
+   A workspace names its segments once (meta.workspace.segments). A metric that is tracked per segment is ONE
+   metric with members: the head record carries fam = [{mid, segs:[...]}], each member is an ordinary metric
+   that holds one segment's readings (famId points back at the head) and is not listed on its own. Reading the
+   head adds its members up for the segments being looked at: counts and money are summed, rates and averages
+   are averaged by weight. The weight is the same for every metric, so they speak one language: each segment's
+   reading of the metric the workspace names as its weight (accounts), or equal shares until one is named.
+   Which segments a person is looking at is theirs alone (SEG_SEL, kept in their browser); empty means all. */
+const SEG_KEY='cirri_seg_view@'+LS_NS; const SEG_SUBS=new Set(); const SEG_CFG={list:[], weight:''};
+let SEG_SEL=(function(){ try{ const v=JSON.parse(localStorage.getItem(SEG_KEY)||'[]'); return Array.isArray(v)? v : []; }catch(e){ return []; } })();
+function segRefresh(meta){ const w=(meta&&meta.workspace)||{}; SEG_CFG.list=(Array.isArray(w.segments)? w.segments : []).filter(Boolean); SEG_CFG.weight=w.segWeight||''; const ok=SEG_SEL.filter(s=>SEG_CFG.list.indexOf(s)>=0); if(ok.length!==SEG_SEL.length) SEG_SEL=ok; }
+function segSet(list){ SEG_SEL=(list||[]).filter(s=>SEG_CFG.list.indexOf(s)>=0); if(SEG_SEL.length===SEG_CFG.list.length) SEG_SEL=[]; try{ localStorage.setItem(SEG_KEY,JSON.stringify(SEG_SEL)); }catch(e){} SEG_SUBS.forEach(f=>f()); }
+function useSegSel(){ const [,set]=useState(0); useEffect(()=>{ const f=()=>set(n=>n+1); SEG_SUBS.add(f); return ()=>{ SEG_SUBS.delete(f); }; },[]); return SEG_SEL; }
+const segAdditive=(m)=>!!(m && m.agg==='cum' && m.fmt!=='pct');
+/* the members that answer for a selection: a member counts when it covers a chosen segment; a blended member
+   (several segments in one series) steps aside once any of its segments has a series of its own */
+function segMembers(m, sel){ const fam=(m&&m.fam)||[]; const own={}; fam.forEach(x=>{ if((x.segs||[]).length===1) own[x.segs[0]]=1; });
+  return fam.filter(x=>{ const sg=x.segs||[]; if(sg.length>1 && sg.some(s=>own[s])) return false; return !sel.length || sg.some(s=>sel.indexOf(s)>=0); }); }
+const segCover=(m)=>{ const o=[]; ((m&&m.fam)||[]).forEach(x=>(x.segs||[]).forEach(s=>{ if(o.indexOf(s)<0) o.push(s); })); return SEG_CFG.list.filter(s=>o.indexOf(s)>=0); };
+/* inside the resolver: a head's value at one checkpoint */
+function segCombine(m, byId, value, pk, wk){ const parts=segMembers(m,SEG_SEL); if(!parts.length) return null;
+  const W=byId[SEG_CFG.weight]; const wOf=(x)=>{ if(!W||!W.fam||W.id===m.id) return 1; let t=0, any=false; W.fam.forEach(y=>{ if((y.segs||[]).some(s=>(x.segs||[]).indexOf(s)>=0)){ const v=value(y.mid,pk,wk); if(v!=null){ t+=v; any=true; } } }); return any? t : null; };
+  let sum=0, wsum=0, n=0; const add=segAdditive(m); const vals=parts.map(x=>({x, v:value(x.mid,pk,wk)})).filter(q=>q.v!=null); if(!vals.length) return null;
+  if(add){ vals.forEach(q=>{ sum+=q.v; }); return sum; }
+  const ws=vals.map(q=>wOf(q.x)); const usable=ws.every(w=>w!=null&&w>0);
+  vals.forEach((q,i)=>{ const w=usable? ws[i] : 1; sum+=q.v*w; wsum+=w; n++; }); return wsum? sum/wsum : null; }
+/* each segment's weight right now, for sharing a project's lift out */
+const SEG_WCACHE=new WeakMap();
+function segWeights(W){ if(!W||!W.timeline) return {}; const ck=SEG_CFG.weight+'#'+SEG_CFG.list.join('|'); if(SEG_WCACHE.has(W.timeline)&&SEG_WCACHE.get(W.timeline).e===W.entryMap&&SEG_WCACHE.get(W.timeline).k===ck&&SEG_WCACHE.get(W.timeline).mm===W.metricMap) return SEG_WCACHE.get(W.timeline).w; const out={}; const head=W.metricMap[SEG_CFG.weight];
+  if(head&&head.fam){ segMembers(head,[]).forEach(x=>{ const c=W.metricMap[x.mid]; if(!c) return; let v=null; for(let i=W.timeline.length-1;i>=0&&i>=W.timeline.length-16&&v==null;i--){ const t=W.timeline[i]; const e=W.entryMap[WBR_ENTRY_ID(c.id,t.pk,t.wk)]; if(e&&e.v!=null&&!isNaN(e.v)) v=Number(e.v); } if(v!=null&&v>0) (x.segs||[]).forEach(s=>{ out[s]=(out[s]||0)+v/(x.segs.length||1); }); }); }
+  SEG_WCACHE.set(W.timeline,{e:W.entryMap,k:ck,mm:W.metricMap,w:out}); return out; }
+/* how much of a project's lift lands in the view being looked at. A count lands in the share of its own
+   segments that are in view; a rate moves the view by the weight of its segments within the view. */
+function segLiftShare(m, liftSegs, W){ if(!m||!m.fam||!SEG_CFG.list.length) return 1; const all=segCover(m); if(!all.length) return 1; const wm=segWeights(W); const w=(s)=>(wm[s]>0? wm[s] : 1); const sum=(a)=>a.reduce((t,s)=>t+w(s),0);
+  const L=(liftSegs&&liftSegs.length)? liftSegs.filter(s=>all.indexOf(s)>=0) : all; const S=SEG_SEL.length? SEG_SEL.filter(s=>all.indexOf(s)>=0) : all; const LS=L.filter(s=>S.indexOf(s)>=0);
+  if(!L.length||!S.length) return 0; return segAdditive(m)? sum(LS)/sum(L) : sum(LS)/sum(S); }
+const projSegsOf=(p, gid)=>(((p&&p.scSegs)||{})[gid])||[];
+const segLabel=(sel)=>!sel.length? 'All segments' : sel.length===1? sel[0] : sel.length===2? sel[0]+' + '+sel[1] : sel.length+' segments';
+/* THE SEGMENT CONTROL: the same chip wherever a metric is read. Its menu ticks segments on and off. */
+function SegMenu({value, onChange, only, sm, still}){ const [open,setOpen]=useState(false); const ref=useRef(null); const list=only||SEG_CFG.list;
+  useEffect(()=>{ if(!open) return; const f=(e)=>{ if(ref.current&&!ref.current.contains(e.target)) setOpen(false); }; document.addEventListener('mousedown',f); return ()=>document.removeEventListener('mousedown',f); },[open]);
+  if(!list.length) return null; const sel=(value||[]).filter(s=>list.indexOf(s)>=0);
+  const flip=(s)=>{ const n=sel.indexOf(s)>=0? sel.filter(x=>x!==s) : sel.concat([s]); onChange(list.filter(x=>n.indexOf(x)>=0).length===list.length? [] : list.filter(x=>n.indexOf(x)>=0)); };
+  return React.createElement('span',{className:'segp'+(sm?' sm':''),ref,onClick:e=>e.stopPropagation()},
+    React.createElement('button',{type:'button',className:'segp-b'+(sel.length?' on':''),'aria-haspopup':'menu','aria-expanded':open,disabled:!!still,onClick:()=>setOpen(o=>!o)}, React.createElement(Icon,{name:'layers',size:sm?11:13}), React.createElement('span',null,segLabel(sel)), still? null : React.createElement(Icon,{name:'chevron-down',size:sm?10:12})),
+    open? React.createElement('div',{className:'segp-m',role:'menu'},
+      React.createElement('button',{type:'button',role:'menuitemcheckbox','aria-checked':!sel.length,className:'segp-i'+(!sel.length?' on':''),onClick:()=>onChange([])}, React.createElement('i',null), 'All segments'),
+      list.map(s=>React.createElement('button',{key:s,type:'button',role:'menuitemcheckbox','aria-checked':sel.indexOf(s)>=0,className:'segp-i'+(sel.indexOf(s)>=0?' on':''),onClick:()=>flip(s)}, React.createElement('i',null), s))) : null); }
+function SegPick({sm}){ const sel=useSegSel(); if(!SEG_CFG.list.length) return null; return React.createElement(SegMenu,{value:sel,onChange:segSet,sm}); }
+/* on a project: which segments each lift is for. The ones it is not for stay in sight, greyed. */
+function SegChips({m, value, onChange}){ const all=segCover(m); if(!all.length) return null; const sel=(value||[]).filter(s=>all.indexOf(s)>=0); const on=(s)=>!sel.length||sel.indexOf(s)>=0;
+  const flip=(s)=>{ let n; if(!sel.length) n=[s]; else n=sel.indexOf(s)>=0? sel.filter(x=>x!==s) : sel.concat([s]); n=all.filter(x=>n.indexOf(x)>=0); onChange(n.length===all.length? [] : n); };
+  return React.createElement('span',{className:'segc',role:'group','aria-label':'Segments'}, all.map(s=>onChange? React.createElement('button',{key:s,type:'button',className:'segc-i'+(on(s)?' on':''),'aria-pressed':on(s),onClick:(e)=>{ e.stopPropagation(); flip(s); }},s) : React.createElement('span',{key:s,className:'segc-i'+(on(s)?' on':'')},s))); }
+/* SETTINGS: the segments, the metric that weighs them, and folding per-segment copies of a metric into one */
+function segGuess(label){ const L=SEG_CFG.list; const t=String(label||'').trim().toLowerCase(); if(!t) return null; const norm=(s)=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+  const hit=L.find(s=>norm(s)===norm(t)); if(hit) return [hit]; const ex=t.match(/^(?:ex|excl\.?|excluding|non)[\s\-:]*(.+)$/); if(ex){ const h=L.find(s=>norm(s)===norm(ex[1])); if(h) return L.filter(s=>s!==h); }
+  if(/^all( segments)?$/.test(t)) return L.slice(); return null; }
+function segSplitName(m, secLabel){ const nm=String(m.name||''); const p=nm.match(/^(.*?)[\s]*\(([^()]+)\)\s*$/); if(p){ const g=segGuess(p[2]); if(g) return {base:p[1].trim(), segs:g, tag:p[2]}; } const sg=scSegOf(secLabel||'').seg; if(sg){ const g=segGuess(sg); if(g) return {base:nm.trim(), segs:g, tag:sg}; } return null; }
+function segMergePlan(W){ const by={}; (W.metricsAll||[]).forEach(m=>{ if(!m||m.archived||m.fam||m.famId) return; const lbl=(W.secMap[m.sec]||{}).label||m.sec||''; const sp=segSplitName(m,lbl); if(!sp) return; const dept=scSegOf(lbl).dept; const k=(dept+'|'+sp.base).toLowerCase(); (by[k]=by[k]||{base:sp.base,dept,items:[]}).items.push({m,segs:sp.segs,tag:sp.tag}); });
+  return Object.keys(by).map(k=>{ const g=by[k]; g.head=(W.metricsAll||[]).find(x=>x&&x.fam&&!x.archived&&String(x.name).toLowerCase()===g.base.toLowerCase()&&scSegOf((W.secMap[x.sec]||{}).label||'').dept===g.dept)||null; return g; }).sort((a,b)=>(a.dept+a.base).localeCompare(b.dept+b.base)); }
+function SegmentsCard(){ const g=useGtm(); const store=useStore(); const W=useWbr(); const meta=g.state.meta||{}; const ws=meta.workspace||{}; const list=ws.segments||[]; const [nw,setNw]=useState(''); const [ask,setAsk]=useState(false);
+  const put=(patch)=>g.writeMeta({workspace:Object.assign({},ws,patch)});
+  const add=()=>{ const n=nw.trim().replace(/\s+/g,' '); if(!n||list.some(s=>s.toLowerCase()===n.toLowerCase())) return; put({segments:list.concat([n])}); setNw(''); };
+  const heads=(W.metricsAll||[]).filter(m=>m&&m.fam&&!m.archived); const plan=useMemo(()=>segMergePlan(W),[W.metricsAll,W.secMap,list.join('|')]);
+  const apply=()=>{ const secs=(W.S.sections||[]).slice(); let secsChanged=false; const outs=[]; let num=(W.metricsAll||[]).reduce((a,b)=>Math.max(a,b.num||0),0);
+    plan.forEach(grp=>{ let sec=secs.find(s=>String(s.label||'').trim().toLowerCase()===grp.dept.toLowerCase()); if(!sec){ const src=W.secMap[grp.items[0].m.sec]||{}; sec=Object.assign({},src,{id:uid('sec'),label:grp.dept}); secs.push(sec); secsChanged=true; }
+      const first=grp.items[0].m; const head=grp.head? Object.assign({},grp.head) : {id:uid('wm'),name:grp.base,sec:sec.id,cad:first.cad,agg:first.agg,dir:first.dir,fmt:first.fmt,band:first.band,ownerId:first.ownerId||'',ownerName:first.ownerName||'',def:first.def||'',num:++num,fam:[]};
+      head.fam=(head.fam||[]).filter(x=>!grp.items.some(i=>i.m.id===x.mid)).concat(grp.items.map(i=>({mid:i.m.id,segs:i.segs}))); outs.push({coll:'wbr_metrics',obj:head});
+      grp.items.forEach(i=>outs.push({coll:'wbr_metrics',obj:Object.assign({},i.m,{famId:head.id})})); });
+    if(secsChanged) store.writeWbrSettings({sections:secs});
+    store.writeMany(outs); setAsk(false); };
+  const unfold=(h)=>{ const outs=[{coll:'wbr_metrics',obj:Object.assign({},h,{archived:true,fam:[]})}]; (h.fam||[]).forEach(x=>{ const c=W.metricMap[x.mid]; if(c){ const n=Object.assign({},c); delete n.famId; outs.push({coll:'wbr_metrics',obj:n}); } }); store.writeMany(outs); };
+  return React.createElement(AdminCard,{title:'Segments'},
+    list.length? React.createElement('div',{className:'segs-l'}, list.map((s,i)=>React.createElement('span',{key:s,className:'segs-i'}, s, React.createElement('button',{type:'button',className:'btn sm icon ghost','aria-label':'Remove '+s,title:'Remove',onClick:()=>put({segments:list.filter(x=>x!==s)})},'\u00d7')))) : null,
+    React.createElement('div',{className:'dept-add'}, React.createElement('input',{className:'inp',value:nw,placeholder:'New segment','aria-label':'New segment',onChange:e=>setNw(e.target.value),onKeyDown:e=>{ if(e.key==='Enter') add(); }}), React.createElement('button',{className:'btn primary',disabled:!nw.trim(),onClick:add},'Add segment')),
+    heads.length? React.createElement(SettingRow,{label:'Weighted by'}, React.createElement('select',{className:'inp',value:ws.segWeight||'','aria-label':'Weighted by',onChange:e=>put({segWeight:e.target.value})}, React.createElement('option',{value:''},'Equal shares'), heads.map(h=>React.createElement('option',{key:h.id,value:h.id},h.name)))) : null,
+    heads.length? React.createElement('div',{className:'segs-f'}, heads.map(h=>React.createElement('div',{key:h.id,className:'segs-fr'}, React.createElement('b',null,h.name), React.createElement('span',{className:'segc'}, segMembers(h,[]).map(x=>React.createElement('span',{key:x.mid,className:'segc-i on'},(x.segs||[]).join(' + ')))), React.createElement('button',{type:'button',className:'btn sm ghost',onClick:()=>unfold(h)},'Split apart')))) : null,
+    (list.length&&plan.length)? React.createElement('button',{className:'btn secondary',style:{marginTop:12},onClick:()=>setAsk(true)},'Fold '+plan.reduce((a,b)=>a+b.items.length,0)+' metrics into '+plan.length) : null,
+    ask? React.createElement(Modal,{title:'Fold these into one metric each?',onClose:()=>setAsk(false),footer:[React.createElement('button',{key:'c',className:'btn',onClick:()=>setAsk(false)},'Cancel'),React.createElement('button',{key:'a',className:'btn primary',onClick:apply},'Fold them')]},
+      React.createElement('div',{className:'segs-f'}, plan.map((grp,i)=>React.createElement('div',{key:i,className:'segs-fr'}, React.createElement('b',null,grp.base), React.createElement('span',{className:'segs-d'},grp.dept), React.createElement('span',{className:'segc'}, grp.items.map(x=>React.createElement('span',{key:x.m.id,className:'segc-i on',title:x.m.name},x.segs.join(' + ')))))))) : null); }
 /* ============ ONE WORKSPACE, TWO VIEWS: objectives and metrics ============ */
 /* the switch between them: each person's own, on the page */
 function PlanSwitch(){ const on=planMetric()? 'metric' : 'okr';
@@ -6282,14 +6394,15 @@ function okrDeptGroups(list, meta, W, goals){ const order=deptsAll(meta,W,goals)
   const keys=order.filter(d=>by[d]).concat(Object.keys(by).filter(d=>d&&order.indexOf(d)<0).sort()); if(by['']) keys.push(''); const named=keys.some(d=>d);
   return keys.map(d=>({dept:d, items:by[d], head: named? React.createElement('div',{className:'dept-h'}, React.createElement('span',{className:'dept-n'},(function(){ const h=goalHaloOf(meta,d); return h? React.createElement('i',{className:'dept-dot',style:{'--halo':h}}) : null; })(), d||'No department'), React.createElement('span',{className:'dept-c'},by[d].length+' objective'+(by[d].length===1?'':'s'))) : null})); }
 /* THE METRICS A PROJECT DRIVES, and by how much each: the one thing both views are built from */
-function MetricDrive({scIds, scImpact, onChange}){ const W=useWbr(); const ids=(scIds||[]).filter(x=>String(x).indexOf('m:')===0);
-  const set=(nextIds,nextImp)=>onChange(nextIds,nextImp);
+function MetricDrive({scIds, scImpact, scSegs, onChange}){ const W=useWbr(); const ids=(scIds||[]).filter(x=>String(x).indexOf('m:')===0);
+  const set=(nextIds,nextImp,nextSegs)=>onChange(nextIds,nextImp,nextSegs||scSegs||{});
   return React.createElement('div',{className:'mdrive'},
     ids.map(id=>{ const c={id, metricId:id.slice(2)}; const m=scMetricOf(c,W); const lbl=m? (W.secMap[m.sec]||{}).label||m.sec : '';
       return React.createElement('div',{key:id,className:'sc-item on'},
         React.createElement('div',{className:'sc-row on md-row'}, React.createElement('span',{className:'gp-n'}, m? m.name : 'A metric that is no longer there', (m&&lbl)? React.createElement('span',{className:'sc-sec'},lbl) : null),
           React.createElement('button',{type:'button',className:'btn sm icon ghost','aria-label':'Remove '+(m? m.name : 'metric'),title:'Remove',onClick:()=>set((scIds||[]).filter(x=>x!==id),(scImpact||[]).filter(x=>x&&x.sc!==id))},'\u00d7')),
-        m? React.createElement(ScImpactEdit,{c, value:(scImpact||[]).find(x=>x&&x.sc===id), onChange:(x)=>set(scIds,[...(scImpact||[]).filter(y=>y&&y.sc!==id), x])}) : null); }),
+        m? React.createElement(ScImpactEdit,{c, value:(scImpact||[]).find(x=>x&&x.sc===id), onChange:(x)=>set(scIds,[...(scImpact||[]).filter(y=>y&&y.sc!==id), x])}) : null,
+        (m&&m.fam)? React.createElement('div',{className:'md-segs'}, React.createElement(SegChips,{m, value:(scSegs||{})[id], onChange:(v)=>set(scIds,scImpact,Object.assign({},scSegs||{},{[id]:v}))})) : null); }),
     React.createElement(MetricPick,{exclude:ids.map(x=>x.slice(2)),onPick:(mid)=>set((scIds||[]).concat(['m:'+mid]),scImpact||[])})); }
 const projHasLift=(f)=>projImpacts(f).some(x=>String(x.sc).indexOf('m:')===0);
 /* the metrics an objective's projects drive: where the two views meet */
@@ -8351,7 +8464,9 @@ function useWbr(){
   const timeline=useMemo(()=>wbrTimeline(periodKeys,periods,S),[periodKeys,periods,S]);
   /* People-reporting metrics read the roster; the roster's pay never comes near this */
   const peopleExt=useMemo(()=>{ const emps=st.hc_employees||[], hist=st.hc_history||[]; return {people:(m,pk,date)=>hrMeasureValue((m.people||{}).key, emps, hist, {asOf:date, orgId:(m.people||{}).org||'', filter:m.people})}; },[st.hc_employees,st.hc_history]);
-  const resolver=useMemo(()=>wbrMakeResolver(metrics,entryMap,timeline,peopleExt),[metrics,entryMap,timeline,peopleExt]);
+  const segSel=useSegSel(); const segKey=segSel.join('|')+'#'+SEG_CFG.list.join('|')+'#'+SEG_CFG.weight;
+  const metricsView=useMemo(()=>metrics.filter(m=>!(m&&m.famId)),[metrics]);
+  const resolver=useMemo(()=>wbrMakeResolver(metrics,entryMap,timeline,peopleExt),[metrics,entryMap,timeline,peopleExt,segKey]);
   /* the one call every view should use to read a metric at a checkpoint */
   const read=useCallback((m,pk,wk,ctx,goalOverride)=>
     wbrRead(m, resolver.entry(m,pk,wk), pk, ctx, goalOverride, resolver.plan(m.id,pk)), [resolver]);
@@ -8552,7 +8667,7 @@ function useWbr(){
     writeSettings:(patch)=>store.writeWbrSettings(patch),
   };
 
-  return {S, metrics, entries, periods, periodKeys, entryMap, metricMap, secMap, people,
+  return {S, metrics:metricsView, metricsAll:metrics, segKey, entries, periods, periodKeys, entryMap, metricMap, secMap, people,
           entryFor, ownerOf, timeline, resolver, read, planAt, A, mode:store.mode, flash:store.flash};
 }
 
@@ -8837,7 +8952,7 @@ function WbrPeriodBar({period, periodKeys, pk, onPk, week, onWeek, ctx, onSetup,
       React.createElement('span',{className:'fhint','data-tip':'Month to date metrics are projected off this share of the period. Weekends and the holidays set on this period are excluded. Trailing and point in time metrics are never projected.'},
         React.createElement(Icon,{name:'info',size:13}))) : null,
     React.createElement('div',{style:{marginLeft:'auto',display:'flex',gap:8,alignItems:'center'}},
-      right||null,
+      React.createElement(SegPick), right||null,
       onSetup && React.createElement('button',{className:'btn sm icon','data-tip':'Period setup',onClick:onSetup},
         React.createElement(Icon,{name:'settings',size:14}))));
 }
@@ -9421,7 +9536,7 @@ function wbrFormulaCheck(metric){
 const wbrIsComputed=(m)=> !!(m && m.kind==='computed');
 /* derived = not typed: worked out by a formula, or read from People reporting. Use this wherever the question is
    "can somebody type this number"; use wbrIsComputed only where a formula is actually meant. */
-const wbrIsDerived=(m)=> !!(m && (m.kind==='computed' || m.kind==='people'));
+const wbrIsDerived=(m)=> !!(m && (m.kind==='computed' || m.kind==='people' || m.fam));
 const wbrPeopleLabel=(m)=>{ const p=(m&&m.people)||{}; const M=HR_MEASURE[p.key]; if(M&&p.key==='count') return 'people where '+hrFilterText(p); return M? M.label : 'No measure picked yet'; };
 
 /* ---- one ordered run of every checkpoint the tool knows about ---- */
@@ -9453,6 +9568,7 @@ function wbrMakeResolver(metrics, entryMap, timeline, ext){
     if(key in cache) return cache[key];
     const m=byId[id];
     if(!m){ cache[key]=null; return null; }
+    if(m.fam){ if(busy[key]){ cache[key]=null; return null; } busy[key]=true; const fv=segCombine(m,byId,value,pk,wk); delete busy[key]; cache[key]=(fv!=null&&isFinite(fv))? fv : null; return cache[key]; }
     if(m.kind==='people'){   /* read from the roster as of this checkpoint's date */
       const i=tIdx[pk+'|'+wk]; const t=(i!=null)? timeline[i] : null;
       const v=(ext && ext.people && t)? ext.people(m, pk, t.date) : null;
@@ -15433,6 +15549,7 @@ function SettingsNames(){
   return React.createElement('div',{className:'spage'},
     React.createElement(AdminNamesCard,null),
     React.createElement(SectionsCard),
+    React.createElement(SegmentsCard),
     null);
 }
 
