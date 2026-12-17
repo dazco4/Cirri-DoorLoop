@@ -1602,6 +1602,19 @@ span.glift.ro.none{display:none}
 .sec-sw.sm{width:30px;height:18px}
 .sec-sw.sm::after{width:12px;height:12px}
 .sec-sw.sm.on::after{transform:translateX(12px)}
+/* a department is a band, then its tiles */
+.dept-block{padding:0 0 16px;overflow:hidden}
+.dept-block>.dept-h{background:var(--deep);margin:0 0 16px;padding:11px 16px;align-items:center}
+.dept-block>.dept-h .dept-n{color:#fff;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.dept-block>.dept-h .dept-c{color:rgba(255,255,255,.72)}
+.dept-block>.dept-h .dept-r{color:rgba(255,255,255,.85)}
+.dept-block>.dept-h .dept-dot{box-shadow:0 0 0 2px rgba(255,255,255,.28)}
+.dept-block>*:not(.dept-h){margin-left:16px;margin-right:16px}
+@media(max-width:700px){.dept-block{padding:0 0 12px}.dept-block>*:not(.dept-h){margin-left:10px;margin-right:10px}.dept-block>.dept-h{padding:10px 12px;flex-wrap:wrap}}
+/* roadmap header names wrap rather than cut */
+.rm-obj{height:auto;min-height:40px;padding-top:8px;padding-bottom:8px}
+.rm-obj .rm-obj-t{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.25}
+@media(max-width:700px){.rm-obj{flex-wrap:wrap;row-gap:4px}.rm-obj .rm-obj-m{margin-left:0;flex-wrap:wrap;white-space:normal;row-gap:2px}}
 .sce-segs{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .ssel-menu.has-head{padding-top:0;width:min(460px,92vw);max-height:360px}
 .ssel-head{position:sticky;top:0;z-index:1;background:var(--panel);margin:0 -4px 4px;padding:9px 10px 8px;border-bottom:1px solid var(--line)}
@@ -1677,7 +1690,7 @@ window.addEventListener('appinstalled', ()=>{ window.__installed=true; window.__
 if('serviceWorker' in navigator && location.protocol==='https:' && !/localhost|127\.0\.0\.1/.test(location.hostname)){ window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 /* Local storage keys are namespaced by Firebase project, so two editions on one domain (live and demo) never share a cache. */
 const LS_NS=(typeof FIREBASE_CONFIG==='object'&&FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId)? FIREBASE_CONFIG.projectId : 'local';
-const BUILD='2026-12-17-0100';
+const BUILD='2026-12-17-0230';
 const WS_DEFAULTS={
   name:'', owners:[], allowedDomain:'', idleHours:8,
   checkins:{enabled:true, stalled:true},       /* weekly check-ins on active projects; a missing one counts as stalled */
@@ -5350,7 +5363,7 @@ function RoadmapView(){
     const mayEd=PM.mayEdit('project',p).ok;
     return React.createElement('div',{key:(gid||'x')+p.id,className:'rm-row proj'+(dim?' dim':'')+(pl.stage==='done'?' isdone':''),onClick:()=>nav.openProject(p.id)},
       React.createElement('div',{className:'rm-c l',title:tip(r)},
-        React.createElement('div',{className:'rm-pn'}, stageMark(pl), p.sensitive? React.createElement(Icon,{name:'lock',size:11,title:'Sensitive project'}) : null, React.createElement('span',{className:'n'},p.name)),
+        React.createElement('div',{className:'rm-pn',title:p.sensitive? 'Sensitive project' : undefined}, stageMark(pl), React.createElement('span',{className:'n'},p.name)),
         React.createElement('div',{className:'rm-ps'},
           owner? React.createElement(Avatar,{person:owner,size:'sm',noProfile:true}) : null,
           React.createElement('span',{className:'o'}, owner? owner.name : 'No owner'),
@@ -5963,9 +5976,7 @@ function GoalDrawer({goal}){
             React.createElement('div',{className:'scx-big'}, T.base!=null? wbrFmtV(T.base,f) : '\u2014'),
             React.createElement('div',{className:'tiny muted gd-sub',title:T.startProject? 'Starts when '+T.startProject.name+' started, '+fmtDate(T.start) : (T.start? 'Starts '+fmtDate(T.start) : undefined)}, T.base!=null? goalStartText(T) : 'No readings yet')),
           stat('Now', T.cur!=null? wbrFmtV(T.cur,f) : '\u2014', T.tr.last? (T.smooth? React.createElement('span',{title:'As of '+fmtDate(T.tr.last.date)},GOAL_WIN[T.win].label+' \u00b7 latest '+wbrFmtV(T.tr.last.raw,f)) : 'as of '+fmtDate(T.tr.last.date)) : 'No readings yet'),
-          stat('Target', T.hasT? wbrFmtV(T.target,f) : '\u2014', T.hasT? (goal.due? 'projects done '+fmtDate(goal.due)+((T.left!=null&&!closed)? ' \u00b7 '+goalDaysLeft(T) : '') : (goal.np? 'projects not dated' : 'no projects yet')) : 'Not set'),
-          stat('Pace today', T.paceNow!=null? wbrFmtV(goalRound(T.paceNow,f),f) : '\u2014', goalLine(T)),
-          (function(){ const B=goalPlanBits(T,goal); return stat('Projects reach', (T.plan&&T.plan.to!=null)? wbrFmtV(T.plan.to,f) : '\u2014', B? (B.main.indexOf('Projects reach')===0? [T.plan.at? 'by '+fmtDate(T.plan.at) : ''].concat(B.bits).filter(Boolean).join(' \u00b7 ') : B.main) : ((T.left!=null&&!closed)? goalDaysLeft(T) : '')); })()),
+          stat('Target', T.hasT? wbrFmtV(T.target,f) : '\u2014', T.hasT? (goal.due? 'projects done '+fmtDate(goal.due)+((T.left!=null&&!closed)? ' \u00b7 '+goalDaysLeft(T) : '') : (goal.np? 'projects not dated' : 'no projects yet')) : 'Not set')),
         React.createElement('div',{className:'gd-chart-h'}, React.createElement('div',{className:'gd-view'}, React.createElement('div',{className:'seg sm',role:'group','aria-label':'View'}, [['trend','Trend'],['road','Roadmap']].map(o=>React.createElement('button',{key:o[0],type:'button',className:gview===o[0]?'on':'','aria-pressed':gview===o[0],onClick:()=>setGview(o[0])},o[1]))), React.createElement(GoalWinSeg,{goal,T})), React.createElement('span',{className:'tlink',onClick:()=>{ nav.openMetric(T.m.id); }},iLabel('trending-up','Open in the Business Review',12))),
         gview==='road'? React.createElement(GoalRoadmapView,{only:goal.id}) : null,
         gview==='road'? null : React.createElement('div',{className:'scx-chart gd-chart'}, T.pts.length||T.hasT? React.createElement(GoalChart,{T,marks:goalMarks(goal,projects),height:300}) : React.createElement('div',{className:'wbr-nochart',style:{padding:'46px 0'}},'No readings yet.')),
@@ -6098,8 +6109,8 @@ function GoalRoadmapView({only}){
   const projRow=(r,gid,goal)=>{ const p=r.p, pl=r.pl; const owner=maps.person[p.ownerId]; const mayEd=PM.mayEdit('project',p).ok;
     const also=(p.scIds||[]).filter(id=>openIds[id]).map(id=>{ const x=goals.find(q=>q.id===id); return x? goalName(x) : ''; });
     return React.createElement('div',{key:gid+p.id,className:'rm-row proj'+(pl.stage==='done'?' isdone':''),onClick:()=>nav.openProject(p.id)},
-      React.createElement('div',{className:'rm-c l',title:tip(r)},
-        React.createElement('div',{className:'rm-pn'}, stageMark(pl), p.sensitive? React.createElement(Icon,{name:'lock',size:11,title:'Sensitive project'}) : null, React.createElement('span',{className:'n'},p.name), React.createElement(LinkMark,{names:also,noun:'goals'})),
+      React.createElement('div',{className:'rm-c l',title:tip(r)+(p.sensitive? '\nSensitive project' : '')+(also.length? '\nAlso drives '+also.join(', ') : '')},
+        React.createElement('div',{className:'rm-pn'}, stageMark(pl), React.createElement('span',{className:'n'},p.name)),
         React.createElement('div',{className:'rm-ps'},
           React.createElement('span',{className:'d'}, rmDates(pl)),
           pl.late? React.createElement('span',{className:'late'}, Math.abs(daysFromNow(pl.end))+'d late') : null,
@@ -15415,14 +15426,14 @@ function SettingsSignins(){
 function SectionsCard(){ const g=useGtm(); const meta=g.state.meta||{}; const ws=meta.workspace||{}; const off=ws.appsOff||[];
   const set=(id,on)=>g.writeMeta({workspace:Object.assign({},ws,{appsOff: on? off.filter(x=>x!==id) : off.concat([id])})});
   const list=APPS.filter(a=>a.id!=='admin'); const onN=list.filter(a=>off.indexOf(a.id)<0).length;
-  return React.createElement(AdminCard,{title:'Sections',desc:'The sections this workspace uses.'},
+  return React.createElement(AdminCard,{title:'Sections'},
     list.map(a=>{ const on=off.indexOf(a.id)<0; const nm=((meta.labels||{})['app:'+a.id])||a.label;
-      return React.createElement(SettingRow,{key:a.id,label:nm,hint:a.sub}, React.createElement('button',{type:'button',role:'switch','aria-checked':on,'aria-label':nm,className:'sec-sw'+(on?' on':''),disabled:on&&onN<=1,onClick:()=>set(a.id,!on)})); })); }
+      return React.createElement(SettingRow,{key:a.id,label:nm}, React.createElement('button',{type:'button',role:'switch','aria-checked':on,'aria-label':nm,className:'sec-sw'+(on?' on':''),disabled:on&&onN<=1,onClick:()=>set(a.id,!on)})); })); }
 function SettingsNames(){
   return React.createElement('div',{className:'spage'},
     React.createElement(AdminNamesCard,null),
     React.createElement(SectionsCard),
-    React.createElement(AdminCard,{title:'Tab order',desc:'Each person arranges their own tabs with the button at the end of any tab strip; owners can save an order as the default for everyone from the same place.'}));
+    null);
 }
 
 /* Names. Every app and tab label can be renamed under Admin > Workspace > Names.
@@ -15482,7 +15493,6 @@ function TabOrderModal({app, base, nameOf, isAdmin, onClose}){
       (mine||mineH)? React.createElement('button',{key:'r',className:'btn ghost',onClick:resetMine},'Use the default') : null,
       isAdmin? React.createElement('button',{key:'a',className:'btn secondary',onClick:saveAll},'Save as default for everyone') : null,
       React.createElement('button',{key:'m',className:'btn primary',onClick:saveMine},'Save for me')]},
-    React.createElement('div',{className:'tiny muted',style:{marginBottom:10}},'Drag a tab, or use the arrows. The first tab is where this app opens.'+(isAdmin?' Saving for everyone sets the workspace default; anyone who has arranged their own keeps theirs.':'')),
     React.createElement('div',{className:'tabord'}, ids.map((id,i)=>{ const n=byId[id]; if(!n) return null;
       const off=hid.indexOf(id)>=0; const firstOn=ids.find(x=>hid.indexOf(x)<0&&byId[x]);
       return React.createElement('div',{key:id,className:'tabord-row'+(drag===i?' dragging':'')+(off?' hid':''),draggable:true,
